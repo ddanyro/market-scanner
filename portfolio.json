@@ -8,8 +8,8 @@
     "History_Ticker": "ANT",
     "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 101.27,
-    "Price_Native": 110.57,
+    "Current_Price": 101.0,
+    "Price_Native": 110.27,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -18,18 +18,18 @@
     "Unrealized_PnL_IBKR": null,
     "Buy_Price": 91.09,
     "Target": 105.42,
-    "Trail_Stop": 0,
-    "Suggested_Stop": 101.27,
+    "Trail_Stop": 82.6,
+    "Suggested_Stop": 100.92,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
     "Vol_M": null,
-    "Trail_Pct": 0.0,
+    "Trail_Pct": 18.78,
     "Investment": 910.91,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 1012.71,
-    "Profit": 101.8,
-    "Profit_Pct": 11.18,
+    "Current_Value": 1009.96,
+    "Profit": 99.05,
+    "Profit_Pct": 10.87,
     "Max_Profit": 143.29,
     "Consensus": "Buy",
     "Analysts": 17,
@@ -39,7 +39,7 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 110.57<nan / RSI 68<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 110.19<nan / RSI 68<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       88.998,
@@ -111,30 +111,30 @@
       }
     ],
     "Daily_Change": 13.3447,
-    "Date": "2026-12-01 18:03",
+    "Date": "2026-12-01 18:05",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-01T16:02:59+00:00",
+    "Earnings_Fetched_At": "2026-12-01T16:05:42+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-01T16:00:34.206251+00:00",
-    "Market_Data_Observed_At": "2026-12-01T16:00:34+00:00",
+    "Market_Data_Fetched_At": "2026-12-01T16:05:46.119056+00:00",
+    "Market_Data_Observed_At": "2026-12-01T16:05:40+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 110.53,
-    "Ask": 110.60000000000001,
-    "Spread_Pct": 0.06331117442229223,
+    "Bid": 110.22,
+    "Ask": 110.28,
+    "Spread_Pct": 0.05442176870748505,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 41717527495.0,
-    "Implied_Volatility": 0.8006032620280515,
-    "IV_Percentile": 0.4000000059604645,
+    "Avg_90D_USD_Volume": 41597737313.0,
+    "Implied_Volatility": 0.8590576924116382,
+    "IV_Percentile": 1.0,
     "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 115.0999984741211,
@@ -146,9 +146,6 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -167,7 +164,8 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
-      ]
+      ],
+      "display": []
     },
     "Market": "SUA",
     "Country": "US",
@@ -193,9 +191,9 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 38.95,
+    "volatility_score": 1.28,
     "liquidity_score": 100.0,
-    "risk_score": 60.58,
+    "risk_score": 45.51,
     "volatility_regime": "extreme",
     "score_version": "ibkr-enhanced-v1-shadow"
   }
