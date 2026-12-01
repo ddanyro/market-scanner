@@ -19,7 +19,7 @@
     "Buy_Price": 91.09,
     "Target": 105.42,
     "Trail_Stop": 82.6,
-    "Suggested_Stop": 100.92,
+    "Suggested_Stop": 101.0,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -39,7 +39,7 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 110.19<nan / RSI 68<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 110.27<nan / RSI 68<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       88.998,
@@ -111,14 +111,14 @@
       }
     ],
     "Daily_Change": 13.3447,
-    "Date": "2026-12-01 18:05",
+    "Date": "2026-12-01 18:08",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-01T16:05:42+00:00",
+    "Earnings_Fetched_At": "2026-12-01T16:08:10+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-01T16:05:46.119056+00:00",
     "Market_Data_Observed_At": "2026-12-01T16:05:40+00:00",
@@ -135,7 +135,6 @@
     "Avg_90D_USD_Volume": 41597737313.0,
     "Implied_Volatility": 0.8590576924116382,
     "IV_Percentile": 1.0,
-    "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 115.0999984741211,
       "high_26w": 115.0999984741211,
@@ -146,6 +145,7 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
+      "display": [],
       "quote": [
         "last",
         "bid_ask",
@@ -164,8 +164,7 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
-      ],
-      "display": []
+      ]
     },
     "Market": "SUA",
     "Country": "US",
