@@ -6,31 +6,31 @@
     "Account_ID": "",
     "Position_ID": "ANT",
     "History_Ticker": "ANT",
-    "Company_Name": "ANTHROPIC PBC-CL A",
+    "Company_Name": "Anthropic, PBC",
     "Shares": 10,
-    "Current_Price": 94.28,
-    "Price_Native": 102.48,
+    "Current_Price": 97.5,
+    "Price_Native": 106.45,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
     "Market_Value_IBKR": null,
     "Daily_PnL_IBKR": null,
     "Unrealized_PnL_IBKR": null,
-    "Buy_Price": 91.5,
-    "Target": 105.89,
+    "Buy_Price": 91.09,
+    "Target": 105.42,
     "Trail_Stop": 0,
-    "Suggested_Stop": 94.28,
+    "Suggested_Stop": 97.5,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
     "Vol_M": null,
     "Trail_Pct": 0.0,
-    "Investment": 914.99,
+    "Investment": 910.91,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 942.82,
-    "Profit": 27.83,
-    "Profit_Pct": 3.04,
-    "Max_Profit": 143.93,
+    "Current_Value": 974.98,
+    "Profit": 64.07,
+    "Profit_Pct": 7.03,
+    "Max_Profit": 143.29,
     "Consensus": "Strong Buy",
     "Analysts": 15,
     "Status": "Neutral",
@@ -39,16 +39,16 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 102.48<nan / RSI 68<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 106.45<nan / RSI 68<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
-      89.3964,
-      81.7972,
-      80.6288,
-      75.3572,
-      76.1668,
-      84.5296,
-      97.934
+      88.998,
+      81.4327,
+      80.2695,
+      75.0214,
+      75.8274,
+      84.1529,
+      97.4976
     ],
     "Chart_Dates": [
       "2026-11-19",
@@ -62,113 +62,73 @@
     "Chart_OHLC": [
       {
         "date": "2026-11-19",
-        "open": 102.58,
-        "high": 105.892,
-        "low": 85.4036,
-        "close": 89.3964
+        "open": 102.1228,
+        "high": 105.4201,
+        "low": 84.9222,
+        "close": 88.998
       },
       {
         "date": "2026-11-20",
-        "open": 82.6712,
-        "high": 85.1552,
-        "low": 76.406,
-        "close": 81.7972
+        "open": 82.3028,
+        "high": 84.7757,
+        "low": 76.0655,
+        "close": 81.4327
       },
       {
         "date": "2026-11-23",
-        "open": 86.066,
-        "high": 86.7008,
-        "low": 77.8412,
-        "close": 80.6288
+        "open": 85.774,
+        "high": 86.3144,
+        "low": 77.4943,
+        "close": 80.2695
       },
       {
         "date": "2026-11-24",
-        "open": 76.728,
-        "high": 76.8108,
-        "low": 69.5612,
-        "close": 75.3572
+        "open": 76.3861,
+        "high": 76.4685,
+        "low": 69.2512,
+        "close": 75.0214
       },
       {
         "date": "2026-11-25",
-        "open": 71.6956,
-        "high": 79.0464,
-        "low": 67.942,
-        "close": 76.1668
+        "open": 71.3761,
+        "high": 78.6941,
+        "low": 67.6392,
+        "close": 75.8274
       },
       {
         "date": "2026-11-27",
-        "open": 78.1908,
-        "high": 85.9188,
-        "low": 77.7492,
-        "close": 84.5296
+        "open": 77.8423,
+        "high": 85.5359,
+        "low": 77.4027,
+        "close": 84.1529
       },
       {
         "date": "2026-11-30",
-        "open": 88.8904,
-        "high": 100.28,
-        "low": 88.0072,
-        "close": 97.934
+        "open": 88.4943,
+        "high": 99.8331,
+        "low": 87.615,
+        "close": 97.4976
       }
     ],
-    "Daily_Change": 13.4044,
-    "Date": "2026-12-01 08:42",
+    "Daily_Change": 13.3447,
+    "Date": "2026-12-01 11:18",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-01T06:42:28+00:00",
-    "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-01T06:27:33.885222+00:00",
-    "Market_Data_Observed_At": "2026-12-01T06:27:30+00:00",
-    "Market_Data_Timing": "realtime_or_snapshot",
-    "Data_Broker": "IBKR",
+    "Earnings_Fetched_At": "2026-12-01T09:18:16+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Fetched_At": "2026-12-01T09:18:16+00:00",
+    "Market_Data_Observed_At": "2026-11-30T00:00:00+00:00",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Data_Broker": null,
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 102.47,
-    "Ask": 102.52,
-    "Spread_Pct": 0.04878286745694634,
-    "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 38665210903.0,
-    "Implied_Volatility": 0.684001480284445,
-    "IV_Percentile": 0.0,
-    "Dividend_Yield_IBKR": 0.0,
-    "IBKR_Misc_Statistics": {
-      "high_13w": 115.0999984741211,
-      "high_26w": 115.0999984741211,
-      "high_52w": 115.0999984741211,
-      "low_13w": 73.8499984741211,
-      "low_26w": 73.8499984741211,
-      "low_52w": 73.8499984741211,
-      "open_52w": 111.5
-    },
-    "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
-      "quote": [
-        "last",
-        "bid_ask",
-        "top_status",
-        "prior_close",
-        "volume",
-        "open",
-        "low",
-        "high"
-      ],
-      "ranking": [
-        "avg_90d_usd_volume",
-        "year_to_date_change"
-      ],
-      "risk": [
-        "implied_volatility_percentile",
-        "implied_vol_underlying",
-        "misc_statistics"
-      ]
-    },
+    "IBKR_Snapshot_Groups": {},
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -193,10 +153,10 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 48.28,
-    "liquidity_score": 100.0,
-    "risk_score": 64.31,
-    "volatility_regime": "elevated",
+    "volatility_score": 75.0,
+    "liquidity_score": 50,
+    "risk_score": 60.0,
+    "volatility_regime": "calm",
     "score_version": "ibkr-enhanced-v1-shadow"
   }
 ]
