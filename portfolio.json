@@ -6,10 +6,10 @@
     "Account_ID": "",
     "Position_ID": "ANT",
     "History_Ticker": "ANT",
-    "Company_Name": "Anthropic, PBC Class A Common Stock",
+    "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 101.9,
-    "Price_Native": 110.76,
+    "Current_Price": 99.18,
+    "Price_Native": 107.8,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -18,8 +18,8 @@
     "Unrealized_PnL_IBKR": null,
     "Buy_Price": 91.5,
     "Target": 105.89,
-    "Trail_Stop": 82.97,
-    "Suggested_Stop": 101.9,
+    "Trail_Stop": 84.55,
+    "Suggested_Stop": 99.22,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -27,9 +27,9 @@
     "Trail_Pct": 18.78,
     "Investment": 914.99,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 1018.99,
-    "Profit": 104.01,
-    "Profit_Pct": 11.37,
+    "Current_Value": 991.76,
+    "Profit": 76.77,
+    "Profit_Pct": 8.39,
     "Max_Profit": 143.93,
     "Consensus": "Buy",
     "Analysts": 17,
@@ -38,8 +38,8 @@
     "RSI_Status": "Overbought",
     "Trend": "Neutral",
     "VIX_Tag": "Normal",
-    "Sell_Decision": "HOLD",
-    "Sell_Reason": "Consolidation, RSI 72, Risk 18.6%",
+    "Sell_Decision": "EXIT",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 107.85<nan / RSI 72<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       89.3964,
@@ -66,7 +66,7 @@
         "date": "2026-11-19",
         "open": 102.58,
         "high": 105.892,
-        "low": 85.3024,
+        "low": 85.4036,
         "close": 89.3964
       },
       {
@@ -78,7 +78,7 @@
       },
       {
         "date": "2026-11-23",
-        "open": 86.158,
+        "open": 86.066,
         "high": 86.7008,
         "low": 77.8412,
         "close": 80.6288
@@ -113,31 +113,71 @@
       },
       {
         "date": "2026-12-01",
-        "open": 96.4988,
-        "high": 104.1072,
-        "low": 93.288,
+        "open": 96.416,
+        "high": 104.1164,
+        "low": 93.334,
         "close": 101.8992
       }
     ],
     "Daily_Change": 3.9652,
-    "Date": "2026-12-02 09:39",
+    "Date": "2026-12-02 11:49",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-02T07:39:08+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-02T07:39:08+00:00",
-    "Market_Data_Observed_At": "2026-12-01T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
+    "Earnings_Fetched_At": "2026-12-02T09:49:21+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Fetched_At": "2026-12-02T09:49:24.443142+00:00",
+    "Market_Data_Observed_At": "2026-12-02T09:49:24+00:00",
+    "Market_Data_Timing": "realtime_or_snapshot",
+    "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "Bid": 107.77,
+    "Ask": 107.8,
+    "Spread_Pct": 0.027833186435961534,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 38025092041.0,
+    "Implied_Volatility": 0.7981740369608188,
+    "IV_Percentile": 0.5,
+    "Dividend_Yield_IBKR": 0.0,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 115.0999984741211,
+      "high_26w": 115.0999984741211,
+      "high_52w": 115.0999984741211,
+      "low_13w": 73.8499984741211,
+      "low_26w": 73.8499984741211,
+      "low_52w": 73.8499984741211,
+      "open_52w": 111.5
+    },
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -162,10 +202,10 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 75.0,
-    "liquidity_score": 50,
-    "risk_score": 60.0,
-    "volatility_regime": "calm",
+    "volatility_score": 39.15,
+    "liquidity_score": 100.0,
+    "risk_score": 60.66,
+    "volatility_regime": "extreme",
     "score_version": "ibkr-enhanced-v1-shadow"
   }
 ]
