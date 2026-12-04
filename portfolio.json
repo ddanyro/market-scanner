@@ -19,7 +19,7 @@
     "Buy_Price": 91.97,
     "Target": 114.76,
     "Trail_Stop": 93.26,
-    "Suggested_Stop": 107.33,
+    "Suggested_Stop": 107.26,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -147,14 +147,14 @@
       }
     ],
     "Daily_Change": -4.5125,
-    "Date": "2026-12-04 17:32",
+    "Date": "2026-12-04 17:34",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-04T15:31:52+00:00",
+    "Earnings_Fetched_At": "2026-12-04T15:34:07+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-04T15:31:55.141781+00:00",
     "Market_Data_Observed_At": "2026-12-04T15:31:54+00:00",
@@ -171,6 +171,7 @@
     "Avg_90D_USD_Volume": 36337958719.0,
     "Implied_Volatility": 0.8190254462579831,
     "IV_Percentile": 0.75,
+    "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 123.19999694824219,
       "high_26w": 123.19999694824219,
@@ -181,6 +182,9 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -199,9 +203,6 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -232,8 +233,7 @@
     "liquidity_score": 100.0,
     "risk_score": 57.79,
     "volatility_regime": "extreme",
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "Dividend_Yield_IBKR": 0.0
+    "score_version": "ibkr-enhanced-v1-shadow"
   },
   {
     "Symbol": "TVBETETF",
@@ -270,13 +270,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 54.3,
+    "RSI": 55.86,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "HOLD",
-    "Sell_Reason": "Trend UP (P 58.5 > SMA200 54.2), RSI 54",
-    "RS_vs_SPX": 6.16,
+    "Sell_Reason": "Trend UP (P 58.5 > SMA200 54.2), RSI 56",
+    "RS_vs_SPX": 6.55,
     "Chart_History": [
       7.2719,
       7.3023,
@@ -526,7 +526,7 @@
       10.6389,
       10.9025,
       10.8894,
-      10.9194
+      10.9605
     ],
     "Chart_Dates": [
       "2025-12-03",
@@ -2521,20 +2521,20 @@
         "open": 10.9549,
         "high": 10.9811,
         "low": 10.8633,
-        "close": 10.9194
+        "close": 10.9605
       }
     ],
-    "Daily_Change": 0.03,
-    "Date": "2026-12-04 17:31",
+    "Daily_Change": 0.0711,
+    "Date": "2026-12-04 17:34",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-04T15:31:53+00:00",
+    "Earnings_Fetched_At": "2026-12-04T15:34:08+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-04T15:31:53+00:00",
+    "Market_Data_Fetched_At": "2026-12-04T15:34:08+00:00",
     "Market_Data_Observed_At": "2026-12-04T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
