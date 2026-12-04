@@ -8,8 +8,8 @@
     "History_Ticker": "ANT",
     "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 107.44,
-    "Price_Native": 116.19,
+    "Current_Price": 107.26,
+    "Price_Native": 115.99,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -19,7 +19,7 @@
     "Buy_Price": 91.97,
     "Target": 114.76,
     "Trail_Stop": 93.26,
-    "Suggested_Stop": 107.44,
+    "Suggested_Stop": 107.33,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -27,9 +27,9 @@
     "Trail_Pct": 18.78,
     "Investment": 919.66,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 1074.41,
-    "Profit": 154.75,
-    "Profit_Pct": 16.83,
+    "Current_Value": 1072.56,
+    "Profit": 152.9,
+    "Profit_Pct": 16.63,
     "Max_Profit": 227.98,
     "Consensus": "Buy",
     "Analysts": 17,
@@ -39,7 +39,7 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "HOLD",
-    "Sell_Reason": "Consolidation, RSI 70, Risk 13.2%",
+    "Sell_Reason": "Consolidation, RSI 70, Risk 13.1%",
     "RS_vs_SPX": null,
     "Chart_History": [
       89.8531,
@@ -147,29 +147,29 @@
       }
     ],
     "Daily_Change": -4.5125,
-    "Date": "2026-12-04 17:28",
+    "Date": "2026-12-04 17:32",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-04T15:28:36+00:00",
+    "Earnings_Fetched_At": "2026-12-04T15:31:52+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-04T15:26:06.871949+00:00",
-    "Market_Data_Observed_At": "2026-12-04T15:26:05+00:00",
+    "Market_Data_Fetched_At": "2026-12-04T15:31:55.141781+00:00",
+    "Market_Data_Observed_At": "2026-12-04T15:31:54+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 116.19,
-    "Ask": 116.25,
-    "Spread_Pct": 0.051626226122872376,
+    "Bid": 115.98,
+    "Ask": 116.03,
+    "Spread_Pct": 0.043101590448685105,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 36397463166.0,
-    "Implied_Volatility": 0.805243363324955,
+    "Avg_90D_USD_Volume": 36337958719.0,
+    "Implied_Volatility": 0.8190254462579831,
     "IV_Percentile": 0.75,
     "IBKR_Misc_Statistics": {
       "high_13w": 123.19999694824219,
@@ -181,7 +181,6 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
-      "display": [],
       "quote": [
         "last",
         "bid_ask",
@@ -200,6 +199,9 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -226,11 +228,12 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 33.08,
+    "volatility_score": 31.98,
     "liquidity_score": 100.0,
-    "risk_score": 58.23,
+    "risk_score": 57.79,
     "volatility_regime": "extreme",
-    "score_version": "ibkr-enhanced-v1-shadow"
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "Dividend_Yield_IBKR": 0.0
   },
   {
     "Symbol": "TVBETETF",
@@ -267,13 +270,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 55.86,
+    "RSI": 54.3,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "HOLD",
-    "Sell_Reason": "Trend UP (P 58.5 > SMA200 54.2), RSI 56",
-    "RS_vs_SPX": 6.55,
+    "Sell_Reason": "Trend UP (P 58.5 > SMA200 54.2), RSI 54",
+    "RS_vs_SPX": 6.16,
     "Chart_History": [
       7.2719,
       7.3023,
@@ -523,7 +526,7 @@
       10.6389,
       10.9025,
       10.8894,
-      10.9605
+      10.9194
     ],
     "Chart_Dates": [
       "2025-12-03",
@@ -2518,20 +2521,20 @@
         "open": 10.9549,
         "high": 10.9811,
         "low": 10.8633,
-        "close": 10.9605
+        "close": 10.9194
       }
     ],
-    "Daily_Change": 0.0711,
-    "Date": "2026-12-04 17:28",
+    "Daily_Change": 0.03,
+    "Date": "2026-12-04 17:31",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-04T15:28:37+00:00",
+    "Earnings_Fetched_At": "2026-12-04T15:31:53+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-04T15:28:37+00:00",
+    "Market_Data_Fetched_At": "2026-12-04T15:31:53+00:00",
     "Market_Data_Observed_At": "2026-12-04T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
