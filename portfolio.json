@@ -19,7 +19,7 @@
     "Buy_Price": 91.87,
     "Target": 114.64,
     "Trail_Stop": 96.24,
-    "Suggested_Stop": 113.31,
+    "Suggested_Stop": 113.39,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -28,7 +28,7 @@
     "Investment": 918.67,
     "Entry_Date": "2026-12-01",
     "Current_Value": 1133.93,
-    "Profit": 215.26,
+    "Profit": 215.27,
     "Profit_Pct": 23.43,
     "Max_Profit": 227.74,
     "Consensus": "Buy",
@@ -39,7 +39,7 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 122.67<nan / RSI 70<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 122.76<nan / RSI 70<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       89.7559,
@@ -147,14 +147,14 @@
       }
     ],
     "Daily_Change": -4.5076,
-    "Date": "2026-12-07 11:02",
+    "Date": "2026-12-07 11:04",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-07T09:02:01+00:00",
+    "Earnings_Fetched_At": "2026-12-07T09:04:33+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-07T09:02:04.534017+00:00",
     "Market_Data_Observed_At": "2026-12-07T09:02:04+00:00",
@@ -182,6 +182,9 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -200,9 +203,6 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -270,13 +270,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 55.43,
+    "RSI": 55.2,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "TRAIL STRANS",
     "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
-    "RS_vs_SPX": 8.88,
+    "RS_vs_SPX": 8.83,
     "Chart_History": [
       7.811,
       7.86,
@@ -526,7 +526,7 @@
       11.662,
       11.648,
       11.69,
-      11.71
+      11.704
     ],
     "Chart_Dates": [
       "2025-12-04",
@@ -2521,20 +2521,20 @@
         "open": 11.73,
         "high": 11.74,
         "low": 11.68,
-        "close": 11.71
+        "close": 11.704
       }
     ],
-    "Daily_Change": 0.02,
-    "Date": "2026-12-07 11:02",
+    "Daily_Change": 0.014,
+    "Date": "2026-12-07 11:04",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-07T09:02:02+00:00",
+    "Earnings_Fetched_At": "2026-12-07T09:04:34+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-07T09:02:02+00:00",
+    "Market_Data_Fetched_At": "2026-12-07T09:04:34+00:00",
     "Market_Data_Observed_At": "2026-12-07T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -2605,13 +2605,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 55.43,
+    "RSI": 55.2,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "TRAIL STRANS",
     "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
-    "RS_vs_SPX": 8.88,
+    "RS_vs_SPX": 8.83,
     "Chart_History": [
       7.2719,
       7.811,
@@ -2862,7 +2862,7 @@
       11.662,
       11.648,
       11.69,
-      11.71
+      11.704
     ],
     "Chart_Dates": [
       "2025-12-03",
@@ -4865,20 +4865,20 @@
         "open": 11.73,
         "high": 11.74,
         "low": 11.68,
-        "close": 11.71
+        "close": 11.704
       }
     ],
-    "Daily_Change": 0.02,
-    "Date": "2026-12-07 11:02",
+    "Daily_Change": 0.014,
+    "Date": "2026-12-07 11:04",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-07T09:02:02+00:00",
+    "Earnings_Fetched_At": "2026-12-07T09:04:34+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-07T09:02:02+00:00",
+    "Market_Data_Fetched_At": "2026-12-07T09:04:34+00:00",
     "Market_Data_Observed_At": "2026-12-07T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
