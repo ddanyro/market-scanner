@@ -6,10 +6,10 @@
     "Account_ID": "",
     "Position_ID": "ANT",
     "History_Ticker": "ANT",
-    "Company_Name": "Anthropic, PBC",
+    "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 116.39,
-    "Price_Native": 126.0,
+    "Current_Price": 113.78,
+    "Price_Native": 123.18,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -17,9 +17,9 @@
     "Daily_PnL_IBKR": null,
     "Unrealized_PnL_IBKR": null,
     "Buy_Price": 91.87,
-    "Target": 118.48,
-    "Trail_Stop": 93.16,
-    "Suggested_Stop": 116.39,
+    "Target": 114.64,
+    "Trail_Stop": 95.21,
+    "Suggested_Stop": 113.78,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -27,19 +27,19 @@
     "Trail_Pct": 18.78,
     "Investment": 918.67,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 1163.86,
-    "Profit": 245.2,
-    "Profit_Pct": 26.69,
-    "Max_Profit": 266.16,
+    "Current_Value": 1137.81,
+    "Profit": 219.14,
+    "Profit_Pct": 23.85,
+    "Max_Profit": 227.74,
     "Consensus": "Buy",
     "Analysts": 17,
-    "Status": "Overbought",
-    "RSI": 80.98,
-    "RSI_Status": "Overbought",
+    "Status": "Neutral",
+    "RSI": 69.81,
+    "RSI_Status": "Neutral",
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 126.00<nan / RSI 81<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 123.18<nan / RSI 70<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       89.7559,
@@ -52,7 +52,7 @@
       102.309,
       103.2512,
       111.8046,
-      116.3862
+      107.297
     ],
     "Chart_Dates": [
       "2026-11-19",
@@ -72,7 +72,7 @@
         "date": "2026-11-19",
         "open": 102.9925,
         "high": 106.3179,
-        "low": 85.6455,
+        "low": 85.7471,
         "close": 89.7559
       },
       {
@@ -84,7 +84,7 @@
       },
       {
         "date": "2026-11-23",
-        "open": 86.5045,
+        "open": 86.4121,
         "high": 87.0495,
         "low": 78.1543,
         "close": 80.9531
@@ -119,21 +119,21 @@
       },
       {
         "date": "2026-12-01",
-        "open": 96.8869,
-        "high": 104.5259,
-        "low": 93.6632,
+        "open": 96.8038,
+        "high": 104.5351,
+        "low": 93.7094,
         "close": 102.309
       },
       {
         "date": "2026-12-02",
-        "open": 98.7435,
+        "open": 98.6604,
         "high": 106.013,
         "low": 98.1985,
         "close": 103.2512
       },
       {
         "date": "2026-12-03",
-        "open": 107.9251,
+        "open": 107.9066,
         "high": 113.7998,
         "low": 106.6873,
         "close": 111.8046
@@ -141,30 +141,69 @@
       {
         "date": "2026-12-04",
         "open": 111.3243,
-        "high": 118.483,
-        "low": 103.011,
-        "close": 116.3862
+        "high": 114.6404,
+        "low": 103.0387,
+        "close": 107.297
       }
     ],
-    "Daily_Change": 4.5816,
-    "Date": "2026-12-07 03:47",
+    "Daily_Change": -4.5076,
+    "Date": "2026-12-07 10:15",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-07T01:47:15+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-07T01:47:15+00:00",
-    "Market_Data_Observed_At": "2026-12-04T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
+    "Earnings_Fetched_At": "2026-12-07T08:15:13+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Fetched_At": "2026-12-07T08:15:16.769845+00:00",
+    "Market_Data_Observed_At": "2026-12-07T07:44:15+00:00",
+    "Market_Data_Timing": "realtime_or_snapshot",
+    "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "Bid": 122.10000000000001,
+    "Ask": 122.57000000000001,
+    "Spread_Pct": 0.3841909510769599,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 36963160897.0,
+    "Implied_Volatility": 0.8238912922343046,
+    "IV_Percentile": 0.6666666865348816,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 128.27000427246094,
+      "high_26w": 128.27000427246094,
+      "high_52w": 128.27000427246094,
+      "low_13w": 73.8499984741211,
+      "low_26w": 73.8499984741211,
+      "low_52w": 73.8499984741211,
+      "open_52w": 111.5
+    },
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -189,11 +228,12 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 75.0,
-    "liquidity_score": 50,
-    "risk_score": 60.0,
-    "volatility_regime": "calm",
-    "score_version": "ibkr-enhanced-v1-shadow"
+    "volatility_score": 37.09,
+    "liquidity_score": 100.0,
+    "risk_score": 59.84,
+    "volatility_regime": "extreme",
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "Dividend_Yield_IBKR": 0.0
   },
   {
     "Symbol": "TVBETETF",
@@ -205,7 +245,7 @@
     "Company_Name": "FDI ETF BET PATRIA TRADEVILE",
     "Shares": 250,
     "Current_Price": 11.73,
-    "Price_Native": 58.65,
+    "Price_Native": 58.64,
     "Currency": "RON",
     "Contract_ID": 813325574,
     "Asset_Class": null,
@@ -223,9 +263,9 @@
     "Trail_Pct": 0.0,
     "Investment": 2916.98,
     "Entry_Date": "2026-12-04",
-    "Current_Value": 2932.5,
-    "Profit": 15.52,
-    "Profit_Pct": 0.53,
+    "Current_Value": 2932.0,
+    "Profit": 15.02,
+    "Profit_Pct": 0.51,
     "Max_Profit": 220.02,
     "Consensus": "-",
     "Analysts": 0,
@@ -739,18 +779,18 @@
     ],
     "Chart_OHLC": [
       {
+        "close": 7.811,
         "date": "2025-12-04",
-        "open": 7.766,
         "high": 7.82,
         "low": 7.765,
-        "close": 7.811
+        "open": 7.766
       },
       {
+        "close": 7.86,
         "date": "2025-12-05",
-        "open": 7.82,
         "high": 7.88,
         "low": 7.804,
-        "close": 7.86
+        "open": 7.82
       },
       {
         "date": "2025-12-08",
@@ -2476,16 +2516,16 @@
       }
     ],
     "Daily_Change": 0.042,
-    "Date": "2026-12-07 03:47",
+    "Date": "2026-12-07 10:15",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-07T01:47:15+00:00",
+    "Earnings_Fetched_At": "2026-12-07T08:15:14+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-07T01:47:15+00:00",
+    "Market_Data_Fetched_At": "2026-12-07T08:15:14+00:00",
     "Market_Data_Observed_At": "2026-12-04T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -2495,7 +2535,7 @@
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
     "Valuation_Source": "Tradeville snapshot",
-    "Valuation_As_Of": "2026-12-04T15:49:45.997Z",
+    "Valuation_As_Of": "2026-12-07T08:14:34.800Z",
     "Market": "Rom\u00e2nia / BVB",
     "Country": "EU",
     "Exchange": "BVB",
@@ -2531,7 +2571,7 @@
     "Company_Name": "FDI ETF BET PATRIA TRADEVILE",
     "Shares": 1100,
     "Current_Price": 11.73,
-    "Price_Native": 58.65,
+    "Price_Native": 58.64,
     "Currency": "RON",
     "Contract_ID": 813325574,
     "Asset_Class": null,
@@ -2549,9 +2589,9 @@
     "Trail_Pct": 0.0,
     "Investment": 12870.0,
     "Entry_Date": "2026-12-03",
-    "Current_Value": 12903.0,
-    "Profit": 33.0,
-    "Profit_Pct": 0.26,
+    "Current_Value": 12900.8,
+    "Profit": 30.8,
+    "Profit_Pct": 0.24,
     "Max_Profit": 932.8,
     "Consensus": "-",
     "Analysts": 0,
@@ -3074,18 +3114,18 @@
         "open": 7.1774
       },
       {
+        "close": 7.811,
         "date": "2025-12-04",
-        "open": 7.766,
         "high": 7.82,
         "low": 7.765,
-        "close": 7.811
+        "open": 7.766
       },
       {
+        "close": 7.86,
         "date": "2025-12-05",
-        "open": 7.82,
         "high": 7.88,
         "low": 7.804,
-        "close": 7.86
+        "open": 7.82
       },
       {
         "date": "2025-12-08",
@@ -4811,16 +4851,16 @@
       }
     ],
     "Daily_Change": 0.042,
-    "Date": "2026-12-07 03:47",
+    "Date": "2026-12-07 10:15",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-07T01:47:15+00:00",
+    "Earnings_Fetched_At": "2026-12-07T08:15:14+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-07T01:47:15+00:00",
+    "Market_Data_Fetched_At": "2026-12-07T08:15:14+00:00",
     "Market_Data_Observed_At": "2026-12-04T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -4830,7 +4870,7 @@
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
     "Valuation_Source": "Tradeville snapshot",
-    "Valuation_As_Of": "2026-12-04T15:49:45.997Z",
+    "Valuation_As_Of": "2026-12-07T08:14:34.800Z",
     "Market": "Rom\u00e2nia / BVB",
     "Country": "EU",
     "Exchange": "BVB",
