@@ -19,7 +19,7 @@ def get_finviz_data(ticker):
         # Elimină sufixe pentru tickere europene (de ex: .DE)
         clean_ticker = ticker.split('.')[0]
         
-        url = f"https://finviz.com/quote.ashx?t={clean_ticker}"
+        url = f"https://finviz.com/stock?t={clean_ticker}"
         headers = {
             'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
         }

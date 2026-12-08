@@ -1,5 +1,6 @@
 import unittest
 import os
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 import ibkr_mcp
@@ -194,6 +195,37 @@ class TestIBKRMCPNormalisation(unittest.TestCase):
 
 
 class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
+    async def test_earnings_target_uses_matching_recent_preview(self):
+        now = datetime.now(timezone.utc)
+        contract = {'contract_id': 123, 'symbol': 'MSFT', 'country_code': 'US',
+                    'exchange': 'NASDAQ', 'security_type': 'STK'}
+        preview = {
+            'id': 'preview-id', 'type': 'preview', 'contract_id': 123,
+            'created_at': (now - timedelta(days=10)).isoformat(),
+            'price_targets': {'avg': 600, 'high': 700, 'low': 500},
+        }
+        session = mock.AsyncMock()
+        session.call.side_effect = [
+            {'insights': [{'id': 'preview-id', 'contract_id': 123}]},
+            preview,
+        ]
+        result = await ibkr_mcp._fetch_earnings_price_target(session, contract, now)
+        self.assertEqual(result['avg'], 600)
+        self.assertEqual(result['observed_at'], preview['created_at'])
+        session.call.assert_awaited_with('get_earnings_insight', {'id': 'preview-id'})
+        for change in (
+            {'created_at': (now - timedelta(days=60)).isoformat()},
+            {'contract_id': 99},
+            {'price_targets': {'avg': float('inf')}},
+        ):
+            session.call.side_effect = [
+                {'insights': [{'id': 'preview-id', 'contract_id': 123}]},
+                {**preview, **change},
+            ]
+            self.assertIsNone(
+                await ibkr_mcp._fetch_earnings_price_target(session, contract, now)
+            )
+
     async def test_completed_session_history_is_not_requested_again(self):
         dt = __import__("datetime")
         now = dt.datetime.now(dt.timezone.utc)

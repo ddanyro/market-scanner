@@ -192,6 +192,9 @@ def test_finviz_403_is_explicit_and_cached(monkeypatch, capsys):
     assert 'Finviz CLS: HTTP 403' in capsys.readouterr().out
     assert market_data.get_finviz_data('CLS') == result
     assert request.call_count == 1
+    assert request.call_args.args[0] == 'https://finviz.com/stock?t=CLS'
+    assert market_data.get_finviz_data('NVDA')['Status'] == 'http_403'
+    assert request.call_count == 2
 
 
 def test_finviz_missing_table_is_not_silent(monkeypatch, capsys):

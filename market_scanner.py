@@ -4176,6 +4176,29 @@ def get_macro_explanations():
 # REFACTORED: get_scalar and get_exchange_rates moved to market_data.py
 
 
+def _ibkr_analyst_target(symbol, currency, rate):
+    if currency != 'USD':
+        return None, {}
+    import ibkr_mcp
+    target = ibkr_mcp.get_earnings_price_target(symbol)
+    if not target:
+        return None, {}
+    return target['avg'] * rate, {
+        'Target_Source': 'IBKR MCP',
+        'Target_Observed_At': target['observed_at'],
+    }
+
+
+def _ibkr_target_note(row):
+    observed = row.get('Target_Observed_At')
+    if row.get('Target_Source') != 'IBKR MCP' or not isinstance(observed, str):
+        return ''
+    return (
+        '<div style="font-size:11px;color:#616161;">'
+        f'IBKR MCP · raport din {html.escape(observed[:10])}</div>'
+    )
+
+
 def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downtrend=False, breadth_pct=50, rule4_active=False, ticker_cache=None):
     """Procesează un ticker din portofoliu cu date de ownership (Conversie EUR)."""
     try:
@@ -4230,11 +4253,12 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         # Convert Buy Price to EUR
         buy_price = buy_price_native * rate
         
-        # Ia target-ul DOAR de pe Finviz (USD usually)
+        # Finviz are prioritate, iar IBKR poate completa ținta lipsă.
         finviz_data = market_data.get_finviz_data(download_ticker)
         target_usd = finviz_data.get('Target')
         
         target = None
+        target_metadata = {}
         if target_usd:
             # Finviz e mereu USD? Nu neapărat. Dar pt US stocks da.
             # Dacă e stoc european, Finviz poate lipsi sau e în moneda locală?
@@ -4242,7 +4266,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             target = target_usd * rate
             print(f"  → Target Finviz: €{target:.2f} (calc)")
         else:
-            print(f"  → Target: N/A")
+            target, target_metadata = _ibkr_analyst_target(ticker, currency, rate)
             
         # Volatility Data
         finviz_atr = finviz_data.get('ATR')
@@ -4394,6 +4418,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 'Buy_Price': round(buy_price, 2),
                 'Currency': currency,
                 'Target': target_display,
+                **target_metadata,
                 'Trail_Stop': round(buy_price * 0.85, 2),  # Default 15% trailing
                 'Suggested_Stop': round(buy_price * 0.90, 2),  # Conservative
                 'Trail_Pct': trail_pct,
@@ -4875,14 +4900,13 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         # Suggested Stop bazat pe ATR (2x ATR sub preț curent)
         suggested_stop_atr = current_price - (2 * last_atr)
         
-        # Target Price: Finviz (prioritate) sau Estimare Tehnică
+        # Ținta analiștilor are prioritate față de estimarea tehnică.
         if target:
-            # Avem target de la Finviz
             max_profit = (target - buy_price) * shares
             target_display = round(target, 2)
-            target_source = "Finviz"
+            target_source = target_metadata.get('Target_Source', 'Finviz')
         else:
-            # Estimare tehnică când nu avem target Finviz
+            # Estimare tehnică atunci când ținta analiștilor lipsește.
             technical_target = None
             
             # Metodă 1: 52-week high (rezistență majoră)
@@ -4999,6 +5023,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             'Unrealized_PnL_IBKR': row.get('unrealized_pnl_ibkr'),
             'Buy_Price': round(buy_price, 2),
             'Target': target_display,  # None dacă nu există
+            **target_metadata,
             'Trail_Stop': round(trail_stop_price, 2),
             'Suggested_Stop': round(suggested_stop_atr, 2),
             'ATR_Native': round(last_atr_native, 6),
@@ -5143,6 +5168,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
         # Preluare Target din Finviz
         # Preluare date din Finviz (Target + Volatility)
         target_val = None
+        target_metadata = {}
         finviz_atr = None
         vol_w = None
         vol_m = None
@@ -5216,6 +5242,8 @@ def process_watchlist_ticker(ticker, vix_value, rates):
            if len(industry) > 20: industry = industry[:17] + "..."
         except:
            avg_vol_3m = 0
+        if not target_val:
+            target_val, target_metadata = _ibkr_analyst_target(ticker, currency, rate)
         if not avg_vol_3m and 'Volume' in df.columns:
             valid_volume = pd.to_numeric(
                 df['Volume'].tail(63), errors='coerce'
@@ -5398,6 +5426,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Price': round(last_close, 2),
             'Price_Native': round(last_close_native, 2),
             'Target': round(target_val, 2) if target_val else None,
+            **target_metadata,
             'Pct_To_Target': round(pct_to_target, 2) if pct_to_target is not None else None,
             'Consensus': consensus,
             'Analysts': analysts_count,
@@ -9312,7 +9341,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <td><canvas id="{sparkline_id}" class="sparkline-container" role="button" tabindex="0" title="Deschide graficul și detaliile pentru {row['Symbol']}" style="cursor:pointer;" onclick="openPortfolioDetail('{row_key}')" onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();openPortfolioDetail('{row_key}');}}"></canvas></td>
                         
                         <!-- TARGET -->
-                        <td>{target_display}</td>
+                        <td>{target_display}{_ibkr_target_note(row)}</td>
                         <td class="{'positive' if pct_to_target > 0 else 'negative' if row['Target'] else ''}">{pct_display}</td>
                         
                         <!-- Consensus -->
@@ -11244,7 +11273,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <td><strong style="cursor: help; color: #4dabf7; text-decoration: underline;" onmousemove="showTooltip(event, '{row.get('Company_Name', '')}')" onmouseout="hideTooltip()" onclick="goToVolatility('{row['Ticker']}')">{row['Ticker']}</strong>{bomb_html}</td>
                         <td>€{row['Price']:.2f}</td>
                         <td><canvas id="{spark_wl_id}" class="sparkline-container" role="button" tabindex="0" title="Deschide graficul și detaliile pentru {row['Ticker']}" style="cursor:pointer;" onclick="openWatchlistDetail('{row['Ticker']}')" onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();openWatchlistDetail('{row['Ticker']}');}}"></canvas></td>
-                        <td>{target_display}</td>
+                        <td>{target_display}{_ibkr_target_note(row)}</td>
                         <td class="{pct_class}">{pct_display}</td>
                         <td style="color: {rr_color}; font-weight: 600;">{rr_display}</td>
                         <td style="{cons_style}">{cons}</td>

@@ -13,12 +13,14 @@ import base64
 import datetime
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
 import stat
 import time
 import webbrowser
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
@@ -70,6 +72,10 @@ MARKET_DATA_BATCH_SIZE = max(
     1, int(os.environ.get("IBKR_MCP_MARKET_BATCH", "70"))
 )
 RESEARCH_TTL_HOURS = float(os.environ.get("IBKR_MCP_RESEARCH_TTL_HOURS", "168"))
+EARNINGS_TARGET_CACHE_FILE = Path(".ibkr_mcp_earnings_cache.json")
+EARNINGS_TARGET_MAX_AGE_DAYS = 45
+EARNINGS_TARGET_LOOKUP_LIMIT = 24
+_earnings_target_lookups = 0
 OPTIONS_TTL_HOURS = float(os.environ.get("IBKR_MCP_OPTIONS_TTL_HOURS", "6"))
 RESEARCH_BATCH_SIZE = max(1, int(os.environ.get("IBKR_MCP_RESEARCH_BATCH", "8")))
 OPTIONS_BATCH_SIZE = max(0, int(os.environ.get("IBKR_MCP_OPTIONS_BATCH", "3")))
@@ -90,9 +96,11 @@ ALLOWED_READ_ONLY_TOOLS = {
     "get_price_snapshot",
     "get_company_connections",
     "get_company_themes",
+    "get_earnings_insight",
     "get_option_data",
     "get_option_parameters",
     "search_contracts",
+    "search_earnings_insights",
     "search_investment_topics",
     "get_theme_details",
 }
@@ -1548,6 +1556,98 @@ def _nested_named_items(value: Any, names: set[str]) -> list[dict[str, Any]]:
             if isinstance(nested, (dict, list)):
                 rows.extend(_nested_named_items(nested, names))
     return rows
+
+
+def _recent_earnings_target(stamp, now):
+    if not isinstance(stamp, str):
+        return False
+    try:
+        observed = datetime.datetime.fromisoformat(stamp)
+    except ValueError:
+        return False
+    if observed.tzinfo is None:
+        return False
+    return datetime.timedelta(0) <= now - observed <= datetime.timedelta(
+        days=EARNINGS_TARGET_MAX_AGE_DAYS
+    )
+
+
+async def _fetch_earnings_price_target(session, contract, now):
+    contract_id = contract["contract_id"]
+    search = await session.call("search_earnings_insights", {
+        "contract_ids": [contract_id], "type": "preview", "size": 1,
+    })
+    insights = search.get("insights") or []
+    if not insights or not insights[0].get("id"):
+        return None
+    preview_id = insights[0]["id"]
+    report = await session.call("get_earnings_insight", {"id": preview_id})
+    observed_at = report.get("created_at")
+    if (report.get("id") != preview_id or report.get("type") != "preview"
+            or report.get("contract_id") != contract_id
+            or not _recent_earnings_target(observed_at, now)):
+        return None
+    average = (report.get("price_targets") or {}).get("avg")
+    if (isinstance(average, bool) or not isinstance(average, (int, float))
+            or not math.isfinite(average) or average <= 0):
+        return None
+    return {"avg": average, "observed_at": observed_at, "currency": "USD"}
+
+
+@lru_cache(maxsize=1)
+def _earnings_contract_cache():
+    # Keep only contract metadata in memory. The market cache also contains
+    # daily histories for the entire watchlist.
+    return {"contracts": _read_market_cache()["contracts"]}
+
+
+async def _lookup_earnings_price_target(symbol, now):
+    async with asyncio.timeout(15), ReadOnlyMCPSession() as session:
+        contract = await _resolve_market_contract(
+            session, symbol, _earnings_contract_cache()
+        )
+        if (not contract or contract.get("symbol") != symbol
+                or contract.get("country_code") != "US"
+                or contract.get("security_type") != "STK"
+                or contract.get("exchange") not in {"NASDAQ", "NYSE", "AMEX", "ARCA"}
+                or contract.get("currency") not in {None, "", "USD"}):
+            return None
+        return await _fetch_earnings_price_target(session, contract, now)
+
+
+def get_earnings_price_target(symbol):
+    """Return a recent US earnings-preview target when MCP is configured."""
+    global _earnings_target_lookups
+    if not runtime_enabled():
+        return None
+    symbol = _market_symbol(symbol).removesuffix(".US")
+    if not re.fullmatch(r"[A-Z][A-Z0-9-]*", symbol):
+        return None
+    try:
+        cache = _read_market_cache(EARNINGS_TARGET_CACHE_FILE)
+    except AttributeError:
+        cache = {}
+    targets = cache.setdefault("earnings_targets", {})
+    now = datetime.datetime.now(datetime.timezone.utc)
+    entry = targets.get(symbol) or {}
+    target = entry.get("target")
+    if target and not _recent_earnings_target(target.get("observed_at"), now):
+        target = None
+    if _fresh_iso(entry.get("checked_at"), RESEARCH_TTL_HOURS * 3600):
+        return target
+    if _earnings_target_lookups >= EARNINGS_TARGET_LOOKUP_LIMIT:
+        return target
+    _earnings_target_lookups += 1
+    try:
+        refreshed = asyncio.run(_lookup_earnings_price_target(symbol, now))
+    except (Exception, asyncio.CancelledError):
+        return target
+    targets[symbol] = {"checked_at": now.isoformat(), "target": refreshed}
+    try:
+        _write_market_cache(cache, EARNINGS_TARGET_CACHE_FILE)
+    except OSError:
+        pass
+    return refreshed
 
 
 async def _fetch_company_context(session, symbol, cache, contract):
