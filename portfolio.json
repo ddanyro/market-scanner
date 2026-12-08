@@ -8,8 +8,8 @@
     "History_Ticker": "ANT",
     "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 107.0,
-    "Price_Native": 116.05,
+    "Current_Price": 106.66,
+    "Price_Native": 115.68,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -19,7 +19,7 @@
     "Buy_Price": 91.7,
     "Target": 118.26,
     "Trail_Stop": 96.06,
-    "Suggested_Stop": 107.0,
+    "Suggested_Stop": 106.66,
     "ATR_Native": 0.0,
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -27,9 +27,9 @@
     "Trail_Pct": 15.41,
     "Investment": 916.98,
     "Entry_Date": "2026-12-01",
-    "Current_Value": 1069.98,
-    "Profit": 153.01,
-    "Profit_Pct": 16.69,
+    "Current_Value": 1066.57,
+    "Profit": 149.59,
+    "Profit_Pct": 16.31,
     "Max_Profit": 265.67,
     "Consensus": "Buy",
     "Analysts": 17,
@@ -39,7 +39,7 @@
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 116.05<nan / RSI 65<45)",
+    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 115.68<nan / RSI 65<45)",
     "RS_vs_SPX": null,
     "Chart_History": [
       89.5907,
@@ -156,14 +156,14 @@
       }
     ],
     "Daily_Change": -9.515,
-    "Date": "2026-12-08 14:42",
+    "Date": "2026-12-08 15:24",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-08T12:42:14+00:00",
+    "Earnings_Fetched_At": "2026-12-08T13:24:48+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-08T12:42:06.562853+00:00",
     "Market_Data_Observed_At": "2026-12-08T12:40:36+00:00",
@@ -191,6 +191,9 @@
       "open_52w": 111.5
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -209,9 +212,6 @@
         "implied_volatility_percentile",
         "implied_vol_underlying",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -279,13 +279,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 56.12,
+    "RSI": 55.97,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
-    "Sell_Decision": "REDUCE 50%",
-    "Sell_Reason": "Bear Mkt: Strong Price but RS Falling",
-    "RS_vs_SPX": 10.0,
+    "Sell_Decision": "TRAIL STRANS",
+    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
+    "RS_vs_SPX": 9.97,
     "Chart_History": [
       7.811,
       7.86,
@@ -536,7 +536,7 @@
       10.8921,
       10.9314,
       10.8902,
-      10.9725
+      10.9688
     ],
     "Chart_Dates": [
       "2025-12-04",
@@ -2539,20 +2539,20 @@
         "open": 10.9557,
         "high": 10.9781,
         "low": 10.9426,
-        "close": 10.9725
+        "close": 10.9688
       }
     ],
-    "Daily_Change": 0.0823,
-    "Date": "2026-12-08 14:42",
+    "Daily_Change": 0.0786,
+    "Date": "2026-12-08 15:24",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-08T12:42:16+00:00",
+    "Earnings_Fetched_At": "2026-12-08T13:24:49+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-08T12:42:16+00:00",
+    "Market_Data_Fetched_At": "2026-12-08T13:24:49+00:00",
     "Market_Data_Observed_At": "2026-12-08T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -2623,13 +2623,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 56.12,
+    "RSI": 55.97,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
-    "Sell_Decision": "REDUCE 50%",
-    "Sell_Reason": "Bear Mkt: Strong Price but RS Falling",
-    "RS_vs_SPX": 10.0,
+    "Sell_Decision": "TRAIL STRANS",
+    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
+    "RS_vs_SPX": 9.97,
     "Chart_History": [
       7.2719,
       7.811,
@@ -2881,7 +2881,7 @@
       10.8921,
       10.9314,
       10.8902,
-      10.9725
+      10.9688
     ],
     "Chart_Dates": [
       "2025-12-03",
@@ -4892,20 +4892,20 @@
         "open": 10.9557,
         "high": 10.9781,
         "low": 10.9426,
-        "close": 10.9725
+        "close": 10.9688
       }
     ],
-    "Daily_Change": 0.0823,
-    "Date": "2026-12-08 14:42",
+    "Daily_Change": 0.0786,
+    "Date": "2026-12-08 15:24",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-08T12:42:16+00:00",
+    "Earnings_Fetched_At": "2026-12-08T13:24:49+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-08T12:42:16+00:00",
+    "Market_Data_Fetched_At": "2026-12-08T13:24:49+00:00",
     "Market_Data_Observed_At": "2026-12-08T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
