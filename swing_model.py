@@ -106,6 +106,7 @@ def evaluate_international(data, now=None):
     data = data if isinstance(data, dict) else {}
     now = _now(now)
     issues = []
+    manual_refresh_needed = False
     indices = []
     for prefix in ('SPX', 'NDX'):
         values = [_number(data.get(f'{prefix}_{key}'), positive=True)
@@ -116,6 +117,7 @@ def evaluate_international(data, now=None):
         if not data.get(f'{prefix}_Observed_At'):
             issues.append(f'{prefix}: lipsește data observației ({prefix}_Observed_At).')
         elif not _fresh(data.get(f'{prefix}_Observed_At'), now):
+            manual_refresh_needed = True
             issues.append(f'{prefix}: data observației este veche sau invalidă.')
     vix = _number(data.get('VIX_Current'), positive=True)
     breadth = _number(data.get('Breadth_Pct'), maximum=100)
@@ -124,6 +126,7 @@ def evaluate_international(data, now=None):
     if not data.get('VIX_Observed_At'):
         issues.append('VIX: lipsește data observației (VIX_Observed_At).')
     elif not _fresh(data.get('VIX_Observed_At'), now):
+        manual_refresh_needed = True
         issues.append('VIX: data observației este veche sau invalidă.')
     breadth_observed = data.get('Breadth_Observed_At')
     if breadth is None:
@@ -135,8 +138,10 @@ def evaluate_international(data, now=None):
         issues.append('Breadth: data observației/preluării este veche sau invalidă.')
     if issues:
         unknown = _setup('UNKNOWN', ' '.join(issues))
-        return _result('UNKNOWN', unknown, unknown, 'DATE INSUFICIENTE', issues,
-                       unknown['reason'], incomplete=True)
+        result = _result('UNKNOWN', unknown, unknown, 'DATE INSUFICIENTE', issues,
+                         unknown['reason'], incomplete=True)
+        result['data_quality']['manual_refresh_needed'] = manual_refresh_needed
+        return result
 
     major = [p > s200 for p, s10, s50, s200 in indices]
     timing = all(p > s10 for p, s10, s50, s200 in indices)

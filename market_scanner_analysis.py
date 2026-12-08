@@ -7682,6 +7682,14 @@ def generate_swing_trading_html(data=None, return_signal=False):
     }[swing_state['regime']]
     from html import escape as escape_text
     data_quality_text = escape_text('; '.join(swing_state['data_quality']['issues']) or 'Datele-cheie sunt actuale.')
+    manual_refresh_notice = ''
+    if swing_state['data_quality'].get('manual_refresh_needed'):
+        manual_refresh_notice = (
+            '<p style="margin:0 0 16px;padding:12px 14px;border-left:4px solid #b45309;'
+            'border-radius:6px;background:#fffbeb;color:#78350f;">'
+            'Datele pentru regimul SUA trebuie reîmprospătate. '
+            'Rulează manual <code>update_all</code>.</p>'
+        )
     continuation_label = {
         'READY': 'CANDIDAT PENTRU ANALIZĂ', 'WAIT': 'AȘTEAPTĂ',
         'UNKNOWN': 'DATE INSUFICIENTE',
@@ -7862,6 +7870,7 @@ def generate_swing_trading_html(data=None, return_signal=False):
 
         <div style="padding: 24px;">
 
+            {manual_refresh_notice}
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px;">
                 <div style="padding:14px;border:1px solid #e0e0e0;border-radius:8px;">
                     <b>Revenire după corecție — regula existentă</b>

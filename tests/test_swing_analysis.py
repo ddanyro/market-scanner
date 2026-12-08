@@ -277,15 +277,18 @@ class TestSwingAnalysis(unittest.TestCase):
         self.assertIn('REGIM FAVORABIL', html)
         self.assertIn('Continuarea trendului — NEVALIDAT', html)
         self.assertIn('Intrarea pe acțiune:', html)
+        self.assertNotIn('Rulează manual', html)
         self.assertNotIn('euforie excesivă', html)
 
     def test_common_safety_guards_apply_to_both_subcards(self):
         stale = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=5)).isoformat()
         for override in ({'VIX_Current': 31}, {'Breadth_Pct': 29},
-                         {'SPX_Observed_At': stale}, {'NDX_SMA200': None}):
+                         {'SPX_Observed_At': stale}, {'NDX_Observed_At': stale},
+                         {'VIX_Observed_At': stale}, {'NDX_SMA200': None}):
             with self.subTest(override=override):
                 data = {**self._fresh_data(), **override}
-                _, signal = generate_swing_trading_html(data, return_signal=True)
+                html, signal = generate_swing_trading_html(data, return_signal=True)
+                self.assertEqual(html.count('Rulează manual'), int(stale in override.values()))
                 self.assertFalse(signal['verdict'].startswith('BUY'))
                 self.assertFalse(signal['spx_verdict'].startswith('BUY'))
                 self.assertFalse(signal['ndx_verdict'].startswith('BUY'))
