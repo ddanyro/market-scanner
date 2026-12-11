@@ -22,7 +22,10 @@ Prima autorizare se face local și solicită exclusiv `mcp.read`:
 
 Tokenul OAuth este păstrat local în `.ibkr_mcp_credentials.json`, cu permisiuni
 0600 și exclus din Git. `IBKR_MCP_ENABLED=0` dezactivează sursa fără să schimbe
-fallbackurile. Integrarea nu solicită și refuză explicit `mcp.write`.
+fallbackurile. Local, scannerul acceptă un token emis de IBKR care include
+`mcp.read` și `mcp.write`. Scannerul cere în continuare doar `mcp.read` și
+apelează exclusiv instrumentele de citire. În GitHub Actions se acceptă
+doar tokenuri de citire, fără `mcp.write`.
 
 # Sincronizare read-only prin Client Portal Web API
 

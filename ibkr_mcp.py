@@ -1,8 +1,7 @@
 """Read-only client for the official Interactive Brokers MCP connector.
 
-The OAuth grant is deliberately restricted to ``mcp.read``.  This module is
-kept independent from TWS so the scanner can try MCP first and retain all
-existing fallbacks when MCP has not yet been authorised or is unavailable.
+The client requests ``mcp.read`` and only calls read tools. A local grant may
+also contain ``mcp.write`` when IBKR includes it in the token response.
 """
 
 from __future__ import annotations
@@ -337,14 +336,14 @@ def _pkce() -> tuple[str, str]:
     return verifier, challenge
 
 
-def _assert_read_only_token(token: dict[str, Any]) -> None:
+def _validate_token_scopes(token: dict[str, Any]) -> None:
     scopes = set(str(token.get("scope", READ_ONLY_SCOPES)).split())
-    if "mcp.write" in scopes:
-        raise IBKRMCPError(
-            "IBKR a returnat permisiunea mcp.write; tokenul a fost refuzat."
-        )
     if "mcp.read" not in scopes:
         raise IBKRMCPError("Tokenul IBKR nu conține permisiunea mcp.read.")
+    if "mcp.write" in scopes and os.environ.get("GITHUB_ACTIONS") == "true":
+        raise IBKRMCPError(
+            "GitHub Actions refuză tokenurile IBKR care conțin mcp.write."
+        )
 
 
 class ReadOnlyOAuthClient:
@@ -389,7 +388,7 @@ class ReadOnlyOAuthClient:
     ) -> str:
         if previous and not token.get("refresh_token"):
             token["refresh_token"] = previous.get("refresh_token")
-        _assert_read_only_token(token)
+        _validate_token_scopes(token)
         token["expires_at"] = time.time() + float(token.get("expires_in", 0))
         self.storage.set_tokens(token)
         return str(token["access_token"])
@@ -436,7 +435,7 @@ class ReadOnlyOAuthClient:
             client_info = await self._register(client)
             token = self.storage.get_tokens()
             if token:
-                _assert_read_only_token(token)
+                _validate_token_scopes(token)
                 if float(token.get("expires_at", 0)) > time.time() + 60:
                     return str(token["access_token"])
                 refreshed = await self._refresh(client, client_info, token)

@@ -54,22 +54,35 @@ class TestIBKRMCPNormalisation(unittest.TestCase):
         self.assertEqual(context["data_quality"], "contracts_only")
         self.assertFalse(context["analytics_available"])
 
-    def test_write_scope_is_always_rejected(self):
-        with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "mcp.write"):
-            ibkr_mcp._assert_read_only_token({
-                "access_token": "secret",
-                "scope": "mcp.read mcp.write",
-            })
-        ibkr_mcp._assert_read_only_token({
-            "access_token": "secret",
-            "scope": "mcp.read",
-        })
+    def test_local_scanner_accepts_read_scope_with_optional_write_scope(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}):
+            for scope in ("mcp.read", "mcp.read mcp.write"):
+                ibkr_mcp._validate_token_scopes({"scope": scope})
+            with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "mcp.read"):
+                ibkr_mcp._validate_token_scopes({"scope": "mcp.write"})
+
+    def test_github_actions_rejects_write_scope(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            ibkr_mcp._validate_token_scopes({"scope": "mcp.read"})
+            with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "mcp.write"):
+                ibkr_mcp._validate_token_scopes({"scope": "mcp.read mcp.write"})
+
+    def test_successful_local_reauthorization_stores_token_with_both_scopes(self):
+        storage = mock.Mock()
+        client = ibkr_mcp.ReadOnlyOAuthClient(storage)
+        token = {"access_token": "test-token", "scope": "mcp.read mcp.write"}
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}):
+            result = __import__("asyncio").run(client._store_token(token))
+        self.assertEqual(result, "test-token")
+        storage.set_tokens.assert_called_once_with(token)
 
     def test_mutating_tool_is_never_callable(self):
-        with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "read-only"):
-            __import__("asyncio").run(
-                ibkr_mcp.call_tool("create_order_instruction")
-            )
+        for tool in ("create_order_instruction", "submit_order", "modify_order", "cancel_order"):
+            with self.subTest(tool=tool):
+                with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "read-only"):
+                    __import__("asyncio").run(ibkr_mcp.call_tool(tool))
+                with self.assertRaisesRegex(ibkr_mcp.IBKRMCPError, "read-only"):
+                    __import__("asyncio").run(ibkr_mcp.ReadOnlyMCPSession().call(tool))
 
     def test_positions_use_native_symbol_price_and_currency(self):
         rows = ibkr_mcp._normalise_positions({
