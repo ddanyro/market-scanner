@@ -6,10 +6,10 @@
     "Account_ID": "",
     "Position_ID": "ANT",
     "History_Ticker": "ANT",
-    "Company_Name": "ANTHROPIC PBC-CL A",
+    "Company_Name": "Anthropic, PBC Class A Common Stock",
     "Shares": 10,
-    "Current_Price": 109.1,
-    "Price_Native": 117.56,
+    "Current_Price": 111.1,
+    "Price_Native": 119.71,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -19,22 +19,22 @@
     "Buy_Price": 92.29,
     "Target": 119.03,
     "Trail_Stop": 99.12,
-    "Suggested_Stop": 88.72,
-    "ATR_Native": 10.976429,
+    "Suggested_Stop": 90.57,
+    "ATR_Native": 11.057143,
     "Finviz_ATR": null,
     "Vol_W": null,
     "Vol_M": null,
     "Trail_Pct": 14.05,
     "Investment": 922.94,
     "Entry_Date": "-",
-    "Current_Value": 1090.96,
-    "Profit": 168.01,
-    "Profit_Pct": 18.2,
+    "Current_Value": 1110.96,
+    "Profit": 188.01,
+    "Profit_Pct": 20.37,
     "Max_Profit": 267.4,
     "Consensus": "Buy",
     "Analysts": 18,
     "Status": "Neutral",
-    "RSI": 62.13,
+    "RSI": 66.16,
     "RSI_Status": "Neutral",
     "Trend": "Neutral",
     "VIX_Tag": "Ridicat",
@@ -57,7 +57,7 @@
       108.3904,
       109.9402,
       107.8336,
-      107.0541
+      111.0955
     ],
     "Chart_Dates": [
       "2026-11-19",
@@ -82,7 +82,7 @@
         "date": "2026-11-19",
         "open": 103.472,
         "high": 106.8128,
-        "low": 86.1462,
+        "low": 86.0442,
         "close": 90.1738
       },
       {
@@ -94,7 +94,7 @@
       },
       {
         "date": "2026-11-23",
-        "open": 86.8144,
+        "open": 86.9072,
         "high": 87.4547,
         "low": 78.5181,
         "close": 81.3299
@@ -129,30 +129,30 @@
       },
       {
         "date": "2026-12-01",
-        "open": 97.2544,
-        "high": 105.0218,
-        "low": 94.1456,
+        "open": 97.3379,
+        "high": 105.0125,
+        "low": 94.0992,
         "close": 102.7853
       },
       {
         "date": "2026-12-02",
-        "open": 99.1197,
-        "high": 106.5066,
+        "open": 99.2032,
+        "high": 106.5065,
         "low": 98.6557,
         "close": 103.7318
       },
       {
         "date": "2026-12-03",
-        "open": 108.409,
+        "open": 108.4275,
         "high": 114.3296,
         "low": 107.184,
         "close": 112.3251
       },
       {
         "date": "2026-12-04",
-        "open": 111.8054,
+        "open": 111.8425,
         "high": 119.0346,
-        "low": 103.4906,
+        "low": 103.4905,
         "close": 116.928
       },
       {
@@ -164,14 +164,14 @@
       },
       {
         "date": "2026-12-08",
-        "open": 106.3395,
+        "open": 106.3488,
         "high": 111.5827,
         "low": 102.5254,
         "close": 108.3904
       },
       {
         "date": "2026-12-09",
-        "open": 107.481,
+        "open": 107.5181,
         "high": 112.7984,
         "low": 106.1261,
         "close": 109.9402
@@ -186,70 +186,30 @@
       {
         "date": "2026-12-11",
         "open": 109.0864,
-        "high": 111.3414,
-        "low": 106.321,
-        "close": 107.0541
+        "high": 112.3344,
+        "low": 106.3024,
+        "close": 111.0955
       }
     ],
-    "Daily_Change": -0.7795,
-    "Date": "2026-12-11 16:57",
+    "Daily_Change": 3.2619,
+    "Date": "2026-12-11 17:57",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-11T14:57:22+00:00",
-    "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-11T14:55:00.971535+00:00",
-    "Market_Data_Observed_At": "2026-12-11T14:55:00+00:00",
-    "Market_Data_Timing": "realtime_or_snapshot",
-    "Data_Broker": "IBKR",
+    "Earnings_Fetched_At": "2026-12-11T15:57:41+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Fetched_At": "2026-12-11T15:57:41+00:00",
+    "Market_Data_Observed_At": "2026-12-11T00:00:00+00:00",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Data_Broker": null,
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 117.57000000000001,
-    "Ask": 117.66,
-    "Spread_Pct": 0.07652085193214232,
-    "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 28915731947.0,
-    "Implied_Volatility": 0.7343356588520821,
-    "IV_Percentile": 0.3076923191547394,
-    "Dividend_Yield_IBKR": 0.0,
-    "IBKR_Misc_Statistics": {
-      "high_13w": 128.27000427246094,
-      "high_26w": 128.27000427246094,
-      "high_52w": 128.27000427246094,
-      "low_13w": 73.8499984741211,
-      "low_26w": 73.8499984741211,
-      "low_52w": 73.8499984741211,
-      "open_52w": 111.5
-    },
-    "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
-      "quote": [
-        "last",
-        "bid_ask",
-        "top_status",
-        "prior_close",
-        "volume",
-        "open",
-        "low",
-        "high"
-      ],
-      "ranking": [
-        "avg_90d_usd_volume",
-        "year_to_date_change"
-      ],
-      "risk": [
-        "implied_volatility_percentile",
-        "implied_vol_underlying",
-        "misc_statistics"
-      ]
-    },
+    "IBKR_Snapshot_Groups": {},
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -274,10 +234,10 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 15.93,
-    "liquidity_score": 100.0,
-    "risk_score": 51.37,
-    "volatility_regime": "extreme",
+    "volatility_score": 47.14,
+    "liquidity_score": 50,
+    "risk_score": 48.86,
+    "volatility_regime": "elevated",
     "score_version": "ibkr-enhanced-v1-shadow"
   },
   {
@@ -287,10 +247,10 @@
     "Account_ID": "",
     "Position_ID": "MGNI",
     "History_Ticker": "MGNI",
-    "Company_Name": "MAGNITE INC",
+    "Company_Name": "Magnite, Inc.",
     "Shares": 35,
-    "Current_Price": 28.85,
-    "Price_Native": 31.09,
+    "Current_Price": 29.09,
+    "Price_Native": 31.35,
     "Currency": "USD",
     "Contract_ID": 430755197,
     "Asset_Class": null,
@@ -298,30 +258,30 @@
     "Daily_PnL_IBKR": null,
     "Unrealized_PnL_IBKR": null,
     "Buy_Price": 28.84,
-    "Target": 31.96,
+    "Target": 32.21,
     "Trail_Stop": 25.51,
-    "Suggested_Stop": 26.78,
-    "ATR_Native": 1.115,
+    "Suggested_Stop": 27.01,
+    "ATR_Native": 1.121071,
     "Finviz_ATR": null,
     "Vol_W": null,
     "Vol_M": null,
     "Trail_Pct": 11.76,
     "Investment": 1009.43,
     "Entry_Date": "-",
-    "Current_Value": 1009.8,
-    "Profit": 0.37,
-    "Profit_Pct": 0.04,
-    "Max_Profit": 109.02,
+    "Current_Value": 1018.25,
+    "Profit": 8.82,
+    "Profit_Pct": 0.87,
+    "Max_Profit": 118.05,
     "Consensus": "Buy",
     "Analysts": 15,
     "Status": "Overbought",
-    "RSI": 70.14,
+    "RSI": 70.99,
     "RSI_Status": "Overbought",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
     "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
-    "RS_vs_SPX": 28.03,
+    "RS_vs_SPX": 28.98,
     "Chart_History": [
       22.569,
       22.9402,
@@ -412,7 +372,7 @@
       28.6845,
       28.9165,
       28.7123,
-      28.8701
+      29.0928
     ],
     "Chart_Dates": [
       "2026-08-06",
@@ -523,9 +483,9 @@
       },
       {
         "date": "2026-08-10",
-        "open": 22.7546,
-        "high": 23.1814,
-        "low": 22.3277,
+        "open": 22.6618,
+        "high": 23.1722,
+        "low": 22.337,
         "close": 22.4669
       },
       {
@@ -537,7 +497,7 @@
       },
       {
         "date": "2026-08-12",
-        "open": 22.569,
+        "open": 22.5318,
         "high": 22.968,
         "low": 22.2813,
         "close": 22.5875
@@ -558,9 +518,9 @@
       },
       {
         "date": "2026-08-17",
-        "open": 22.801,
+        "open": 22.7824,
         "high": 22.8566,
-        "low": 22.3091,
+        "low": 22.3184,
         "close": 22.4483
       },
       {
@@ -573,15 +533,15 @@
       {
         "date": "2026-08-19",
         "open": 22.7824,
-        "high": 23.0886,
-        "low": 22.0493,
+        "high": 23.0794,
+        "low": 22.0586,
         "close": 22.1328
       },
       {
         "date": "2026-08-20",
         "open": 22.2906,
         "high": 22.3741,
-        "low": 21.511,
+        "low": 21.5203,
         "close": 21.6688
       },
       {
@@ -600,9 +560,9 @@
       },
       {
         "date": "2026-08-25",
-        "open": 21.8637,
+        "open": 21.8266,
         "high": 22.3926,
-        "low": 21.6317,
+        "low": 21.641,
         "close": 22.1699
       },
       {
@@ -614,7 +574,7 @@
       },
       {
         "date": "2026-08-27",
-        "open": 21.7152,
+        "open": 21.6966,
         "high": 22.1514,
         "low": 21.5018,
         "close": 21.6781
@@ -630,7 +590,7 @@
         "date": "2026-08-31",
         "open": 21.9936,
         "high": 22.1978,
-        "low": 21.5296,
+        "low": 21.5389,
         "close": 21.7987
       },
       {
@@ -649,8 +609,8 @@
       },
       {
         "date": "2026-09-03",
-        "open": 23.3206,
-        "high": 23.9424,
+        "open": 23.3114,
+        "high": 23.9331,
         "low": 22.4762,
         "close": 22.8566
       },
@@ -665,27 +625,27 @@
         "date": "2026-09-08",
         "open": 22.1885,
         "high": 22.3555,
-        "low": 21.7616,
+        "low": 21.7709,
         "close": 21.9936
       },
       {
         "date": "2026-09-09",
-        "open": 21.7894,
+        "open": 21.7709,
         "high": 22.272,
         "low": 21.3904,
         "close": 21.8822
       },
       {
         "date": "2026-09-10",
-        "open": 21.7338,
+        "open": 21.7059,
         "high": 21.9565,
-        "low": 21.4275,
+        "low": 21.4368,
         "close": 21.8544
       },
       {
         "date": "2026-09-11",
         "open": 22.0864,
-        "high": 22.3926,
+        "high": 22.3834,
         "low": 21.8544,
         "close": 22.0586
       },
@@ -693,12 +653,12 @@
         "date": "2026-09-14",
         "open": 22.1699,
         "high": 22.6339,
-        "low": 21.9565,
+        "low": 21.9658,
         "close": 22.1235
       },
       {
         "date": "2026-09-15",
-        "open": 21.7709,
+        "open": 21.7616,
         "high": 22.0307,
         "low": 21.5018,
         "close": 22.0029
@@ -707,7 +667,7 @@
         "date": "2026-09-16",
         "open": 21.9936,
         "high": 22.4019,
-        "low": 21.7709,
+        "low": 21.7802,
         "close": 22.0678
       },
       {
@@ -719,7 +679,7 @@
       },
       {
         "date": "2026-09-18",
-        "open": 24.2115,
+        "open": 24.2394,
         "high": 24.4528,
         "low": 23.2186,
         "close": 23.3392
@@ -728,7 +688,7 @@
         "date": "2026-09-21",
         "open": 23.3392,
         "high": 23.7104,
-        "low": 23.1443,
+        "low": 23.1536,
         "close": 23.4877
       },
       {
@@ -768,7 +728,7 @@
       },
       {
         "date": "2026-09-29",
-        "open": 22.801,
+        "open": 22.7174,
         "high": 24.4992,
         "low": 22.5226,
         "close": 23.8218
@@ -789,9 +749,9 @@
       },
       {
         "date": "2026-10-02",
-        "open": 23.7661,
+        "open": 23.7846,
         "high": 24.0352,
-        "low": 22.8195,
+        "low": 22.8288,
         "close": 22.9494
       },
       {
@@ -812,19 +772,19 @@
         "date": "2026-10-07",
         "open": 22.9402,
         "high": 23.6362,
-        "low": 22.6525,
+        "low": 22.6618,
         "close": 23.4227
       },
       {
         "date": "2026-10-08",
-        "open": 23.2093,
+        "open": 23.033,
         "high": 23.8774,
         "low": 23.033,
         "close": 23.6176
       },
       {
         "date": "2026-10-09",
-        "open": 23.7382,
+        "open": 23.7197,
         "high": 23.9981,
         "low": 23.497,
         "close": 23.5712
@@ -845,7 +805,7 @@
       },
       {
         "date": "2026-10-14",
-        "open": 23.1536,
+        "open": 22.736,
         "high": 23.3299,
         "low": 21.9286,
         "close": 22.1514
@@ -873,16 +833,16 @@
       },
       {
         "date": "2026-10-20",
-        "open": 21.9936,
+        "open": 22.0307,
         "high": 22.5226,
         "low": 21.9472,
         "close": 22.0957
       },
       {
         "date": "2026-10-21",
-        "open": 21.9565,
+        "open": 21.873,
         "high": 22.2534,
-        "low": 21.4554,
+        "low": 21.4646,
         "close": 21.9194
       },
       {
@@ -894,7 +854,7 @@
       },
       {
         "date": "2026-10-23",
-        "open": 21.2234,
+        "open": 21.1213,
         "high": 21.6966,
         "low": 21.0842,
         "close": 21.2419
@@ -915,7 +875,7 @@
       },
       {
         "date": "2026-10-28",
-        "open": 20.2861,
+        "open": 20.3139,
         "high": 20.4253,
         "low": 20.0355,
         "close": 20.2026
@@ -931,7 +891,7 @@
         "date": "2026-10-30",
         "open": 20.5274,
         "high": 20.5459,
-        "low": 19.3674,
+        "low": 19.3766,
         "close": 19.9427
       },
       {
@@ -973,7 +933,7 @@
         "date": "2026-11-09",
         "open": 25.9098,
         "high": 27.144,
-        "low": 25.9005,
+        "low": 25.6592,
         "close": 26.9491
       },
       {
@@ -985,7 +945,7 @@
       },
       {
         "date": "2026-11-11",
-        "open": 26.5037,
+        "open": 26.5501,
         "high": 27.5338,
         "low": 26.448,
         "close": 27.1069
@@ -1013,21 +973,21 @@
       },
       {
         "date": "2026-11-17",
-        "open": 26.5037,
+        "open": 26.4666,
         "high": 26.8192,
         "low": 25.8634,
         "close": 26.3645
       },
       {
         "date": "2026-11-18",
-        "open": 26.3459,
+        "open": 26.3645,
         "high": 26.8099,
         "low": 25.5014,
         "close": 25.7149
       },
       {
         "date": "2026-11-19",
-        "open": 25.817,
+        "open": 25.7984,
         "high": 26.3274,
         "low": 24.6291,
         "close": 24.6941
@@ -1041,7 +1001,7 @@
       },
       {
         "date": "2026-11-23",
-        "open": 24.0445,
+        "open": 24.3878,
         "high": 24.4064,
         "low": 23.3021,
         "close": 24.3786
@@ -1076,7 +1036,7 @@
       },
       {
         "date": "2026-12-01",
-        "open": 25.6778,
+        "open": 25.6685,
         "high": 26.1696,
         "low": 25.455,
         "close": 26.0026
@@ -1090,7 +1050,7 @@
       },
       {
         "date": "2026-12-03",
-        "open": 26.1603,
+        "open": 26.1696,
         "high": 26.3923,
         "low": 25.3437,
         "close": 26.1139
@@ -1118,9 +1078,9 @@
       },
       {
         "date": "2026-12-09",
-        "open": 28.7123,
+        "open": 28.6938,
         "high": 28.935,
-        "low": 28.2483,
+        "low": 28.2576,
         "close": 28.9165
       },
       {
@@ -1132,74 +1092,31 @@
       },
       {
         "date": "2026-12-11",
-        "open": 28.8794,
-        "high": 29.1856,
-        "low": 28.8701,
-        "close": 28.8701
+        "open": 28.9814,
+        "high": 29.2181,
+        "low": 28.6566,
+        "close": 29.0928
       }
     ],
-    "Daily_Change": 0.1578,
-    "Date": "2026-12-11 16:57",
+    "Daily_Change": 0.3805,
+    "Date": "2026-12-11 17:57",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-24",
     "Days_To_Earnings": 75,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-11T14:57:23+00:00",
-    "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-11T14:55:00.971652+00:00",
-    "Market_Data_Observed_At": "2026-12-11T14:53:14+00:00",
-    "Market_Data_Timing": "realtime_or_snapshot",
-    "Data_Broker": "IBKR",
+    "Earnings_Fetched_At": "2026-12-11T15:57:42+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Fetched_At": "2026-12-11T15:57:42+00:00",
+    "Market_Data_Observed_At": "2026-12-11T00:00:00+00:00",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Data_Broker": null,
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 31.05,
-    "Ask": 31.150000000000002,
-    "Spread_Pct": 0.3215434083601332,
-    "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 76421097.0,
-    "Historical_Vol": 0.6713821486439151,
-    "Implied_Volatility": 0.5216463763557261,
-    "IV_Percentile": 0.13944223523139954,
-    "YTD_Change_IBKR": 14.860000457763672,
-    "Dividend_Yield_IBKR": 0.0,
-    "IBKR_Misc_Statistics": {
-      "high_13w": 31.459999084472656,
-      "high_26w": 31.459999084472656,
-      "high_52w": 31.459999084472656,
-      "low_13w": 20.875,
-      "low_26w": 15.8149995803833,
-      "low_52w": 10.819999694824219,
-      "open_52w": 15.6899995803833
-    },
-    "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
-      "quote": [
-        "last",
-        "bid_ask",
-        "top_status",
-        "prior_close",
-        "volume",
-        "open",
-        "low",
-        "high"
-      ],
-      "ranking": [
-        "avg_90d_usd_volume",
-        "year_to_date_change"
-      ],
-      "risk": [
-        "implied_volatility_percentile",
-        "implied_vol_underlying",
-        "historical_vol",
-        "misc_statistics"
-      ]
-    },
+    "IBKR_Snapshot_Groups": {},
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -1223,10 +1140,10 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 47.65,
-    "liquidity_score": 76.46,
-    "risk_score": 57.0,
-    "volatility_regime": "elevated",
+    "volatility_score": 73.41,
+    "liquidity_score": 50,
+    "risk_score": 59.36,
+    "volatility_regime": "calm",
     "score_version": "ibkr-enhanced-v1-shadow"
   },
   {
@@ -1264,13 +1181,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 54.45,
+    "RSI": 54.55,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
     "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
-    "RS_vs_SPX": 12.73,
+    "RS_vs_SPX": 12.74,
     "Chart_History": [
       7.811,
       7.86,
@@ -1524,7 +1441,7 @@
       10.8508,
       10.9424,
       10.9648,
-      10.9387
+      10.9405
     ],
     "Chart_Dates": [
       "2025-12-04",
@@ -3551,20 +3468,20 @@
         "open": 11.0097,
         "high": 11.0097,
         "low": 10.9312,
-        "close": 10.9387
+        "close": 10.9405
       }
     ],
-    "Daily_Change": -0.0261,
-    "Date": "2026-12-11 16:57",
+    "Daily_Change": -0.0243,
+    "Date": "2026-12-11 17:57",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-11T14:57:24+00:00",
+    "Earnings_Fetched_At": "2026-12-11T15:57:42+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-11T14:57:24+00:00",
+    "Market_Data_Fetched_At": "2026-12-11T15:57:42+00:00",
     "Market_Data_Observed_At": "2026-12-11T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -3635,13 +3552,13 @@
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Neutral",
-    "RSI": 54.45,
+    "RSI": 54.55,
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Ridicat",
     "Sell_Decision": "EXIT",
     "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
-    "RS_vs_SPX": 12.73,
+    "RS_vs_SPX": 12.74,
     "Chart_History": [
       7.2719,
       7.811,
@@ -3896,7 +3813,7 @@
       10.8508,
       10.9424,
       10.9648,
-      10.9387
+      10.9405
     ],
     "Chart_Dates": [
       "2025-12-03",
@@ -5931,20 +5848,20 @@
         "open": 11.0097,
         "high": 11.0097,
         "low": 10.9312,
-        "close": 10.9387
+        "close": 10.9405
       }
     ],
-    "Daily_Change": -0.0261,
-    "Date": "2026-12-11 16:57",
+    "Daily_Change": -0.0243,
+    "Date": "2026-12-11 17:57",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-11T14:57:24+00:00",
+    "Earnings_Fetched_At": "2026-12-11T15:57:42+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-11T14:57:24+00:00",
+    "Market_Data_Fetched_At": "2026-12-11T15:57:42+00:00",
     "Market_Data_Observed_At": "2026-12-11T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
