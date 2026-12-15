@@ -10,6 +10,13 @@ import market_utils
 class TestMarketHistory(unittest.TestCase):
     
     def setUp(self):
+        # These tests exercise local persistence and the Yahoo fixtures.
+        # Keep Cboe and the crypto sentiment endpoint offline.
+        self.enterContext(patch(
+            'market_scanner.requests.get',
+            side_effect=market_scanner.requests.ConnectionError('Test runs offline'),
+        ))
+        self.enterContext(patch('market_scanner.time.sleep'))
         # Backup history file path
         self.original_history_file = market_utils.MARKET_HISTORY_FILE
         market_utils.MARKET_HISTORY_FILE = "test_market_history.json"
@@ -113,9 +120,10 @@ class TestMarketHistory(unittest.TestCase):
         """Test that sparkline contains exactly the last 30 points."""
         # Create history with 40 points
         history = {"LTV": []}
+        start_date = datetime(2025, 1, 1)
         for i in range(40):
             history["LTV"].append({
-                "date": f"2025-01-{i+1:02d}",
+                "date": (start_date + timedelta(days=i)).strftime("%Y-%m-%d"),
                 "value": float(i)
             })
         market_scanner.save_market_history(history)

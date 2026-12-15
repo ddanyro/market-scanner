@@ -13320,17 +13320,18 @@ def main():
         
         # Procesare Portfolio Tickers (Price update) = market_utils.load_state()
     
-    # 2. Actualizăm datele globale (Rates, Indicators, VIX) DOAR dacă nu suntem în html-only
-    # Le salvăm și pe ele în state pentru consistență
+    # 2. Portofoliul actualizează cursurile separat de indicatorii pieței.
     rates = state.get('rates', {'EUR': 1.0, 'USD': 0.95, 'RON': 0.20, 'GBP': 1.15})
     market_indicators = state.get('market_indicators', {})
     vix_val = state.get('vix_val', None)
     
+    if args.mode not in {'html-only', 'ro'}:
+        print("=== Actualizare cursuri valutare ===")
+        rates = market_data.get_exchange_rates(previous_rates=state.get('rates'))
+        state['rates'] = rates
+
     if args.mode not in {'html-only', 'ro', 'portfolio'}:
         print("=== Actualizare Date Globale ===")
-        rates = market_data.get_exchange_rates()
-        state['rates'] = rates
-        
         market_indicators = get_market_indicators()
         state['market_indicators'] = market_indicators
         

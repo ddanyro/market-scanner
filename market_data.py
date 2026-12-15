@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import math
 import requests
 import pandas as pd
 import time
@@ -105,37 +106,38 @@ def get_scalar(series_val, default=0.0):
     except:
         return default
 
-def get_exchange_rates():
-    """Descarcă ratele de schimb pentru conversia la EUR."""
+def get_exchange_rates(previous_rates=None):
+    """Use the latest valid close per FX pair to convert to EUR."""
     rates = {'EUR': 1.0, 'USD': 0.95, 'RON': 0.20, 'GBP': 1.15}
+    pairs = {'RON': 'EURRON=X', 'USD': 'EURUSD=X', 'GBP': 'EURGBP=X'}
     try:
-        # Download exchange rates relative to EUR (EURXYZ=X)
-        tickers = "EURRON=X EURUSD=X EURGBP=X"
-        data = yf.download(tickers, period="5d", auto_adjust=True, progress=False)
-        
-        if not data.empty:
-            if isinstance(data.columns, pd.MultiIndex):
-                df = data['Close']
-            else:
-                df = data
-
-            last = df.iloc[-1]
-            
-            if 'EURRON=X' in last and not pd.isna(last['EURRON=X']):
-                 val = float(last['EURRON=X'])
-                 if val > 0: rates['RON'] = 1.0 / val
-            
-            if 'EURUSD=X' in last and not pd.isna(last['EURUSD=X']):
-                 val = float(last['EURUSD=X'])
-                 if val > 0: rates['USD'] = 1.0 / val
-            
-            if 'EURGBP=X' in last and not pd.isna(last['EURGBP=X']):
-                 val = float(last['EURGBP=X'])
-                 if val > 0: rates['GBP'] = 1.0 / val
-            
-            print(f"Rates: 1 RON={rates['RON']:.3f}€, 1 USD={rates['USD']:.3f}€")
+        data = yf.download(
+            ' '.join(pairs.values()), period='5d', auto_adjust=True, progress=False
+        )
+        closes = data['Close'] if isinstance(data.columns, pd.MultiIndex) else data
     except Exception as e:
-        print(f"Eroare curs valutar: {e}. Folosim fallback.")
+        print(f"Eroare la descărcarea cursurilor valutare: {e}.")
+        closes = pd.DataFrame()
+
+    closes = closes.sort_index()
+    previous_rates = previous_rates or {}
+    for currency, ticker in pairs.items():
+        if ticker in closes:
+            values = pd.to_numeric(closes[ticker], errors='coerce')
+            valid = values[values.gt(0) & values.lt(math.inf)]
+            if not valid.empty:
+                rate = 1.0 / float(valid.iloc[-1])
+                if math.isfinite(rate):
+                    rates[currency] = rate
+                    continue
+
+        saved = get_scalar(previous_rates.get(currency))
+        if math.isfinite(saved) and saved > 0:
+            rates[currency] = saved
+            print(f"  ⚠ {currency}: curs salvat ({saved:.4f} EUR) folosit în lipsa datelor Yahoo.")
+        else:
+            print(f"  ⚠ {currency}: curs de rezervă ({rates[currency]:.4f} EUR) folosit în lipsa datelor Yahoo.")
+    print("Cursuri: " + ", ".join(f"1 {currency}={rates[currency]:.4f} EUR" for currency in pairs))
     return rates
 
 def get_cached_watchlist_ticker(state, ticker):
