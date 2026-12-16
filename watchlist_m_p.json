@@ -194405,7 +194405,10 @@
     "ATR_14": 57.31,
     "ATR_Native": 61.408565,
     "Analysts": 0,
+    "Ask": 767.65,
+    "Avg_90D_USD_Volume": 24685132232.0,
     "Avg_Volume": 31823946,
+    "Bid": 766.75,
     "Chart_Dates": [
       "2026-08-07",
       "2026-08-10",
@@ -195231,10 +195234,11 @@
     "Currency": "USD",
     "Daily_Change": -15.9577,
     "Data_Broker": "IBKR",
-    "Date": "2026-12-16 12:02",
+    "Date": "2026-12-16 12:05",
     "Days_To_Earnings": null,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
+    "Dividend_Yield_IBKR": 0.08,
     "Earnings_Available": false,
     "Earnings_Danger": false,
     "Earnings_Fetched_At": "2026-12-16T09:23:15+00:00",
@@ -195246,8 +195250,18 @@
       "IBKR"
     ],
     "Finviz_ATR": null,
+    "Historical_Vol": 1.084879742096791,
     "History_Ticker": "MU",
     "IBKR_Data_Only": false,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 1108.719970703125,
+      "high_26w": 1254.8199462890625,
+      "high_52w": 1254.8199462890625,
+      "low_13w": 548.1300048828125,
+      "low_26w": 548.1300048828125,
+      "low_52w": 221.4600067138672,
+      "open_52w": 235.5709991455078
+    },
     "IBKR_Snapshot_Groups": {
       "quote": [
         "last",
@@ -195273,6 +195287,8 @@
         "dividend_yield"
       ]
     },
+    "IV_Percentile": 0.6972111463546753,
+    "Implied_Volatility": 0.7813934322952913,
     "Industry": "-",
     "Instrument_Metadata": {
       "contract_id": 9939,
@@ -195293,8 +195309,8 @@
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-16T10:02:32.528313+00:00",
-    "Market_Data_Observed_At": "2026-12-16T10:01:57+00:00",
+    "Market_Data_Fetched_At": "2026-12-16T10:05:02.979508+00:00",
+    "Market_Data_Observed_At": "2026-12-16T10:05:00+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
@@ -195312,8 +195328,9 @@
     "Options_Score": null,
     "Options_Supported": true,
     "Pct_To_Target": null,
-    "Price": 716.01,
-    "Price_Native": 768.0,
+    "Price": 715.0,
+    "Price_Native": 766.76,
+    "Quote_Status": "REALTIME",
     "RR_Ratio": 0,
     "RSI": 50.08,
     "RSI_Status": "Neutral",
@@ -195328,6 +195345,7 @@
     "Smart_Entry_EUR": null,
     "Smart_Reason": null,
     "Smart_Type": null,
+    "Spread_Pct": 0.11730969760166544,
     "Stop_Loss": 575.63,
     "Strategy": "Normal",
     "Target": null,
@@ -195338,6 +195356,7 @@
     "Vol_M": null,
     "Vol_W": null,
     "Volume": 42058300,
+    "YTD_Change_IBKR": 481.5259912109375,
     "_cached_at": 1797412996.2233632,
     "current_decision": "AVOID",
     "enhanced_decision": "AVOID",
@@ -195361,26 +195380,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 25.0,
     "volatility_regime": "elevated",
-    "volatility_score": 48.49,
-    "Bid": 767.2,
-    "Ask": 768.0,
-    "Spread_Pct": 0.10422094841062461,
-    "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 24700901989.0,
-    "Historical_Vol": 1.084879742096791,
-    "Implied_Volatility": 0.7813934322952913,
-    "IV_Percentile": 0.6972111463546753,
-    "YTD_Change_IBKR": 482.7659912109375,
-    "Dividend_Yield_IBKR": 0.08,
-    "IBKR_Misc_Statistics": {
-      "high_13w": 1108.719970703125,
-      "high_26w": 1254.8199462890625,
-      "high_52w": 1254.8199462890625,
-      "low_13w": 548.1300048828125,
-      "low_26w": 548.1300048828125,
-      "low_52w": 221.4600067138672,
-      "open_52w": 235.5709991455078
-    }
+    "volatility_score": 48.49
   },
   {
     "ATR_14": 0.27,
