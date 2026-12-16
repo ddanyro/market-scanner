@@ -55178,7 +55178,7 @@
     "Currency": "USD",
     "Daily_Change": 0.0,
     "Data_Broker": "IBKR",
-    "Date": "2026-12-16 12:02",
+    "Date": "2026-12-16 12:09",
     "Days_To_Earnings": 48,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -55207,9 +55207,6 @@
       "open_52w": 144.10000610351562
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -55229,6 +55226,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "IV_Percentile": 0.9442231059074402,
@@ -55252,7 +55252,7 @@
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-16T10:02:33.882676+00:00",
+    "Market_Data_Fetched_At": "2026-12-16T10:09:43.404699+00:00",
     "Market_Data_Observed_At": null,
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Timing": "realtime_or_snapshot",
@@ -55271,7 +55271,7 @@
     "Options_Score": null,
     "Options_Supported": true,
     "Pct_To_Target": null,
-    "Price": 216.16,
+    "Price": 216.19,
     "Price_Native": 231.86,
     "Quote_Status": "REALTIME",
     "RR_Ratio": 0,
