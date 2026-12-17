@@ -73,8 +73,11 @@ MARKET_DATA_BATCH_SIZE = max(
 RESEARCH_TTL_HOURS = float(os.environ.get("IBKR_MCP_RESEARCH_TTL_HOURS", "168"))
 EARNINGS_TARGET_CACHE_FILE = Path(".ibkr_mcp_earnings_cache.json")
 EARNINGS_TARGET_MAX_AGE_DAYS = 45
-EARNINGS_TARGET_LOOKUP_LIMIT = 24
-_earnings_target_lookups = 0
+# Cumulative time in MCP target calls only. Zero disables the time budget.
+EARNINGS_TARGET_SECONDS = max(0, float(os.getenv("IBKR_MCP_TARGET_SECONDS", "180")))
+_earnings_seconds_used = 0.0
+_earnings_pause_until = 0.0
+_earnings_budget_logged = False
 OPTIONS_TTL_HOURS = float(os.environ.get("IBKR_MCP_OPTIONS_TTL_HOURS", "6"))
 RESEARCH_BATCH_SIZE = max(1, int(os.environ.get("IBKR_MCP_RESEARCH_BATCH", "8")))
 OPTIONS_BATCH_SIZE = max(0, int(os.environ.get("IBKR_MCP_OPTIONS_BATCH", "3")))
@@ -1616,7 +1619,7 @@ async def _lookup_earnings_price_target(symbol, now):
 
 def get_earnings_price_target(symbol):
     """Return a recent US earnings-preview target when MCP is configured."""
-    global _earnings_target_lookups
+    global _earnings_seconds_used, _earnings_pause_until, _earnings_budget_logged
     if not runtime_enabled():
         return None
     symbol = _market_symbol(symbol).removesuffix(".US")
@@ -1632,15 +1635,33 @@ def get_earnings_price_target(symbol):
     target = entry.get("target")
     if target and not _recent_earnings_target(target.get("observed_at"), now):
         target = None
-    if _fresh_iso(entry.get("checked_at"), RESEARCH_TTL_HOURS * 3600):
+    if (target or not entry.get("target")) and _fresh_iso(
+        entry.get("checked_at"), RESEARCH_TTL_HOURS * 3600
+    ):
         return target
-    if _earnings_target_lookups >= EARNINGS_TARGET_LOOKUP_LIMIT:
+    started = time.monotonic()
+    if started < _earnings_pause_until:
         return target
-    _earnings_target_lookups += 1
+    if EARNINGS_TARGET_SECONDS and _earnings_seconds_used >= EARNINGS_TARGET_SECONDS:
+        if not _earnings_budget_logged:
+            print(f"  [IBKR MCP] Buget ținte atins ({EARNINGS_TARGET_SECONDS:g}s). "
+                  "Pentru țintele MCP folosim doar rapoarte recente din cache.")
+            _earnings_budget_logged = True
+        return target
     try:
         refreshed = asyncio.run(_lookup_earnings_price_target(symbol, now))
-    except (Exception, asyncio.CancelledError):
+    except (Exception, asyncio.CancelledError) as exc:
+        if isinstance(exc, IBKRMCPAuthorizationRequired):
+            _earnings_pause_until = math.inf
+            print("  [IBKR MCP] Ținte indisponibile: este necesară reautorizarea.")
+        elif _is_transient_mcp_error(exc) or isinstance(exc, TimeoutError):
+            _earnings_pause_until = time.monotonic() + TRANSIENT_FAILURE_TTL_SECONDS
+            print(f"  [IBKR MCP] Eroare temporară la ținte. Pauză {TRANSIENT_FAILURE_TTL_SECONDS}s.")
         return target
+    finally:
+        _earnings_seconds_used += time.monotonic() - started
+    if refreshed is None and target:
+        refreshed = target  # Original report timestamp still determines expiration.
     targets[symbol] = {"checked_at": now.isoformat(), "target": refreshed}
     try:
         _write_market_cache(cache, EARNINGS_TARGET_CACHE_FILE)

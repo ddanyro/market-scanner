@@ -44,11 +44,12 @@ def test_legacy_portfolio_recovers_atr_from_eur_ohlc_with_gaps():
     assert result['ATR_Pct'] == pytest.approx(10 / 202.5 * 100, abs=0.005)
 
 
-def test_valid_finviz_is_preserved():
+def test_local_atr_has_priority_but_missing_ranges_use_finviz():
     result = metrics({'Price_Native': 100, 'Finviz_ATR': 2,
                       'ATR_Native': 3, 'Vol_W': 4, 'Vol_M': 5})
-    assert result['ATR_Val'] == 2
-    assert result['ATR_Source'] == 'Finviz'
+    assert result['ATR_Val'] == 3
+    assert result['ATR_Source'] == 'Istoric prețuri'
+    assert result['Vol_W_Source'] == 'Finviz'
     assert result['Trail_Larg'] == 15
 
 
@@ -80,10 +81,10 @@ def test_history_ranges_are_currency_invariant():
     assert result['Vol_M'] == pytest.approx(2.7619)
 
 
-def test_partial_finviz_preserves_real_value_and_labels_each_fallback():
+def test_local_ranges_override_finviz():
     result = metrics({'Vol_W': 7, 'Vol_M': float('nan'), 'Chart_OHLC': range_history()})
-    assert result['Vol_W'] == 7
-    assert result.get('Vol_W_Source') == 'Finviz'
+    assert result['Vol_W'] == 5.2
+    assert result.get('Vol_W_Source') == 'Calculat OHLC'
     assert result['Vol_M'] == pytest.approx(2.7619)
     assert result['Vol_M_Source'] == 'Calculat OHLC'
 
@@ -235,3 +236,45 @@ def test_dashboard_serializes_finite_fallback_for_both_lists():
     assert data['WATCH']['Trail_Larg'] == 15
     assert data['HELD']['Trail_Larg'] == 12
     assert data['WATCH']['Vol_W'] is None
+
+
+def test_secondary_finviz_only_for_missing_us_metrics(monkeypatch):
+    from market_scanner import _secondary_finviz
+
+    fetch = Mock(return_value={'ATR': 3})
+    monkeypatch.setattr(market_data, 'get_finviz_data', fetch)
+    assert _secondary_finviz('A', 'USD', 95, 2, range_history())['Status'] == 'not_needed'
+    assert _secondary_finviz('B.RO', 'RON', None, None, [])['Status'] == 'not_applicable'
+    fetch.assert_not_called()
+    for target, atr, bars in [(None, 2, range_history()), (95, None, range_history()),
+                              (95, 2, range_history()[:20])]:
+        assert _secondary_finviz('A', 'USD', target, atr, bars) == {'ATR': 3}
+    assert fetch.call_count == 3
+    result = metrics({'Currency': 'USD', 'Finviz_ATR': 3, 'Price_Native': 100})
+    assert result['ATR_Val'] == 3 and result['ATR_Source'] == 'Finviz'
+
+
+def test_finviz_pause_and_single_retry_after_five_consecutive_denials(monkeypatch):
+    for key, value in [('_finviz_cache', {}), ('_finviz_denied_at', {}),
+                       ('_finviz_forbidden', 0), ('_finviz_pause_until', 0)]:
+        monkeypatch.setattr(market_data, key, value)
+    clock = Mock(return_value=100)
+    monkeypatch.setattr(market_data.time, 'monotonic', clock)
+    denied = Mock(status_code=403)
+    ok = Mock(status_code=200, text='<table><tr class="table-dark-row">'
+              '<td>ATR (14)</td><td>2</td></tr></table>')
+    fetch = Mock(side_effect=[denied] * 4 + [ok] + [denied] * 6 + [ok, ok])
+    monkeypatch.setattr(market_data.requests, 'get', fetch)
+    for i in range(10):
+        market_data.get_finviz_data(f'T{i}')
+    assert fetch.call_count == 10
+    clock.return_value = 999
+    assert market_data.get_finviz_data('TEST')['Status'] == 'paused_403'
+    assert fetch.call_count == 10
+    clock.return_value = 1000
+    assert market_data.get_finviz_data('T0')['Status'] == 'http_403'
+    assert market_data.get_finviz_data('TEST')['Status'] == 'paused_403'
+    clock.return_value = 1900
+    assert market_data.get_finviz_data('TEST')['ATR'] == 2
+    assert market_data.get_finviz_data('NEXT')['ATR'] == 2
+    assert fetch.call_count == 13

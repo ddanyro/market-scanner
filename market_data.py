@@ -8,14 +8,28 @@ from bs4 import BeautifulSoup
 
 # Global Cache for Finviz Data
 _finviz_cache = {}
+_FINVIZ_COOLDOWN = 15 * 60
+_finviz_forbidden = 0
+_finviz_pause_until = 0.0
+_finviz_denied_at = {}
 
 def get_finviz_data(ticker):
     """Preia datele fundamentale de pe Finviz (Target, ATR, Volatility) cu caching."""
-    if ticker in _finviz_cache:
-        # print(f"  [Cache] Finviz data for {ticker}") # Uncomment for debugging cache hits
-        return _finviz_cache[ticker]
+    global _finviz_forbidden, _finviz_pause_until
+    now = time.monotonic()
+    cached = _finviz_cache.get(ticker)
+    if cached is not None and (
+        cached.get('Status') != 'http_403'
+        or now - _finviz_denied_at.get(ticker, 0) < _FINVIZ_COOLDOWN
+    ):
+        return cached
 
     data = {'Target': None, 'ATR': None, 'VolW': None, 'VolM': None}
+    if now < _finviz_pause_until:
+        return dict(data, Status='paused_403')
+    if _finviz_pause_until:
+        print("  Finviz: reverificăm accesul după 15 minute.")
+        _finviz_pause_until = 0.0
     try:
         # Elimină sufixe pentru tickere europene (de ex: .DE)
         clean_ticker = ticker.split('.')[0]
@@ -26,6 +40,15 @@ def get_finviz_data(ticker):
         }
         
         response = requests.get(url, headers=headers, timeout=10)
+        if response.status_code == 403:
+            _finviz_denied_at[ticker] = time.monotonic()
+            _finviz_forbidden += 1
+            if _finviz_forbidden >= 5:
+                _finviz_pause_until = time.monotonic() + _FINVIZ_COOLDOWN
+                print("  Finviz: acces refuzat repetat. Pauză 15 minute pentru paginile acțiunilor.")
+        else:
+            _finviz_forbidden = 0
+            _finviz_denied_at.pop(ticker, None)
         if response.status_code != 200:
             data['Status'] = f'http_{response.status_code}'
             print(f"  ⚠ Finviz {ticker}: HTTP {response.status_code}; date indisponibile, nu valori zero.")
@@ -93,6 +116,7 @@ def get_finviz_data(ticker):
         _finviz_cache[ticker] = data
         return data
     except Exception as e:
+        _finviz_forbidden = 0
         data['Status'] = 'request_error'
         print(f"  ⚠ Eroare Finviz pentru {ticker}: {str(e)[:50]}")
         return data

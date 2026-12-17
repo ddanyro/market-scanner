@@ -46,7 +46,8 @@ import market_scanner_analysis as analysis
 import market_utils
 import market_security
 import market_data
-from volatility_metrics import volatility_payload
+from volatility_metrics import volatility_payload, positive_number, historical_ranges
+from quote_coverage import Coverage, remember_analysts, previous_note
 from portfolio_identity import position_key, ownership, account_label, same_owner
 import bvb_public_market_data
 import buy_now_push
@@ -4189,8 +4190,43 @@ def _ibkr_analyst_target(symbol, currency, rate):
     }
 
 
+def _yahoo_target(info, currency):
+    if info.get('currency') in (None, '', currency):
+        return positive_number(info.get('targetMeanPrice'))
+    return None
+
+
+def _secondary_finviz(ticker, currency, target, local_atr, bars):
+    if currency != 'USD':
+        return {'Status': 'not_applicable'}
+    ranges = historical_ranges(bars)
+    if (target and positive_number(local_atr)
+            and ranges['Vol_W'] is not None and ranges['Vol_M'] is not None):
+        return {'Status': 'not_needed'}
+    return market_data.get_finviz_data(ticker)
+
+
+def _target_and_finviz_data(ticker, currency, rate, yahoo, local_atr, bars):
+    """Resolve Yahoo and IBKR first, even when Finviz is needed for volatility."""
+    target = _yahoo_target(yahoo, currency)
+    if target:
+        target *= rate
+        metadata = {'Target_Source': 'Yahoo'}
+    else:
+        target, metadata = _ibkr_analyst_target(ticker, currency, rate)
+    finviz = _secondary_finviz(ticker, currency, target, local_atr, bars)
+    if not target:
+        fallback = positive_number(finviz.get('Target'))
+        if fallback:
+            target = fallback * rate
+            metadata = {'Target_Source': 'Finviz'}
+    return target, metadata, finviz
+
+
 def _ibkr_target_note(row):
     observed = row.get('Target_Observed_At')
+    if str(row.get('Target_Source')).startswith('Technical'):
+        return '<small style="display:block">Estimare tehnică</small>'
     if row.get('Target_Source') != 'IBKR MCP' or not isinstance(observed, str):
         return ''
     return (
@@ -4252,26 +4288,6 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         
         # Convert Buy Price to EUR
         buy_price = buy_price_native * rate
-        
-        # Finviz are prioritate, iar IBKR poate completa ținta lipsă.
-        finviz_data = market_data.get_finviz_data(download_ticker)
-        target_usd = finviz_data.get('Target')
-        
-        target = None
-        target_metadata = {}
-        if target_usd:
-            # Finviz e mereu USD? Nu neapărat. Dar pt US stocks da.
-            # Dacă e stoc european, Finviz poate lipsi sau e în moneda locală?
-            # Presupunem că Finviz dă în aceeași monedă ca ticker-ul (dacă îl găsește).
-            target = target_usd * rate
-            print(f"  → Target Finviz: €{target:.2f} (calc)")
-        else:
-            target, target_metadata = _ibkr_analyst_target(ticker, currency, rate)
-            
-        # Volatility Data
-        finviz_atr = finviz_data.get('ATR')
-        vol_w = finviz_data.get('VolW') 
-        vol_m = finviz_data.get('VolM')
         
         if ticker_cache is None: ticker_cache = {}
 
@@ -4347,14 +4363,15 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             # Store in cache (even if empty, to avoid retrying failed download?)
             # Usually better to cache success.
 
-        company_name = ""
         try:
-             info = _get_yahoo_info(
-                 actual_download_ticker, tws_instrument=tws_instrument
-             )
-             company_name = info.get('longName') or info.get('shortName') or ""
-        except:
-             pass
+            info = _get_yahoo_info(actual_download_ticker, tws_instrument=tws_instrument) or {}
+        except Exception:
+            info = {}
+        company_name = info.get('longName') or info.get('shortName') or ""
+        consensus = str(info.get('recommendationKey') or '-').replace('_', ' ').title()
+        if consensus in ('None', 'Nan'):
+            consensus = '-'
+        analysts_count = info.get('numberOfAnalystOpinions') or 0
 
         if not df.empty:
                 df = adjust_for_unadjusted_splits(df, actual_download_ticker)
@@ -4398,9 +4415,11 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             profit = current_value - investment
             profit_pct = ((current_price - buy_price) / buy_price * 100) if buy_price > 0 else 0.0
             
+            target, target_metadata, finviz_data = _target_and_finviz_data(
+                download_ticker, currency, rate, info, None, []
+            )
             # Target și profit maxim
             if target:
-                # Avem target de la Finviz
                 max_profit = (target - buy_price) * shares
                 target_display = round(target, 2)
             else:
@@ -4419,6 +4438,8 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 'Currency': currency,
                 'Target': target_display,
                 **target_metadata,
+                'Consensus': consensus,
+                'Analysts': analysts_count,
                 'Trail_Stop': round(buy_price * 0.85, 2),  # Default 15% trailing
                 'Suggested_Stop': round(buy_price * 0.90, 2),  # Conservative
                 'Trail_Pct': trail_pct,
@@ -4440,6 +4461,11 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 'Date': datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
                 **_earnings_result_fields(earnings_snapshot),
                 **data_attribution,
+                'Market_Data_Source': None,
+                'Finviz_ATR': finviz_data.get('ATR'),
+                'Vol_W': finviz_data.get('VolW'),
+                'Vol_M': finviz_data.get('VolM'),
+                'Finviz_Status': finviz_data.get('Status'),
                 **valuation_fields,
             }
             return result
@@ -4451,21 +4477,6 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 pass
         df = df.dropna(subset=['Close'])
         
-        # Fetch detailed info from Yahoo (Consensus) - Inserted Logic
-        consensus = "-"
-        analysts_count = 0
-        try:
-           info = _get_yahoo_info(
-               actual_download_ticker, tws_instrument=tws_instrument
-           )
-           # Dacă info e gol sau fail
-           if info:
-               consensus = info.get('recommendationKey', '-').replace('_', ' ').title()
-               analysts_count = info.get('numberOfAnalystOpinions', 0)
-        except Exception as e:
-           # print(f"  Warning: Could not fetch info for {ticker}: {e}")
-           pass
-
         df['ATR'] = calculate_atr(df)
         df['RSI'] = calculate_rsi(df)
         df['SMA_50'] = calculate_sma(df, 50)
@@ -4505,9 +4516,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         current_price = current_price_native * rate # EUR
         
         # Convert ATR for stops
-        last_atr_native = market_data.get_scalar(last_row['ATR'])
-        if pd.isna(last_atr_native): last_atr_native = 0.0
-        last_atr = last_atr_native * rate # EUR
+        last_atr_native = positive_number(last_row['ATR'])
         
         last_rsi = market_data.get_scalar(last_row['RSI'])
         
@@ -4550,6 +4559,10 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                     'low': round(float(chart_row['Low']) * rate, 4),
                     'close': round(float(chart_row['Close']) * rate, 4)
                 })
+        target, target_metadata, finviz_data = _target_and_finviz_data(
+            download_ticker, currency, rate, info, last_atr_native, chart_ohlc
+        )
+        last_atr = (last_atr_native or positive_number(finviz_data.get('ATR')) or 0.0) * rate
         daily_change = chart_history[-1] - chart_history[-2] if len(chart_history) >= 2 else 0.0
         
         # Calcule pentru portofoliu (Toate în EUR)
@@ -5024,12 +5037,14 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             'Buy_Price': round(buy_price, 2),
             'Target': target_display,  # None dacă nu există
             **target_metadata,
+            'Target_Source': target_source if target_display else None,
             'Trail_Stop': round(trail_stop_price, 2),
             'Suggested_Stop': round(suggested_stop_atr, 2),
-            'ATR_Native': round(last_atr_native, 6),
-            'Finviz_ATR': finviz_atr,
-            'Vol_W': vol_w,
-            'Vol_M': vol_m,
+            'ATR_Native': round(last_atr_native, 6) if last_atr_native else None,
+            'Finviz_Status': finviz_data.get('Status'),
+            'Finviz_ATR': finviz_data.get('ATR'),
+            'Vol_W': finviz_data.get('VolW'),
+            'Vol_M': finviz_data.get('VolM'),
             'Trail_Pct': trail_pct,
             'Investment': round(investment, 2),
             'Entry_Date': entry_date,
@@ -5158,35 +5173,10 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             or market_data.get_scalar(last_row['Close'])
         )
         last_close = last_close_native * rate
-        last_atr = market_data.get_scalar(last_row['ATR']) * rate
-        if pd.isna(last_atr): last_atr = 0.0
-        
+        last_atr_native = positive_number(last_row['ATR'])
         last_rsi = market_data.get_scalar(last_row['RSI'])
         sma_50 = market_data.get_scalar(last_row['SMA_50']) * rate
         sma_200 = market_data.get_scalar(last_row['SMA_200']) * rate
-        
-        # Preluare Target din Finviz
-        # Preluare date din Finviz (Target + Volatility)
-        target_val = None
-        target_metadata = {}
-        finviz_atr = None
-        vol_w = None
-        vol_m = None
-        
-        try:
-            finviz_data = market_data.get_finviz_data(ticker)
-            target_usd = finviz_data.get('Target')
-            finviz_atr = finviz_data.get('ATR')
-            vol_w = finviz_data.get('VolW')
-            vol_m = finviz_data.get('VolM')
-            
-            if target_usd:
-                target_val = target_usd * rate
-        except Exception:
-            pass
-
-        stop_loss_dist = 2 * last_atr
-        suggested_stop = last_close - stop_loss_dist
         
         vix_regime = "Normal"
         if vix_value and vix_value > 20: vix_regime = "Ridicat"
@@ -5208,42 +5198,49 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             else:
                 trend = "Bearish Rally"
 
-        # Fetch detailed info from Yahoo
-        consensus = "-"
-        analysts_count = 0
-        industry = "-"
-        sector = "-"
-        
         try:
-           # Folosim yf.Ticker pentru info detaliat
-           yt_ticker = ticker
-           if yt_ticker in ['LQQ.FR', 'FR.LQQ']:
-               yt_ticker = 'LQQ.PA'
-           info = _get_yahoo_info(
-               yt_ticker, tws_instrument=tws_instrument
-           )
-           consensus = info.get('recommendationKey', '-').replace('_', ' ').title() # ex: Strong Buy
-           analysts_count = info.get('numberOfAnalystOpinions', 0)
-           industry = info.get('industry', '-')
-           sector = info.get('sector', '-')
-           avg_vol_3m = info.get('averageVolume', 0)
-           yahoo_target_native = info.get('targetMeanPrice')
-           if (
-               yahoo_target_native is not None
-               and not pd.isna(yahoo_target_native)
-               and float(yahoo_target_native) > last_close_native
-           ):
-               # Finviz does not cover most BVB tickers. Yahoo's target is in
-               # the instrument's native currency, so convert it consistently
-               # with the current price and stop displayed by the dashboard.
-               target_val = float(yahoo_target_native) * rate
-
-           # Scurtăm industria dacă e prea lungă
-           if len(industry) > 20: industry = industry[:17] + "..."
-        except:
-           avg_vol_3m = 0
-        if not target_val:
-            target_val, target_metadata = _ibkr_analyst_target(ticker, currency, rate)
+            info = _get_yahoo_info(download_ticker, tws_instrument=tws_instrument) or {}
+        except Exception:
+            info = {}
+        consensus = str(info.get('recommendationKey') or '-').replace('_', ' ').title()
+        if consensus in ('None', 'Nan'):
+            consensus = '-'
+        analysts_count = info.get('numberOfAnalystOpinions') or 0
+        industry = info.get('industry') or '-'
+        if len(industry) > 20:
+            industry = industry[:17] + '...'
+        sector = info.get('sector') or '-'
+        avg_vol_3m = info.get('averageVolume') or 0
+        watch_chart_df = df.tail(90)
+        watch_chart_history = [
+            round(float(value) * rate, 4)
+            for value in watch_chart_df['Close'].tolist()
+            if not pd.isna(value)
+        ]
+        watch_chart_dates = [
+            date_idx.strftime('%Y-%m-%d')
+            for date_idx, value in zip(watch_chart_df.index, watch_chart_df['Close'])
+            if not pd.isna(value)
+        ]
+        watch_chart_ohlc = []
+        if all(column in watch_chart_df.columns for column in ('Open', 'High', 'Low', 'Close')):
+            for date_idx, chart_row in watch_chart_df.iterrows():
+                values = [chart_row['Open'], chart_row['High'], chart_row['Low'], chart_row['Close']]
+                if any(pd.isna(value) for value in values):
+                    continue
+                watch_chart_ohlc.append({
+                    'date': date_idx.strftime('%Y-%m-%d'),
+                    'open': round(float(chart_row['Open']) * rate, 4),
+                    'high': round(float(chart_row['High']) * rate, 4),
+                    'low': round(float(chart_row['Low']) * rate, 4),
+                    'close': round(float(chart_row['Close']) * rate, 4)
+                })
+        target_val, target_metadata, finviz_data = _target_and_finviz_data(
+            ticker, currency, rate, info, last_atr_native, watch_chart_ohlc
+        )
+        last_atr = (last_atr_native or positive_number(finviz_data.get('ATR')) or 0.0) * rate
+        stop_loss_dist = 2 * last_atr
+        suggested_stop = last_close - stop_loss_dist
         if not avg_vol_3m and 'Volume' in df.columns:
             valid_volume = pd.to_numeric(
                 df['Volume'].tail(63), errors='coerce'
@@ -5369,30 +5366,6 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             decision_color = "#f44336"
             s_entry, s_type, s_reason = None, None, None
 
-        watch_chart_df = df.tail(90)
-        watch_chart_history = [
-            round(float(value) * rate, 4)
-            for value in watch_chart_df['Close'].tolist()
-            if not pd.isna(value)
-        ]
-        watch_chart_dates = [
-            date_idx.strftime('%Y-%m-%d')
-            for date_idx, value in zip(watch_chart_df.index, watch_chart_df['Close'])
-            if not pd.isna(value)
-        ]
-        watch_chart_ohlc = []
-        if all(column in watch_chart_df.columns for column in ('Open', 'High', 'Low', 'Close')):
-            for date_idx, chart_row in watch_chart_df.iterrows():
-                values = [chart_row['Open'], chart_row['High'], chart_row['Low'], chart_row['Close']]
-                if any(pd.isna(value) for value in values):
-                    continue
-                watch_chart_ohlc.append({
-                    'date': date_idx.strftime('%Y-%m-%d'),
-                    'open': round(float(chart_row['Open']) * rate, 4),
-                    'high': round(float(chart_row['High']) * rate, 4),
-                    'low': round(float(chart_row['Low']) * rate, 4),
-                    'close': round(float(chart_row['Close']) * rate, 4)
-                })
         watch_daily_change = (
             watch_chart_history[-1] - watch_chart_history[-2]
             if len(watch_chart_history) >= 2 else 0.0
@@ -5430,17 +5403,18 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Pct_To_Target': round(pct_to_target, 2) if pct_to_target is not None else None,
             'Consensus': consensus,
             'Analysts': analysts_count,
-            'Company_Name': get_company_name(ticker, finviz_data=finviz_data),
+            'Company_Name': info.get('longName') or info.get('shortName') or get_company_name(ticker, finviz_data=finviz_data),
             'Industry': industry,
             'Sector': sector,
             'Trend': trend,
             'RSI': round(last_rsi, 2),
             'RSI_Status': rsi_status,
             'ATR_14': round(last_atr, 2),
-            'ATR_Native': round(market_data.get_scalar(last_row['ATR']), 6),
-            'Finviz_ATR': finviz_atr,
-            'Vol_W': vol_w,
-            'Vol_M': vol_m,
+            'ATR_Native': round(last_atr_native, 6) if last_atr_native else None,
+            'Finviz_Status': finviz_data.get('Status'),
+            'Finviz_ATR': finviz_data.get('ATR'),
+            'Vol_W': finviz_data.get('VolW'),
+            'Vol_M': finviz_data.get('VolM'),
             'Stop_Loss': round(suggested_stop, 2),
             'SMA_50': round(sma_50, 2),
             'SMA_200': round(sma_200, 2),
@@ -9341,12 +9315,12 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <td><canvas id="{sparkline_id}" class="sparkline-container" role="button" tabindex="0" title="Deschide graficul și detaliile pentru {row['Symbol']}" style="cursor:pointer;" onclick="openPortfolioDetail('{row_key}')" onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();openPortfolioDetail('{row_key}');}}"></canvas></td>
                         
                         <!-- TARGET -->
-                        <td>{target_display}{_ibkr_target_note(row)}</td>
+                        <td>{target_display}{_ibkr_target_note(row)}{previous_note(row, 'Target')}</td>
                         <td class="{'positive' if pct_to_target > 0 else 'negative' if row['Target'] else ''}">{pct_display}</td>
                         
                         <!-- Consensus -->
-                        <td style="{cons_style}">{cons}</td>
-                        <td>{analysts}</td>
+                        <td data-search="{html.escape(str(cons), quote=True)}" style="{cons_style}">{cons}{previous_note(row, 'Consensus')}</td>
+                        <td>{analysts}{previous_note(row, 'Analysts')}</td>
 
                         <!-- Trail % -->
                         <td>{trail_pct_val:.1f}%</td>
@@ -11074,7 +11048,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             rsi_cls = row['RSI_Status']
             
             # Target display logic
-            target_val = row.get('Target')
+            target_val = positive_number(row.get('Target'))
             target_display = "-"
             if target_val:
                  if isinstance(target_val, (int, float)):
@@ -11083,7 +11057,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                      target_display = str(target_val)
             
             # Pct Target Logic
-            pct_target_val = row.get('Pct_To_Target')
+            pct_target_val = _safe_float_text(row.get('Pct_To_Target'))
             pct_display = "-"
             pct_class = ""
             if pct_target_val is not None:
@@ -11273,11 +11247,11 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <td><strong style="cursor: help; color: #4dabf7; text-decoration: underline;" onmousemove="showTooltip(event, '{row.get('Company_Name', '')}')" onmouseout="hideTooltip()" onclick="goToVolatility('{row['Ticker']}')">{row['Ticker']}</strong>{bomb_html}</td>
                         <td>€{row['Price']:.2f}</td>
                         <td><canvas id="{spark_wl_id}" class="sparkline-container" role="button" tabindex="0" title="Deschide graficul și detaliile pentru {row['Ticker']}" style="cursor:pointer;" onclick="openWatchlistDetail('{row['Ticker']}')" onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();openWatchlistDetail('{row['Ticker']}');}}"></canvas></td>
-                        <td>{target_display}{_ibkr_target_note(row)}</td>
+                        <td>{target_display}{_ibkr_target_note(row)}{previous_note(row, 'Target')}</td>
                         <td class="{pct_class}">{pct_display}</td>
                         <td style="color: {rr_color}; font-weight: 600;">{rr_display}</td>
-                        <td style="{cons_style}">{cons}</td>
-                        <td>{analysts}</td>
+                        <td data-search="{html.escape(str(cons), quote=True)}" style="{cons_style}">{cons}{previous_note(row, 'Consensus')}</td>
+                        <td>{analysts}{previous_note(row, 'Analysts')}</td>
                         <td style="font-size: 0.8rem; color: #aaa;">{sector}</td>
                         <td style="font-weight: 700; color: {row.get('Decision_Color', '#888')};" onmousemove="showTooltip(event, '{row.get('Check_Details', '')}')" onmouseout="hideTooltip()">{row.get('Decision', '-')} ({row.get('Checks_Passed', 0)}/4)</td>
                         <td style="font-weight:700;color:{'#ff9800' if enhanced_decision != row.get('Decision') else '#7c3aed'};" onmousemove="showTooltip(event, '{enhanced_reason}')" onmouseout="hideTooltip()">{enhanced_decision}</td>
@@ -12741,6 +12715,21 @@ drawIndicatorDetail(detail,initialCount);
 
 import ib_sync  # Modul sincronizare IBKR
 
+def _save_portfolio_results(state, portfolio_results, expected):
+    previous = {position_key(item): item for item in state.get('portfolio', [])}
+    state['portfolio'] = _preserve_portfolio_chart_history(
+        state.get('portfolio', []),
+        _canonicalize_instrument_items(portfolio_results),
+    )
+    coverage = Coverage()
+    for item in state['portfolio']:
+        remember_analysts(item, previous.get(position_key(item)))
+        print(f"  {item['Symbol']} | {coverage.record(item)}")
+    for _ in range(expected - len(portfolio_results)):
+        coverage.record(None)
+    coverage.report('Portofoliu')
+
+
 def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
     """Actualizează datele de portofoliu și le salvează în state."""
     print("\n=== Actualizare Portofoliu ===")
@@ -12849,10 +12838,7 @@ def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
             if data:
                 portfolio_results.append(data)
     
-    state['portfolio'] = _preserve_portfolio_chart_history(
-        state.get('portfolio', []),
-        _canonicalize_instrument_items(portfolio_results),
-    )
+    _save_portfolio_results(state, portfolio_results, len(portfolio_data))
     return state
 
 
@@ -12910,10 +12896,7 @@ def update_portfolio_positions_only(state, rates, vix_val):
         )
         if data:
             portfolio_results.append(data)
-    state['portfolio'] = _preserve_portfolio_chart_history(
-        state.get('portfolio', []),
-        _canonicalize_instrument_items(portfolio_results),
-    )
+    _save_portfolio_results(state, portfolio_results, len(portfolio_data))
     return state
 
 
@@ -13018,6 +13001,7 @@ def update_watchlist_data(
     mcp_due_symbols = list(dict.fromkeys(mcp_due_symbols))
     _prefetch_ibkr_mcp_market_data(mcp_due_symbols, label=title)
     
+    coverage = Coverage()
     cached_count = 0
     updated_count = 0
         
@@ -13038,7 +13022,7 @@ def update_watchlist_data(
             # Use cached data
             watchlist_results.append(cached_data)
             cached_count += 1
-            print(f"  {progress_str} ✓ {ticker} (cached)")
+            print(f"  {progress_str} ✓ {ticker} (cached) | {coverage.record(cached_data)}")
         else:
             if missing_fields:
                 print(f"  {progress_str} ↻ {ticker} (refreshing for missing fields)")
@@ -13046,12 +13030,11 @@ def update_watchlist_data(
             # Process ticker
             data = process_watchlist_ticker(ticker, vix_val, rates)
             if data:
-                # Add timestamp for caching
-                import time
+                remember_analysts(data, cached_data)
                 data['_cached_at'] = time.time()
                 watchlist_results.append(data)
                 updated_count += 1
-                print(f"  {progress_str} > {ticker} (updated)")
+                print(f"  {progress_str} > {ticker} (updated) | {coverage.record(data)}")
             elif cached_data:
                 stale_data = dict(cached_data)
                 stale_data['Data_Refresh_Status'] = 'stale_cache'
@@ -13061,10 +13044,13 @@ def update_watchlist_data(
                 )
                 watchlist_results.append(stale_data)
                 cached_count += 1
-                print(f"  {progress_str} ! {ticker} (stale cache)")
+                print(f"  {progress_str} ! {ticker} (stale cache) | {coverage.record(stale_data)}")
+            else:
+                print(f"  {progress_str} ! {ticker} | {coverage.record(None)}")
         
         print(f"  → {cached_count} cached, {updated_count} updated")
     
+    coverage.report(title)
     state['watchlist'] = retained_results + _enrich_ibkr_candidate_context(
         watchlist_results
     )

@@ -14,6 +14,7 @@ import tempfile
 import urllib.parse
 from bs4 import BeautifulSoup
 import enhanced_scoring
+from volatility_metrics import volatility_payload
 from swing_model import evaluate_bvb, evaluate_international
 
 
@@ -1999,11 +2000,10 @@ def build_portfolio_risk_snapshot(portfolio_df, orders_df=None, account_data=Non
         suggested_stop = _safe_number(row.get('Suggested_Stop'))
         current_value = max(_safe_number(row.get('Current_Value')), 0)
         price_native = _safe_number(row.get('Price_Native'))
-        atr_native = _safe_number(row.get('Finviz_ATR'))
-        atr_pct = (atr_native / price_native * 100) if price_native > 0 and atr_native > 0 else 0
+        metrics = volatility_payload(row)
         volatility_candidates = [
-            value for value in (atr_pct, _safe_number(row.get('Vol_W')), _safe_number(row.get('Vol_M')))
-            if value > 0
+            metrics[key] for key in ('ATR_Pct', 'Vol_W', 'Vol_M')
+            if metrics[key] is not None and metrics[key] > 0
         ]
         volatility_reference_pct = max(volatility_candidates) if volatility_candidates else 0
 
