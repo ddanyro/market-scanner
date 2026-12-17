@@ -1362,7 +1362,7 @@ class TestMarketAnalysis(unittest.TestCase):
         response = Mock()
         response.status_code = 200
         response.json.return_value = {
-            'model': 'gpt-5.6-terra',
+            'model': 'gpt-6-luna',
             'output_text': (
                 'SENTIMENT_SCORE: 61\n'
                 'REZUMAT_HTML: <p>Context moderat pozitiv.</p>'
@@ -2401,6 +2401,15 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
         self.assertEqual(usage['cache_write_tokens'], 500)
         self.assertEqual(usage['reasoning_tokens'], 25)
         self.assertGreater(usage['estimated_cost_usd'], 0)
+
+    def test_gpt6_luna_for_all_jobs_and_long_context_pricing(self):
+        self.assertEqual(market_scanner_analysis.OPENAI_ANALYSIS_MODEL, 'gpt-6-luna')
+        self.assertEqual(market_scanner_analysis.OPENAI_LIGHTWEIGHT_MODEL, 'gpt-6-luna')
+        for tokens, expected in [(272000, 0.0277), (272001, 0.0551502)]:
+            usage = market_scanner_analysis._openai_usage_from_response({
+                'usage': {'input_tokens': tokens, 'output_tokens': 1000},
+            }, 'portfolio_analysis')
+            self.assertAlmostEqual(usage['estimated_cost_usd'], expected)
 
     def test_openai_usage_uses_luna_rates_for_lightweight_jobs(self):
         usage = market_scanner_analysis._openai_usage_from_response({
@@ -5356,7 +5365,7 @@ class TestDynamicEvents(unittest.TestCase):
         response = Mock()
         response.raise_for_status.return_value = None
         response.json.return_value = {
-            'model': 'gpt-5.6-luna',
+            'model': 'gpt-6-luna',
             'output_text': json.dumps({'events': [item]}),
         }
         cache = {}

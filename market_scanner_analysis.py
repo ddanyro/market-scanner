@@ -550,6 +550,7 @@ def _event_fingerprint(event):
         key: event.get(key) for key in
         ('id', 'name', 'datetime', 'status', 'actual', 'forecast', 'previous')
     }
+    relevant['model'] = OPENAI_LIGHTWEIGHT_MODEL
     encoded = json.dumps(relevant, sort_keys=True, ensure_ascii=False).encode('utf-8')
     return hashlib.sha256(encoded).hexdigest()
 
@@ -570,14 +571,14 @@ def _save_ai_calendar_cache(cache):
     except OSError:
         pass
 
-OPENAI_ANALYSIS_MODEL = 'gpt-5.6-terra'
-OPENAI_LIGHTWEIGHT_MODEL = 'gpt-5.6-luna'
+OPENAI_ANALYSIS_MODEL = 'gpt-6-luna'
+OPENAI_LIGHTWEIGHT_MODEL = OPENAI_ANALYSIS_MODEL
 OPENAI_ANALYSIS_REASONING = {'effort': 'low'}
 OPENAI_PORTFOLIO_REASONING = {'effort': 'low'}
-PORTFOLIO_AI_CACHE_VERSION = 20
+PORTFOLIO_AI_CACHE_VERSION = 21
 PORTFOLIO_AI_MIN_REFRESH_HOURS = 4
 PORTFOLIO_EVIDENCE_CACHE_HOURS = 12
-NEWS_AI_CACHE_VERSION = 3
+NEWS_AI_CACHE_VERSION = 4
 NEWS_AI_CACHE_HOURS = 6
 NEWS_AI_MIN_REFRESH_MINUTES = 60
 ACTIONABLE_BUY_VERDICTS = {'Candidat valid', 'Pregătit la trigger'}
@@ -620,8 +621,14 @@ def _openai_usage_from_response(payload, purpose, model=None):
     )
     resolved_model = str(model or payload.get('model') or OPENAI_ANALYSIS_MODEL)
     long_context = input_tokens > 272_000
-    is_luna = resolved_model.startswith('gpt-5.6-luna')
-    if is_luna:
+    if resolved_model.startswith('gpt-6-luna'):
+        official_defaults = (
+            {'input': 0.2, 'cached_input': 0.02, 'cache_write': 0.25, 'output': 0.75}
+            if long_context else
+            {'input': 0.1, 'cached_input': 0.01, 'cache_write': 0.125, 'output': 0.5}
+        )
+        env_prefix = 'OPENAI_LUNA'
+    elif resolved_model.startswith('gpt-5.6-luna'):
         official_defaults = (
             {'input': 0.4, 'cached_input': 0.04, 'cache_write': 0.5, 'output': 1.8}
             if long_context else
@@ -692,7 +699,7 @@ def consume_openai_usage_events():
 
 
 def _cached_system_message(text):
-    """Mesaj stabil marcat explicit pentru Prompt Caching pe GPT-5.6."""
+    """Mesaj stabil marcat explicit pentru Prompt Caching pe GPT-6 Luna."""
     return {
         'role': 'system',
         'content': [{

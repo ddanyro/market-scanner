@@ -8714,7 +8714,7 @@ def generate_html_dashboard(
                             );
                             history.push({
                                 recorded_at: new Date().toISOString(),
-                                model: payload.model || 'gpt-5.6-terra',
+                                model: payload.model || 'gpt-6-luna',
                                 usage: payload.usage
                             });
                             localStorage.setItem(
@@ -10447,7 +10447,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             "endpoint": portfolio_chat_endpoint,
             "access_token": _portfolio_chat_access_token(password),
             "context": portfolio_chat_context,
-            "model_label": "GPT-5.6 Terra",
+            "model_label": "GPT-6 Luna",
         },
     }
     portfolio_json = json.dumps(
@@ -10532,7 +10532,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
 
             <aside id="portfolio-chat-panel" class="portfolio-chat-panel" aria-hidden="true" aria-label="Asistent AI pentru portofoliu">
                 <div class="portfolio-chat-header">
-                    <div><div class="portfolio-chat-title">Asistent portofoliu</div><div class="portfolio-chat-subtitle">GPT-5.6 Terra · datele dashboardului + surse web când sunt disponibile</div></div>
+                    <div><div class="portfolio-chat-title">Asistent portofoliu</div><div class="portfolio-chat-subtitle">GPT-6 Luna · datele dashboardului + surse web când sunt disponibile</div></div>
                     <button type="button" class="portfolio-chat-close" onclick="togglePortfolioChat(false)" aria-label="Închide chatul">×</button>
                 </div>
                 <details id="portfolio-chat-suggestions" class="portfolio-chat-suggestions" open>

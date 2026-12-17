@@ -345,12 +345,12 @@ test("selects only relevant context for focused questions", () => {
   assert.equal(selectContextForMessage(context, "Ce părere ai?"), context);
 });
 
-test("uses Responses API fields, Terra, explicit caching, conditional web search, and no storage", () => {
+test("uses Responses API fields, GPT-6 Luna, explicit caching, conditional web search, and no storage", () => {
   const request = buildOpenAIRequest({
     message: "Care sunt știrile de azi?", contextJson: "{}", history: [],
     useWebSearch: true,
   });
-  assert.equal(request.model, "gpt-5.6-terra");
+  assert.equal(request.model, "gpt-6-luna");
   assert.equal(request.store, false);
   assert.equal(request.max_output_tokens, 4096);
   assert.deepEqual(request.reasoning, {effort: "low"});
@@ -374,7 +374,7 @@ test("builds a minimal OpenAI compatibility request without optional fields", ()
     message: "Cum arată riscul?", contextJson: "{}", history: [],
     useWebSearch: true, compatibilityMode: true,
   });
-  assert.equal(request.model, "gpt-5.6-terra");
+  assert.equal(request.model, "gpt-6-luna");
   assert.equal(request.store, false);
   assert.equal("reasoning" in request, false);
   assert.equal("max_output_tokens" in request, false);
@@ -405,7 +405,7 @@ test("serializes assistant history as Responses API output text", () => {
 
 test("extracts text and clickable citation coordinates", () => {
   const answer = extractOpenAIAnswer({
-    model: "gpt-5.6-terra",
+    model: "gpt-6-luna",
     usage: {
       input_tokens: 1200,
       output_tokens: 80,
@@ -423,7 +423,7 @@ test("extracts text and clickable citation coordinates", () => {
   assert.equal(answer.citations[0].title, "Raport");
   assert.equal(answer.usage.cached_tokens, 900);
   assert.equal(answer.usage.uncached_input_tokens, 300);
-  assert.ok(answer.usage.estimated_cost_usd > 0);
+  assert.equal(answer.usage.estimated_cost_usd, 0.000079);
   assert.equal(answer.complete, true);
 });
 

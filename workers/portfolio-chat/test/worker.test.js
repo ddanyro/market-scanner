@@ -221,7 +221,7 @@ test("forwards an authenticated request to OpenAI", async (context) => {
     assert.equal(url, "https://api.openai.com/v1/responses");
     assert.equal(options.headers.Authorization, "Bearer openai-test");
     return new Response(JSON.stringify({
-      model: "gpt-5.6-terra",
+      model: "gpt-6-luna",
       output: [{type: "message", content: [{type: "output_text", text: "Răspuns test.", annotations: []}]}],
     }), {status: 200, headers: {"Content-Type": "application/json"}});
   };
@@ -377,7 +377,7 @@ test("retries a temporary OpenAI server error before using the answer", async (c
       });
     }
     return new Response(JSON.stringify({
-      model: "gpt-5.6-terra",
+      model: "gpt-6-luna",
       output: [{type: "message", content: [{type: "output_text", text: "Recuperat.", annotations: []}]}],
     }), {status: 200, headers: {"Content-Type": "application/json"}});
   };
@@ -409,7 +409,7 @@ test("retries invalid_value on the same GPT with a minimal request", async (cont
       }), {status: 400, headers: {"Content-Type": "application/json"}});
     }
     return new Response(JSON.stringify({
-      model: "gpt-5.6-terra",
+      model: "gpt-6-luna",
       output: [{type: "message", content: [{
         type: "output_text", text: "Răspuns GPT din dashboard.", annotations: [],
       }]}],
@@ -455,7 +455,7 @@ test("retries invalid_value without web search before using fallback", async (co
       }), {status: 400, headers: {"Content-Type": "application/json"}});
     }
     return new Response(JSON.stringify({
-      model: "gpt-5.6-terra",
+      model: "gpt-6-luna",
       output: [{type: "message", content: [{
         type: "output_text", text: "Răspuns GPT recuperat.", annotations: [],
       }]}],
@@ -507,7 +507,7 @@ test("reports an unusable OpenAI payload", async (context) => {
   const originalFetch = globalThis.fetch;
   context.after(() => { globalThis.fetch = originalFetch; });
   globalThis.fetch = async () => new Response(JSON.stringify({
-    model: "gpt-5.6-terra", output: [],
+    model: "gpt-6-luna", output: [],
   }), {status: 200, headers: {"Content-Type": "application/json"}});
   const password = "portfolio-test";
   const response = await worker.fetch(new Request("https://worker.example", {
@@ -595,7 +595,7 @@ test("keeps the personal chat available if the rate limiter binding fails", asyn
   const originalFetch = globalThis.fetch;
   context.after(() => { globalThis.fetch = originalFetch; });
   globalThis.fetch = async () => new Response(JSON.stringify({
-    model: "gpt-5.6-terra",
+    model: "gpt-6-luna",
     output: [{type: "message", content: [{type: "output_text", text: "Disponibil.", annotations: []}]}],
   }), {status: 200, headers: {"Content-Type": "application/json"}});
   const password = "portfolio-test";

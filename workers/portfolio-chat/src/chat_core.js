@@ -1,3 +1,4 @@
+const OPENAI_MODEL = "gpt-6-luna";
 const TOKEN_MESSAGE = "market-scanner-portfolio-chat-v1";
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_ASSISTANT_HISTORY_LENGTH = 16000;
@@ -390,7 +391,7 @@ export function buildOpenAIRequest(validated) {
       };
   const request = {
     ...(validated.stream ? {stream: true} : {}),
-    model: "gpt-5.6-terra",
+    model: OPENAI_MODEL,
     store: false,
     input: [
       {
@@ -546,7 +547,7 @@ export function extractOpenAIAnswer(payload) {
   return {
     text,
     citations,
-    model: String(payload.model || "gpt-5.6-terra"),
+    model: String(payload.model || OPENAI_MODEL),
     provider: "openai",
     degraded: false,
     complete,
@@ -570,8 +571,8 @@ export function normalizeOpenAIUsage(usage) {
   );
   const longContext = inputTokens > 272000;
   const rates = longContext
-    ? {input: 4, cached_input: 0.4, cache_write: 5, output: 18}
-    : {input: 2, cached_input: 0.2, cache_write: 2.5, output: 12};
+    ? {input: 0.2, cached_input: 0.02, cache_write: 0.25, output: 0.75}
+    : {input: 0.1, cached_input: 0.01, cache_write: 0.125, output: 0.5};
   const estimatedCostUsd = (
     uncachedInputTokens * rates.input
     + cachedTokens * rates.cached_input
