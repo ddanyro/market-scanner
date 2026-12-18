@@ -5,6 +5,7 @@ Fetches symbols from https://betty333ro.github.io/market-scanner/ and adds missi
 """
 
 import requests
+import watchlist_delistings
 from bs4 import BeautifulSoup
 import pandas as pd
 import os
@@ -65,6 +66,7 @@ def load_local_watchlist(filepath='watchlist.csv'):
 
 def add_symbols_to_watchlist(new_symbols, filepath='watchlist.csv'):
     """Add new symbols to local watchlist.csv."""
+    new_symbols = set(new_symbols) - watchlist_delistings.blocked(filepath)
     if not new_symbols:
         print("✅ No new symbols to add")
         return

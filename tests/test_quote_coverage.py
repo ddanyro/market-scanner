@@ -87,7 +87,8 @@ def test_mcp_more_than_24_and_cache_during_budget_or_rate_limit(tmp_path, monkey
     assert lookup.await_count == 26
 
 
-def test_watchlist_reports_legacy_target_and_missing_symbol(monkeypatch, capsys):
+def test_watchlist_reports_legacy_target_and_missing_symbol(monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(scanner, 'load_watchlist', lambda: ['A', 'B', 'C'])
     monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', Mock())
     monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)

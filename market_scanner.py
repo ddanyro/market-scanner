@@ -53,6 +53,7 @@ import bvb_public_market_data
 import buy_now_push
 import enhanced_scoring
 import instrument_metadata
+import watchlist_delistings
 import shadow_validation
 import technical_events
 import technical_events_shadow
@@ -2530,6 +2531,7 @@ def _promote_validated_external_candidates(result, candidates, filepath='watchli
     existing = {
         str(symbol).upper() for symbol in watchlist.get('symbol', pd.Series(dtype=str)).dropna()
     }
+    existing.update(watchlist_delistings.blocked(filepath))
     additions = [symbol for symbol in promoted if symbol not in existing]
     if additions:
         watchlist = pd.concat(
@@ -3139,6 +3141,7 @@ def ensure_buy_research_candidates(
         research_universes['România / BVB'] = [
             item['symbol'] for item in bvb_universe
         ]
+    removed_listings = watchlist_delistings.blocked()
     state_watchlist = list(state.get('watchlist', []))
     watchlist_symbols = set()
     if os.path.exists('watchlist.csv'):
@@ -3224,11 +3227,13 @@ def ensure_buy_research_candidates(
     bvb_metadata = {
         item['symbol']: item for item in bvb_universe
     }
+    for symbol in removed_listings:
+        by_symbol.pop(symbol, None)
     attempted_by_market = {}
     completed_by_market = {}
     for market in markets_to_research:
         print(f"  -> Cercetare BUY pentru {market}...")
-        symbols = list(research_universes[market])
+        symbols = [s for s in research_universes[market] if s not in removed_listings]
         priority_limit = (
             12 if market == 'SUA'
             else 8 if market == 'România / BVB'
@@ -3403,7 +3408,7 @@ def sync_watchlist_from_remote(url="https://betty333ro.github.io/market-scanner/
                 pass
         
         # Find new symbols
-        new_symbols = remote_symbols - local_symbols
+        new_symbols = remote_symbols - local_symbols - watchlist_delistings.blocked(filepath)
         
         if new_symbols:
             print(f"  ✅ Găsite {len(new_symbols)} simboluri noi")
@@ -12951,7 +12956,11 @@ def update_watchlist_data(
     total_tickers = len(watchlist_tickers)
     print(f"Procesare {total_tickers} tickere...")
 
+    pending_delistings = watchlist_delistings.pending_symbols()
+
     def refresh_status(ticker, cached_data):
+        if ticker in pending_delistings:
+            return False, False
         missing_fields = False
         if cached_data:
             if str(ticker).upper() in ALWAYS_RESEARCH_SYMBOLS:
@@ -13001,6 +13010,7 @@ def update_watchlist_data(
     mcp_due_symbols = list(dict.fromkeys(mcp_due_symbols))
     _prefetch_ibkr_mcp_market_data(mcp_due_symbols, label=title)
     
+    scanned = set()
     coverage = Coverage()
     cached_count = 0
     updated_count = 0
@@ -13028,6 +13038,7 @@ def update_watchlist_data(
                 print(f"  {progress_str} ↻ {ticker} (refreshing for missing fields)")
 
             # Process ticker
+            scanned.add(ticker)
             data = process_watchlist_ticker(ticker, vix_val, rates)
             if data:
                 remember_analysts(data, cached_data)
@@ -13051,6 +13062,12 @@ def update_watchlist_data(
         print(f"  → {cached_count} cached, {updated_count} updated")
     
     coverage.report(title)
+    removed = watchlist_delistings.review(scanned, watchlist_results, state.get('portfolio', []))
+    if removed:
+        watchlist_results = [r for r in watchlist_results if r['Ticker'] not in removed]
+        state['external_buy_research'] = [
+            r for r in state.get('external_buy_research', []) if r.get('Ticker') not in removed
+        ]
     state['watchlist'] = retained_results + _enrich_ibkr_candidate_context(
         watchlist_results
     )

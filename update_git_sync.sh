@@ -62,6 +62,8 @@ SYNC_GENERATED_FILES=(
     "tws_account_risk.json"
     "tws_instruments.json"
     "watchlist.csv"
+    "watchlist.txt"
+    "watchlist_delistings.json"
     "watchlist.json"
     "watchlist_a_d.json"
     "watchlist_buy.json"
