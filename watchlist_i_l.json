@@ -123289,123 +123289,12 @@
     "volatility_score": 64.41
   },
   {
-    "Ticker": "INFINITY.RO",
-    "History_Ticker": "INFINITY.RO",
-    "Currency": "RON",
-    "Price": 0.98,
-    "Price_Native": 5.24,
-    "Target": null,
-    "Pct_To_Target": null,
-    "Consensus": "-",
-    "Analysts": 0,
-    "Company_Name": "Infinity Capital Investments S.A.",
-    "Industry": "Asset Management",
-    "Sector": "Financial Services",
-    "Trend": "Neutral",
-    "RSI": 67.91,
-    "RSI_Status": "Neutral",
     "ATR_14": 0.01,
     "ATR_Native": 0.065714,
-    "Finviz_Status": "not_applicable",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 0.96,
-    "SMA_50": 0.95,
-    "SMA_200": NaN,
-    "VIX_Tag": "Ridicat",
-    "Chart_History": [
-      0.7666,
-      0.776,
-      0.776,
-      0.7666,
-      0.8021,
-      0.8208,
-      0.8601,
-      0.8807,
-      0.8788,
-      0.8788,
-      0.89,
-      0.9068,
-      0.8975,
-      0.8732,
-      0.8956,
-      0.9068,
-      0.9199,
-      0.9573,
-      0.9499,
-      0.9349,
-      0.9125,
-      0.9125,
-      0.9087,
-      0.8975,
-      0.9087,
-      0.8975,
-      0.89,
-      0.8975,
-      0.8881,
-      0.8863,
-      0.8582,
-      0.8582,
-      0.8489,
-      0.8414,
-      0.8227,
-      0.8321,
-      0.8508,
-      0.8863,
-      0.9031,
-      0.9106,
-      0.9068,
-      0.9068,
-      0.9068,
-      0.9087,
-      0.9162,
-      0.9424,
-      0.9536,
-      0.9611,
-      0.9686,
-      0.9686,
-      0.9536,
-      0.9611,
-      0.9648,
-      0.9536,
-      0.9536,
-      0.9499,
-      0.9648,
-      0.9536,
-      0.9499,
-      0.9536,
-      0.9536,
-      0.9536,
-      0.9536,
-      0.9611,
-      0.9536,
-      0.9573,
-      0.9573,
-      0.9611,
-      0.9536,
-      0.9648,
-      0.9499,
-      0.9499,
-      0.9536,
-      0.9536,
-      0.9536,
-      0.9536,
-      0.9536,
-      0.9573,
-      0.9536,
-      0.9611,
-      0.9611,
-      0.9536,
-      0.9573,
-      0.9573,
-      0.9573,
-      0.9611,
-      0.9536,
-      0.9573,
-      0.9573,
-      0.9798
-    ],
+    "Active_Days_20D": 20,
+    "Analysts": 0,
+    "Average_Turnover_20D_RON": 229848.91,
+    "Avg_Volume": 51546,
     "Chart_Dates": [
       "2026-08-12",
       "2026-08-13",
@@ -123498,735 +123387,847 @@
       "2026-12-16",
       "2026-12-17"
     ],
+    "Chart_History": [
+      0.7666,
+      0.776,
+      0.776,
+      0.7666,
+      0.8021,
+      0.8208,
+      0.8601,
+      0.8807,
+      0.8788,
+      0.8788,
+      0.89,
+      0.9068,
+      0.8975,
+      0.8732,
+      0.8956,
+      0.9068,
+      0.9199,
+      0.9573,
+      0.9499,
+      0.9349,
+      0.9125,
+      0.9125,
+      0.9087,
+      0.8975,
+      0.9087,
+      0.8975,
+      0.89,
+      0.8975,
+      0.8881,
+      0.8863,
+      0.8582,
+      0.8582,
+      0.8489,
+      0.8414,
+      0.8227,
+      0.8321,
+      0.8508,
+      0.8863,
+      0.9031,
+      0.9106,
+      0.9068,
+      0.9068,
+      0.9068,
+      0.9087,
+      0.9162,
+      0.9424,
+      0.9536,
+      0.9611,
+      0.9686,
+      0.9686,
+      0.9536,
+      0.9611,
+      0.9648,
+      0.9536,
+      0.9536,
+      0.9499,
+      0.9648,
+      0.9536,
+      0.9499,
+      0.9536,
+      0.9536,
+      0.9536,
+      0.9536,
+      0.9611,
+      0.9536,
+      0.9573,
+      0.9573,
+      0.9611,
+      0.9536,
+      0.9648,
+      0.9499,
+      0.9499,
+      0.9536,
+      0.9536,
+      0.9536,
+      0.9536,
+      0.9536,
+      0.9573,
+      0.9536,
+      0.9611,
+      0.9611,
+      0.9536,
+      0.9573,
+      0.9573,
+      0.9573,
+      0.9611,
+      0.9536,
+      0.9573,
+      0.9573,
+      0.9798
+    ],
     "Chart_OHLC": [
       {
+        "close": 0.7666,
         "date": "2026-08-12",
-        "open": 0.7741,
         "high": 0.776,
         "low": 0.7666,
-        "close": 0.7666
+        "open": 0.7741
       },
       {
+        "close": 0.776,
         "date": "2026-08-13",
-        "open": 0.7722,
         "high": 0.7797,
         "low": 0.7704,
-        "close": 0.776
+        "open": 0.7722
       },
       {
+        "close": 0.776,
         "date": "2026-08-14",
-        "open": 0.776,
         "high": 0.7778,
         "low": 0.7704,
-        "close": 0.776
+        "open": 0.776
       },
       {
+        "close": 0.7666,
         "date": "2026-08-17",
-        "open": 0.776,
         "high": 0.7778,
         "low": 0.7666,
-        "close": 0.7666
+        "open": 0.776
       },
       {
+        "close": 0.8021,
         "date": "2026-08-18",
-        "open": 0.7741,
         "high": 0.8227,
         "low": 0.7666,
-        "close": 0.8021
+        "open": 0.7741
       },
       {
+        "close": 0.8208,
         "date": "2026-08-19",
-        "open": 0.8021,
         "high": 0.8283,
         "low": 0.8003,
-        "close": 0.8208
+        "open": 0.8021
       },
       {
+        "close": 0.8601,
         "date": "2026-08-20",
-        "open": 0.8115,
         "high": 0.8601,
         "low": 0.8115,
-        "close": 0.8601
+        "open": 0.8115
       },
       {
+        "close": 0.8807,
         "date": "2026-08-21",
-        "open": 0.8601,
         "high": 0.8975,
         "low": 0.8601,
-        "close": 0.8807
+        "open": 0.8601
       },
       {
+        "close": 0.8788,
         "date": "2026-08-24",
-        "open": 0.8807,
         "high": 0.8938,
         "low": 0.8564,
-        "close": 0.8788
+        "open": 0.8807
       },
       {
+        "close": 0.8788,
         "date": "2026-08-25",
-        "open": 0.8788,
         "high": 0.8844,
         "low": 0.8657,
-        "close": 0.8788
+        "open": 0.8788
       },
       {
+        "close": 0.89,
         "date": "2026-08-26",
-        "open": 0.8769,
         "high": 0.8919,
         "low": 0.8751,
-        "close": 0.89
+        "open": 0.8769
       },
       {
+        "close": 0.9068,
         "date": "2026-08-27",
-        "open": 0.89,
         "high": 0.9125,
         "low": 0.8844,
-        "close": 0.9068
+        "open": 0.89
       },
       {
+        "close": 0.8975,
         "date": "2026-08-28",
-        "open": 0.905,
         "high": 0.9255,
         "low": 0.8825,
-        "close": 0.8975
+        "open": 0.905
       },
       {
+        "close": 0.8732,
         "date": "2026-08-31",
-        "open": 0.9031,
         "high": 0.9031,
         "low": 0.8582,
-        "close": 0.8732
+        "open": 0.9031
       },
       {
+        "close": 0.8956,
         "date": "2026-09-01",
-        "open": 0.8676,
         "high": 0.8994,
         "low": 0.8676,
-        "close": 0.8956
+        "open": 0.8676
       },
       {
+        "close": 0.9068,
         "date": "2026-09-02",
-        "open": 0.8881,
         "high": 0.9125,
         "low": 0.8881,
-        "close": 0.9068
+        "open": 0.8881
       },
       {
+        "close": 0.9199,
         "date": "2026-09-03",
-        "open": 0.9012,
         "high": 0.9199,
         "low": 0.9012,
-        "close": 0.9199
+        "open": 0.9012
       },
       {
+        "close": 0.9573,
         "date": "2026-09-04",
-        "open": 0.9199,
         "high": 0.9723,
         "low": 0.9162,
-        "close": 0.9573
+        "open": 0.9199
       },
       {
+        "close": 0.9499,
         "date": "2026-09-07",
-        "open": 0.9536,
         "high": 1.0172,
         "low": 0.9349,
-        "close": 0.9499
+        "open": 0.9536
       },
       {
+        "close": 0.9349,
         "date": "2026-09-08",
-        "open": 0.9611,
         "high": 0.9835,
         "low": 0.9312,
-        "close": 0.9349
+        "open": 0.9611
       },
       {
+        "close": 0.9125,
         "date": "2026-09-09",
-        "open": 0.9312,
         "high": 0.9686,
         "low": 0.9012,
-        "close": 0.9125
+        "open": 0.9312
       },
       {
+        "close": 0.9125,
         "date": "2026-09-10",
-        "open": 0.9237,
         "high": 0.9312,
         "low": 0.9012,
-        "close": 0.9125
+        "open": 0.9237
       },
       {
+        "close": 0.9087,
         "date": "2026-09-11",
-        "open": 0.9125,
         "high": 0.9125,
         "low": 0.8657,
-        "close": 0.9087
+        "open": 0.9125
       },
       {
+        "close": 0.8975,
         "date": "2026-09-14",
-        "open": 0.9087,
         "high": 0.9087,
         "low": 0.8975,
-        "close": 0.8975
+        "open": 0.9087
       },
       {
+        "close": 0.9087,
         "date": "2026-09-15",
-        "open": 0.905,
         "high": 0.9087,
         "low": 0.8769,
-        "close": 0.9087
+        "open": 0.905
       },
       {
+        "close": 0.8975,
         "date": "2026-09-16",
-        "open": 0.8751,
         "high": 0.9012,
         "low": 0.8751,
-        "close": 0.8975
+        "open": 0.8751
       },
       {
+        "close": 0.89,
         "date": "2026-09-17",
-        "open": 0.8975,
         "high": 0.8975,
         "low": 0.8657,
-        "close": 0.89
+        "open": 0.8975
       },
       {
+        "close": 0.8975,
         "date": "2026-09-18",
-        "open": 0.8751,
         "high": 0.9162,
         "low": 0.8751,
-        "close": 0.8975
+        "open": 0.8751
       },
       {
+        "close": 0.8881,
         "date": "2026-09-21",
-        "open": 0.8975,
         "high": 0.9143,
         "low": 0.8844,
-        "close": 0.8881
+        "open": 0.8975
       },
       {
+        "close": 0.8863,
         "date": "2026-09-22",
-        "open": 0.9087,
         "high": 0.9087,
         "low": 0.8863,
-        "close": 0.8863
+        "open": 0.9087
       },
       {
+        "close": 0.8582,
         "date": "2026-09-23",
-        "open": 0.8881,
         "high": 0.8881,
         "low": 0.8582,
-        "close": 0.8582
+        "open": 0.8881
       },
       {
+        "close": 0.8582,
         "date": "2026-09-24",
-        "open": 0.8526,
         "high": 0.8638,
         "low": 0.8264,
-        "close": 0.8582
+        "open": 0.8526
       },
       {
+        "close": 0.8489,
         "date": "2026-09-25",
-        "open": 0.8339,
         "high": 0.8582,
         "low": 0.8264,
-        "close": 0.8489
+        "open": 0.8339
       },
       {
+        "close": 0.8414,
         "date": "2026-09-28",
-        "open": 0.8302,
         "high": 0.8508,
         "low": 0.8302,
-        "close": 0.8414
+        "open": 0.8302
       },
       {
+        "close": 0.8227,
         "date": "2026-09-29",
-        "open": 0.8377,
         "high": 0.8377,
         "low": 0.8227,
-        "close": 0.8227
+        "open": 0.8377
       },
       {
+        "close": 0.8321,
         "date": "2026-09-30",
-        "open": 0.8227,
         "high": 0.8377,
         "low": 0.8134,
-        "close": 0.8321
+        "open": 0.8227
       },
       {
+        "close": 0.8508,
         "date": "2026-10-01",
-        "open": 0.8377,
         "high": 0.8564,
         "low": 0.8246,
-        "close": 0.8508
+        "open": 0.8377
       },
       {
+        "close": 0.8863,
         "date": "2026-10-02",
-        "open": 0.8377,
         "high": 0.8863,
         "low": 0.8377,
-        "close": 0.8863
+        "open": 0.8377
       },
       {
+        "close": 0.9031,
         "date": "2026-10-05",
-        "open": 0.8863,
         "high": 0.905,
         "low": 0.8863,
-        "close": 0.9031
+        "open": 0.8863
       },
       {
+        "close": 0.9106,
         "date": "2026-10-06",
-        "open": 0.9031,
         "high": 0.9125,
         "low": 0.8956,
-        "close": 0.9106
+        "open": 0.9031
       },
       {
+        "close": 0.9068,
         "date": "2026-10-07",
-        "open": 0.8994,
         "high": 0.9087,
         "low": 0.8975,
-        "close": 0.9068
+        "open": 0.8994
       },
       {
+        "close": 0.9068,
         "date": "2026-10-08",
-        "open": 0.9031,
         "high": 0.9068,
         "low": 0.8956,
-        "close": 0.9068
+        "open": 0.9031
       },
       {
+        "close": 0.9068,
         "date": "2026-10-09",
-        "open": 0.9068,
         "high": 0.9068,
         "low": 0.8881,
-        "close": 0.9068
+        "open": 0.9068
       },
       {
+        "close": 0.9087,
         "date": "2026-10-12",
-        "open": 0.89,
         "high": 0.9087,
         "low": 0.89,
-        "close": 0.9087
+        "open": 0.89
       },
       {
+        "close": 0.9162,
         "date": "2026-10-13",
-        "open": 0.9068,
         "high": 0.9162,
         "low": 0.9068,
-        "close": 0.9162
+        "open": 0.9068
       },
       {
+        "close": 0.9424,
         "date": "2026-10-14",
-        "open": 0.9218,
         "high": 0.9461,
         "low": 0.9162,
-        "close": 0.9424
+        "open": 0.9218
       },
       {
+        "close": 0.9536,
         "date": "2026-10-15",
-        "open": 0.9312,
         "high": 0.9573,
         "low": 0.9312,
-        "close": 0.9536
+        "open": 0.9312
       },
       {
+        "close": 0.9611,
         "date": "2026-10-16",
-        "open": 0.9573,
         "high": 0.9611,
         "low": 0.9386,
-        "close": 0.9611
+        "open": 0.9573
       },
       {
+        "close": 0.9686,
         "date": "2026-10-19",
-        "open": 0.9536,
         "high": 0.9686,
         "low": 0.9536,
-        "close": 0.9686
+        "open": 0.9536
       },
       {
+        "close": 0.9686,
         "date": "2026-10-20",
-        "open": 0.9648,
         "high": 0.976,
         "low": 0.9573,
-        "close": 0.9686
+        "open": 0.9648
       },
       {
+        "close": 0.9536,
         "date": "2026-10-21",
-        "open": 0.9573,
         "high": 0.9686,
         "low": 0.9499,
-        "close": 0.9536
+        "open": 0.9573
       },
       {
+        "close": 0.9611,
         "date": "2026-10-22",
-        "open": 0.9648,
         "high": 0.9686,
         "low": 0.9499,
-        "close": 0.9611
+        "open": 0.9648
       },
       {
+        "close": 0.9648,
         "date": "2026-10-23",
-        "open": 0.9536,
         "high": 0.9686,
         "low": 0.9536,
-        "close": 0.9648
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-10-26",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9386,
-        "close": 0.9536
+        "open": 0.9611
       },
       {
+        "close": 0.9536,
         "date": "2026-10-27",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9536
+        "open": 0.9611
       },
       {
+        "close": 0.9499,
         "date": "2026-10-28",
-        "open": 0.9536,
         "high": 0.9573,
         "low": 0.9349,
-        "close": 0.9499
+        "open": 0.9536
       },
       {
+        "close": 0.9648,
         "date": "2026-10-29",
-        "open": 0.9536,
         "high": 0.9648,
         "low": 0.9536,
-        "close": 0.9648
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-10-30",
-        "open": 0.9536,
         "high": 0.9573,
         "low": 0.9349,
-        "close": 0.9536
+        "open": 0.9536
       },
       {
+        "close": 0.9499,
         "date": "2026-11-02",
-        "open": 0.9349,
         "high": 0.9536,
         "low": 0.9349,
-        "close": 0.9499
+        "open": 0.9349
       },
       {
+        "close": 0.9536,
         "date": "2026-11-03",
-        "open": 0.9349,
         "high": 0.9573,
         "low": 0.9349,
-        "close": 0.9536
+        "open": 0.9349
       },
       {
+        "close": 0.9536,
         "date": "2026-11-04",
-        "open": 0.9536,
         "high": 0.9611,
         "low": 0.9386,
-        "close": 0.9536
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-11-05",
-        "open": 0.9386,
         "high": 0.9573,
         "low": 0.9386,
-        "close": 0.9536
+        "open": 0.9386
       },
       {
+        "close": 0.9536,
         "date": "2026-11-06",
-        "open": 0.9499,
         "high": 0.9536,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9499
       },
       {
+        "close": 0.9611,
         "date": "2026-11-09",
-        "open": 0.9536,
         "high": 0.9648,
         "low": 0.9424,
-        "close": 0.9611
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-11-10",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9312,
-        "close": 0.9536
+        "open": 0.9611
       },
       {
+        "close": 0.9573,
         "date": "2026-11-11",
-        "open": 0.9573,
         "high": 0.9573,
         "low": 0.9424,
-        "close": 0.9573
+        "open": 0.9573
       },
       {
+        "close": 0.9573,
         "date": "2026-11-12",
-        "open": 0.9536,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9573
+        "open": 0.9536
       },
       {
+        "close": 0.9611,
         "date": "2026-11-13",
-        "open": 0.9536,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9611
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-11-16",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9536
+        "open": 0.9611
       },
       {
+        "close": 0.9648,
         "date": "2026-11-17",
-        "open": 0.9536,
         "high": 0.9648,
         "low": 0.9499,
-        "close": 0.9648
+        "open": 0.9536
       },
       {
+        "close": 0.9499,
         "date": "2026-11-18",
-        "open": 0.9648,
         "high": 0.9648,
         "low": 0.9461,
-        "close": 0.9499
+        "open": 0.9648
       },
       {
+        "close": 0.9499,
         "date": "2026-11-19",
-        "open": 0.9536,
         "high": 0.9573,
         "low": 0.9461,
-        "close": 0.9499
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-11-20",
-        "open": 0.9499,
         "high": 0.9648,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9499
       },
       {
+        "close": 0.9536,
         "date": "2026-11-23",
-        "open": 0.9424,
         "high": 0.9573,
         "low": 0.9386,
-        "close": 0.9536
+        "open": 0.9424
       },
       {
+        "close": 0.9536,
         "date": "2026-11-24",
-        "open": 0.9573,
         "high": 0.9573,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9573
       },
       {
+        "close": 0.9536,
         "date": "2026-11-25",
-        "open": 0.9536,
         "high": 0.9536,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9536
       },
       {
+        "close": 0.9536,
         "date": "2026-11-26",
-        "open": 0.9461,
         "high": 0.9573,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9461
       },
       {
+        "close": 0.9573,
         "date": "2026-11-27",
-        "open": 0.9573,
         "high": 0.9648,
         "low": 0.9536,
-        "close": 0.9573
+        "open": 0.9573
       },
       {
+        "close": 0.9536,
         "date": "2026-12-02",
-        "open": 0.9648,
         "high": 0.9648,
         "low": 0.9424,
-        "close": 0.9536
+        "open": 0.9648
       },
       {
+        "close": 0.9611,
         "date": "2026-12-03",
-        "open": 0.9536,
         "high": 0.9648,
         "low": 0.9499,
-        "close": 0.9611
+        "open": 0.9536
       },
       {
+        "close": 0.9611,
         "date": "2026-12-04",
-        "open": 0.9611,
         "high": 0.9648,
         "low": 0.9499,
-        "close": 0.9611
+        "open": 0.9611
       },
       {
+        "close": 0.9536,
         "date": "2026-12-07",
-        "open": 0.9573,
         "high": 0.9573,
         "low": 0.9536,
-        "close": 0.9536
+        "open": 0.9573
       },
       {
+        "close": 0.9573,
         "date": "2026-12-08",
-        "open": 0.9573,
         "high": 0.9573,
         "low": 0.9499,
-        "close": 0.9573
+        "open": 0.9573
       },
       {
+        "close": 0.9573,
         "date": "2026-12-09",
-        "open": 0.9573,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9573
+        "open": 0.9573
       },
       {
+        "close": 0.9573,
         "date": "2026-12-10",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9573
+        "open": 0.9611
       },
       {
+        "close": 0.9611,
         "date": "2026-12-11",
-        "open": 0.9573,
         "high": 0.9611,
         "low": 0.9573,
-        "close": 0.9611
+        "open": 0.9573
       },
       {
+        "close": 0.9536,
         "date": "2026-12-14",
-        "open": 0.9611,
         "high": 0.9611,
         "low": 0.9536,
-        "close": 0.9536
+        "open": 0.9611
       },
       {
+        "close": 0.9573,
         "date": "2026-12-15",
-        "open": 0.9499,
         "high": 0.9611,
         "low": 0.9499,
-        "close": 0.9573
+        "open": 0.9499
       },
       {
+        "close": 0.9573,
         "date": "2026-12-16",
-        "open": 0.9611,
         "high": 0.9723,
         "low": 0.9573,
-        "close": 0.9573
+        "open": 0.9611
       },
       {
+        "close": 0.9798,
         "date": "2026-12-17",
-        "open": 0.9723,
         "high": 0.9835,
         "low": 0.9573,
-        "close": 0.9798
+        "open": 0.9723
       }
     ],
+    "Check_Details": "\u2713 Trend (P 1.0 > SMA50 1.0) \u2713 RS (Trend: Up, Val: 1.58) \u2713 RSI (67.9) \u2713 ATR (Risk 2.5%)",
+    "Checks_Passed": 4,
+    "Company_Name": "Infinity Capital Investments S.A.",
+    "Consensus": "-",
+    "Contract_ID": 813325634,
+    "Country": "RO",
+    "Currency": "RON",
     "Daily_Change": 0.0225,
-    "RS_vs_SPX": 1.58,
-    "RS_Benchmark": "TVBETETF.RO",
-    "RS_Status": "Positive",
+    "Data_Broker": "BVB public",
+    "Date": "2026-12-18 14:51",
+    "Days_To_Earnings": null,
     "Decision": "BUY",
     "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 5.02,
-    "Smart_Entry_EUR": 0.94,
-    "Smart_Type": "LIMIT",
-    "Smart_Reason": "Local Support Test",
-    "Strategy": "Normal",
-    "RR_Ratio": 0,
-    "Volume": 32668,
-    "Avg_Volume": 51546,
-    "Earnings_Msg": "",
-    "Earnings_Danger": false,
-    "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
-    "Next_Earnings_Date": null,
-    "Days_To_Earnings": null,
-    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Danger": false,
     "Earnings_Fetched_At": "2026-12-18T12:51:43+00:00",
-    "Check_Details": "\u2713 Trend (P 1.0 > SMA50 1.0) \u2713 RS (Trend: Up, Val: 1.58) \u2713 RSI (67.9) \u2713 ATR (Risk 2.5%)",
-    "Date": "2026-12-18 14:51",
-    "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
-    "Market_Data_Fetched_At": "2026-12-18T12:51:43.534717+00:00",
-    "Market_Data_Observed_At": "2026-12-17T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": "BVB public",
+    "Earnings_Msg": "",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "UNKNOWN",
+    "Exchange": "BVB",
     "Execution_Brokers": [
       "Tradeville"
     ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_applicable",
+    "History_Ticker": "INFINITY.RO",
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
-    "Market": "Rom\u00e2nia / BVB",
-    "Country": "RO",
-    "Exchange": "BVB",
-    "Security_Type": "STK",
-    "Contract_ID": 813325634,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": false,
+    "Industry": "Asset Management",
     "Instrument_Metadata": {
-      "market": "Rom\u00e2nia / BVB",
-      "country": "RO",
-      "exchange": "BVB",
-      "security_type": "STK",
-      "currency": "RON",
       "contract_id": 813325634,
+      "country": "RO",
+      "currency": "RON",
+      "exchange": "BVB",
+      "market": "Rom\u00e2nia / BVB",
+      "options_supported": false,
       "sections": [
         "STK"
       ],
-      "options_supported": false,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "Liquidity_Observations_20D": 20,
-    "Active_Days_20D": 20,
-    "Zero_Volume_Days_20D": 0,
-    "Median_Volume_20D": 33613.5,
-    "Median_Turnover_20D_RON": 173370.02,
-    "Average_Turnover_20D_RON": 229848.91,
     "Last_Turnover_RON": 171180.32,
+    "Liquidity_Observations_20D": 20,
+    "Market": "Rom\u00e2nia / BVB",
+    "Market_Data_Fetched_At": "2026-12-18T12:51:43.534717+00:00",
+    "Market_Data_Observed_At": "2026-12-17T00:00:00+00:00",
+    "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Median_Turnover_20D_RON": 173370.02,
+    "Median_Volume_20D": 33613.5,
+    "Next_Earnings_Date": null,
+    "Options_Cohort": "OPTIONS_NOT_ELIGIBLE",
+    "Options_Collection_Eligible": false,
+    "Options_Collection_Rank": null,
+    "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "market_not_usa;option_chain_not_advertised",
+    "Options_Score": null,
+    "Options_Supported": false,
+    "Pct_To_Target": null,
+    "Price": 0.98,
+    "Price_Native": 5.24,
+    "RR_Ratio": 0,
+    "RSI": 67.91,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "TVBETETF.RO",
+    "RS_Status": "Positive",
+    "RS_vs_SPX": 1.58,
     "Relative_Volume_20D": 0.972,
-    "technical_score": 100.0,
-    "momentum_score": 57.3,
-    "research_score": 50,
-    "volatility_score": 75.0,
-    "liquidity_score": 49.44,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 0.0,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 61.04,
-    "raw_stock_score_availability_adjusted": 62.27,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 61.04,
-    "risk_score": 59.83,
-    "volatility_regime": "calm",
+    "SMA_200": NaN,
+    "SMA_50": 0.95,
+    "Sector": "Financial Services",
+    "Security_Type": "STK",
+    "Smart_Entry": 5.02,
+    "Smart_Entry_EUR": 0.94,
+    "Smart_Reason": "Local Support Test",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 0.96,
+    "Strategy": "Normal",
+    "Target": null,
+    "Technical_Events_Ref": "watchlist:INFINITY.RO",
+    "Ticker": "INFINITY.RO",
+    "Trend": "Neutral",
+    "VIX_Tag": "Ridicat",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 32668,
+    "Zero_Volume_Days_20D": 0,
+    "_cached_at": 1797598304.0697758,
     "current_decision": "BUY",
     "enhanced_decision": "BUY",
     "enhanced_decision_reason": "",
     "enhanced_stop": 0.96,
     "enhanced_stop_distance_pct": 2.04,
+    "liquidity_score": 49.44,
+    "momentum_score": 57.3,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 61.04,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 61.04,
+    "raw_stock_score_availability_adjusted": 62.27,
+    "relative_opportunity_score": 50.0,
+    "research_score": 50,
+    "risk_reward_score": 0.0,
+    "risk_score": 59.83,
     "score_version": "ibkr-enhanced-v1-shadow",
-    "_cached_at": 1797598304.0697758,
-    "Options_Collection_Eligible": false,
-    "Options_Eligibility_Reason": "market_not_usa;option_chain_not_advertised",
-    "Options_Collection_Rank": null,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_NOT_ELIGIBLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
+    "technical_score": 100.0,
+    "volatility_regime": "calm",
+    "volatility_score": 75.0
   }
 ]
