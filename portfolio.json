@@ -6,10 +6,10 @@
     "Account_ID": "",
     "Position_ID": "ANT",
     "History_Ticker": "ANT",
-    "Company_Name": "Anthropic, PBC Class A Common Stock",
+    "Company_Name": "ANTHROPIC PBC-CL A",
     "Shares": 10,
-    "Current_Price": 145.35,
-    "Price_Native": 155.07,
+    "Current_Price": 145.84,
+    "Price_Native": 155.6,
     "Currency": "USD",
     "Contract_ID": 943990769,
     "Asset_Class": null,
@@ -19,9 +19,9 @@
     "Buy_Price": 93.22,
     "Target": 139.25,
     "Target_Source": "Yahoo",
-    "Trail_Stop": 121.66,
-    "Suggested_Stop": 124.2,
-    "ATR_Native": 11.278571,
+    "Trail_Stop": 133.8,
+    "Suggested_Stop": 124.71,
+    "ATR_Native": 11.272857,
     "Finviz_Status": "not_needed",
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -29,9 +29,9 @@
     "Trail_Pct": 10.0,
     "Investment": 932.19,
     "Entry_Date": "2026-11-30",
-    "Current_Value": 1453.47,
-    "Profit": 521.28,
-    "Profit_Pct": 55.92,
+    "Current_Value": 1458.44,
+    "Profit": 526.25,
+    "Profit_Pct": 56.45,
     "Max_Profit": 460.34,
     "Consensus": "Strong Buy",
     "Analysts": 43,
@@ -94,7 +94,7 @@
         "date": "2026-11-19",
         "open": 104.5089,
         "high": 107.8832,
-        "low": 86.9065,
+        "low": 87.0096,
         "close": 91.0774
       },
       {
@@ -106,8 +106,8 @@
       },
       {
         "date": "2026-11-23",
-        "open": 87.7781,
-        "high": 88.3311,
+        "open": 87.6844,
+        "high": 88.3312,
         "low": 79.305,
         "close": 82.145
       },
@@ -141,28 +141,28 @@
       },
       {
         "date": "2026-12-01",
-        "open": 98.3134,
-        "high": 106.0649,
-        "low": 95.0422,
+        "open": 98.229,
+        "high": 106.0742,
+        "low": 95.0891,
         "close": 103.8153
       },
       {
         "date": "2026-12-02",
-        "open": 100.1974,
+        "open": 100.113,
         "high": 107.5739,
         "low": 99.6444,
         "close": 104.7714
       },
       {
         "date": "2026-12-03",
-        "open": 109.5141,
+        "open": 109.4954,
         "high": 115.4754,
         "low": 108.2581,
         "close": 113.4508
       },
       {
         "date": "2026-12-04",
-        "open": 112.9634,
+        "open": 112.9259,
         "high": 120.2275,
         "low": 104.5277,
         "close": 118.0998
@@ -176,14 +176,14 @@
       },
       {
         "date": "2026-12-08",
-        "open": 107.4146,
+        "open": 107.4052,
         "high": 112.7009,
         "low": 103.5529,
         "close": 109.4766
       },
       {
         "date": "2026-12-09",
-        "open": 108.5956,
+        "open": 108.5581,
         "high": 113.9288,
         "low": 107.1896,
         "close": 111.0419
@@ -225,9 +225,9 @@
       },
       {
         "date": "2026-12-17",
-        "open": 126.02,
+        "open": 125.9825,
         "high": 131.1189,
-        "low": 121.8115,
+        "low": 121.849,
         "close": 128.8787
       },
       {
@@ -239,24 +239,64 @@
       }
     ],
     "Daily_Change": 16.4684,
-    "Date": "2026-12-19 07:51",
+    "Date": "2026-12-19 09:24",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-19T05:50:59+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-19T05:50:59+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
+    "Earnings_Fetched_At": "2026-12-19T07:24:22+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Fetched_At": "2026-12-19T07:24:25.761452+00:00",
+    "Market_Data_Observed_At": "2026-12-19T07:09:45+00:00",
+    "Market_Data_Timing": "realtime_or_snapshot",
+    "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "Bid": 155.20000000000002,
+    "Ask": 155.59,
+    "Spread_Pct": 0.2509733260400826,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 37047441918.0,
+    "Implied_Volatility": 0.6831382921458256,
+    "IV_Percentile": 0.0555555559694767,
+    "Dividend_Yield_IBKR": 0.0,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 155.99000549316406,
+      "high_26w": 155.99000549316406,
+      "high_52w": 155.99000549316406,
+      "low_13w": 73.8499984741211,
+      "low_26w": 73.8499984741211,
+      "low_52w": 73.8499984741211,
+      "open_52w": 111.5
+    },
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -281,26 +321,26 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 55.91,
-    "liquidity_score": 50,
-    "risk_score": 52.36,
-    "volatility_regime": "elevated",
+    "volatility_score": 29.4,
+    "liquidity_score": 100.0,
+    "risk_score": 56.76,
+    "volatility_regime": "extreme",
     "score_version": "ibkr-enhanced-v1-shadow",
     "Last_Analyst_Data": {
       "Analysts": {
         "value": 43,
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       },
       "Target": {
         "value": 139.25,
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       }
     }
   },
@@ -2677,16 +2717,16 @@
       }
     ],
     "Daily_Change": 0.1254,
-    "Date": "2026-12-19 07:51",
+    "Date": "2026-12-19 09:24",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-19T05:51:00+00:00",
+    "Earnings_Fetched_At": "2026-12-19T07:24:23+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-19T05:51:00+00:00",
+    "Market_Data_Fetched_At": "2026-12-19T07:24:23+00:00",
     "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -2696,7 +2736,7 @@
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
     "Valuation_Source": "Tradeville snapshot",
-    "Valuation_As_Of": "2026-12-18T16:40:05.058Z",
+    "Valuation_As_Of": "2026-12-19T07:23:44.039Z",
     "Market": "Rom\u00e2nia / BVB",
     "Country": "EU",
     "Exchange": "BVB",
@@ -5104,16 +5144,16 @@
       }
     ],
     "Daily_Change": 0.1254,
-    "Date": "2026-12-19 07:51",
+    "Date": "2026-12-19 09:24",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-19T05:51:00+00:00",
+    "Earnings_Fetched_At": "2026-12-19T07:24:23+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-19T05:51:00+00:00",
+    "Market_Data_Fetched_At": "2026-12-19T07:24:23+00:00",
     "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -5123,7 +5163,7 @@
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
     "Valuation_Source": "Tradeville snapshot",
-    "Valuation_As_Of": "2026-12-18T16:40:05.058Z",
+    "Valuation_As_Of": "2026-12-19T07:23:44.039Z",
     "Market": "Rom\u00e2nia / BVB",
     "Country": "EU",
     "Exchange": "BVB",
@@ -5156,7 +5196,7 @@
     "Account_ID": "",
     "Position_ID": "QLYS",
     "History_Ticker": "QLYS",
-    "Company_Name": "Qualys, Inc.",
+    "Company_Name": "QUALYS INC",
     "Shares": 2,
     "Current_Price": 225.39,
     "Price_Native": 240.47,
@@ -5171,7 +5211,7 @@
     "Target_Source": "Yahoo",
     "Trail_Stop": 207.24,
     "Suggested_Stop": 195.29,
-    "ATR_Native": 16.055715,
+    "ATR_Native": 16.056429,
     "Finviz_Status": "not_needed",
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -5180,7 +5220,7 @@
     "Investment": 418.97,
     "Entry_Date": "2026-12-17",
     "Current_Value": 450.79,
-    "Profit": 31.81,
+    "Profit": 31.82,
     "Profit_Pct": 7.59,
     "Max_Profit": -34.94,
     "Consensus": "Hold",
@@ -5199,10 +5239,10 @@
       183.5983,
       174.3847,
       171.8165,
-      176.1936,
+      176.1937,
       174.9752,
       170.7854,
-      170.5698,
+      170.5699,
       167.2706,
       164.9086,
       165.5928,
@@ -5264,7 +5304,7 @@
       162.0967,
       170.598,
       163.7182,
-      184.8731,
+      184.873,
       180.3646,
       174.2628,
       185.2948,
@@ -5273,7 +5313,7 @@
       193.3931,
       197.311,
       194.3866,
-      197.9953,
+      197.9952,
       228.42,
       228.5231,
       217.6973,
@@ -5419,21 +5459,21 @@
       },
       {
         "date": "2026-08-18",
-        "open": 173.9816,
+        "open": 172.735,
         "high": 176.9716,
         "low": 171.3291,
-        "close": 176.1936
+        "close": 176.1937
       },
       {
         "date": "2026-08-19",
         "open": 176.2405,
         "high": 176.8966,
-        "low": 170.0918,
+        "low": 170.0825,
         "close": 174.9752
       },
       {
         "date": "2026-08-20",
-        "open": 173.4005,
+        "open": 173.513,
         "high": 175.5375,
         "low": 170.1574,
         "close": 170.7854
@@ -5442,14 +5482,14 @@
         "date": "2026-08-21",
         "open": 170.3543,
         "high": 172.0789,
-        "low": 165.5366,
-        "close": 170.5698
+        "low": 165.5365,
+        "close": 170.5699
       },
       {
         "date": "2026-08-24",
         "open": 170.7573,
         "high": 171.479,
-        "low": 164.5993,
+        "low": 164.5992,
         "close": 167.2706
       },
       {
@@ -5533,14 +5573,14 @@
         "date": "2026-09-10",
         "open": 157.0727,
         "high": 162.6778,
-        "low": 150.5398,
+        "low": 150.5397,
         "close": 151.4396
       },
       {
         "date": "2026-09-11",
         "open": 150.1836,
         "high": 150.2492,
-        "low": 139.7796,
+        "low": 139.7795,
         "close": 140.8574
       },
       {
@@ -5561,14 +5601,14 @@
         "date": "2026-09-16",
         "open": 168.3391,
         "high": 172.8944,
-        "low": 166.5957,
+        "low": 166.5863,
         "close": 171.5821
       },
       {
         "date": "2026-09-17",
         "open": 169.4826,
         "high": 172.8287,
-        "low": 165.8927,
+        "low": 165.8834,
         "close": 166.9144
       },
       {
@@ -5680,14 +5720,14 @@
         "date": "2026-10-09",
         "open": 183.6358,
         "high": 190.2438,
-        "low": 183.364,
+        "low": 183.3546,
         "close": 189.7283
       },
       {
         "date": "2026-10-12",
         "open": 191.5185,
         "high": 193.3181,
-        "low": 181.2176,
+        "low": 181.2082,
         "close": 184.4325
       },
       {
@@ -5701,7 +5741,7 @@
         "date": "2026-10-14",
         "open": 180.8614,
         "high": 183.8326,
-        "low": 175.6313,
+        "low": 175.6219,
         "close": 177.7402
       },
       {
@@ -5722,7 +5762,7 @@
         "date": "2026-10-19",
         "open": 172.6319,
         "high": 178.9306,
-        "low": 172.5382,
+        "low": 172.5288,
         "close": 178.162
       },
       {
@@ -5770,7 +5810,7 @@
       {
         "date": "2026-10-28",
         "open": 210.6582,
-        "high": 216.6006,
+        "high": 216.6007,
         "low": 208.5118,
         "close": 209.5053
       },
@@ -5804,8 +5844,8 @@
       },
       {
         "date": "2026-11-04",
-        "open": 196.4862,
-        "high": 202.9911,
+        "open": 196.6268,
+        "high": 203.0004,
         "low": 194.3117,
         "close": 197.6672
       },
@@ -5818,7 +5858,7 @@
       },
       {
         "date": "2026-11-06",
-        "open": 189.4658,
+        "open": 190.4219,
         "high": 190.7499,
         "low": 176.0812,
         "close": 178.4713
@@ -5832,7 +5872,7 @@
       },
       {
         "date": "2026-11-10",
-        "open": 171.0572,
+        "open": 167.7861,
         "high": 174.469,
         "low": 154.3546,
         "close": 164.1306
@@ -5841,7 +5881,7 @@
         "date": "2026-11-11",
         "open": 170.3543,
         "high": 175.097,
-        "low": 166.0708,
+        "low": 166.0614,
         "close": 171.2353
       },
       {
@@ -5855,19 +5895,19 @@
         "date": "2026-11-13",
         "open": 167.0175,
         "high": 167.0175,
-        "low": 155.6668,
+        "low": 155.6574,
         "close": 162.0967
       },
       {
         "date": "2026-11-16",
-        "open": 160.8126,
+        "open": 160.925,
         "high": 171.1885,
         "low": 158.563,
         "close": 170.598
       },
       {
         "date": "2026-11-17",
-        "open": 168.3391,
+        "open": 168.5921,
         "high": 170.7386,
         "low": 159.1442,
         "close": 163.7182
@@ -5877,7 +5917,7 @@
         "open": 166.5395,
         "high": 186.0915,
         "low": 166.5395,
-        "close": 184.8731
+        "close": 184.873
       },
       {
         "date": "2026-11-19",
@@ -5888,7 +5928,7 @@
       },
       {
         "date": "2026-11-20",
-        "open": 175.2189,
+        "open": 176.3436,
         "high": 184.62,
         "low": 172.2851,
         "close": 174.2628
@@ -5909,14 +5949,14 @@
       },
       {
         "date": "2026-11-25",
-        "open": 173.8129,
+        "open": 173.3724,
         "high": 185.5292,
-        "low": 173.8129,
+        "low": 173.3724,
         "close": 184.067
       },
       {
         "date": "2026-11-27",
-        "open": 186.054,
+        "open": 186.0634,
         "high": 194.0211,
         "low": 183.1765,
         "close": 193.3931
@@ -5940,18 +5980,18 @@
         "open": 190.7124,
         "high": 201.2102,
         "low": 189.3252,
-        "close": 197.9953
+        "close": 197.9952
       },
       {
         "date": "2026-12-03",
         "open": 208.4649,
-        "high": 230.5102,
+        "high": 230.5196,
         "low": 208.4649,
         "close": 228.42
       },
       {
         "date": "2026-12-04",
-        "open": 229.123,
+        "open": 229.0667,
         "high": 232.188,
         "low": 223.9678,
         "close": 228.5231
@@ -5974,19 +6014,19 @@
         "date": "2026-12-09",
         "open": 231.3819,
         "high": 234.8967,
-        "low": 222.2244,
+        "low": 222.2245,
         "close": 226.9203
       },
       {
         "date": "2026-12-10",
-        "open": 231.8412,
+        "open": 229.0293,
         "high": 231.8412,
         "low": 213.0577,
         "close": 214.0137
       },
       {
         "date": "2026-12-11",
-        "open": 213.7231,
+        "open": 213.6856,
         "high": 223.771,
         "low": 209.0929,
         "close": 217.866
@@ -6007,7 +6047,7 @@
       },
       {
         "date": "2026-12-16",
-        "open": 219.3282,
+        "open": 218.9908,
         "high": 219.3282,
         "low": 202.4662,
         "close": 210.227
@@ -6028,24 +6068,65 @@
       }
     ],
     "Daily_Change": 13.7502,
-    "Date": "2026-12-19 07:51",
+    "Date": "2026-12-19 09:24",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-02",
     "Days_To_Earnings": 45,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-19T05:51:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-19T05:51:00+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
+    "Earnings_Fetched_At": "2026-12-19T07:24:23+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Fetched_At": "2026-12-19T07:24:27.075046+00:00",
+    "Market_Data_Observed_At": null,
+    "Market_Data_Timing": "realtime_or_snapshot",
+    "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "Bid": 234.0,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 194000135.0,
+    "Historical_Vol": 0.8143908276598405,
+    "Implied_Volatility": 0.6406401278478469,
+    "IV_Percentile": 0.892430305480957,
+    "YTD_Change_IBKR": 107.57000610351562,
+    "Dividend_Yield_IBKR": 0.0,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 255.97999572753906,
+      "high_26w": 255.97999572753906,
+      "high_52w": 255.97999572753906,
+      "low_13w": 164.67999267578125,
+      "low_26w": 106.79000091552734,
+      "low_52w": 74.51000213623047,
+      "open_52w": 142.10000610351562
+    },
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "historical_vol",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Market": "SUA",
     "Country": "US",
     "Exchange": "NASDAQ",
@@ -6069,26 +6150,26 @@
       "options_supported": true,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 58.71,
-    "liquidity_score": 50,
-    "risk_score": 53.48,
-    "volatility_regime": "elevated",
+    "volatility_score": 0.39,
+    "liquidity_score": 84.32,
+    "risk_score": 40.45,
+    "volatility_regime": "extreme",
     "score_version": "ibkr-enhanced-v1-shadow",
     "Last_Analyst_Data": {
       "Analysts": {
         "value": 18,
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       },
       "Consensus": {
         "value": "Hold",
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       },
       "Target": {
         "value": 192.02,
         "source": "Yahoo",
-        "at": "2026-12-19T05:51:01+00:00"
+        "at": "2026-12-19T07:24:24+00:00"
       }
     }
   }

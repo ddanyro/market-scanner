@@ -187967,8 +187967,8 @@
     "Country": "US",
     "Currency": "USD",
     "Daily_Change": -49.8013,
-    "Data_Broker": null,
-    "Date": "2026-12-19 06:38",
+    "Data_Broker": "IBKR",
+    "Date": "2026-12-19 09:24",
     "Days_To_Earnings": null,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -187986,7 +187986,31 @@
     "Finviz_Status": "paused_403",
     "History_Ticker": "MU",
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "historical_vol",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Industry": "-",
     "Instrument_Metadata": {
       "contract_id": 9939,
@@ -188024,10 +188048,10 @@
       }
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-19T04:38:03+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Data_Fetched_At": "2026-12-19T07:24:25.761632+00:00",
+    "Market_Data_Observed_At": "2026-12-19T05:09:35+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
     "Next_Earnings_Date": null,
     "Options_Cohort": "OPTIONS_NOT_ELIGIBLE",
@@ -188043,8 +188067,8 @@
     "Options_Score": null,
     "Options_Supported": true,
     "Pct_To_Target": null,
-    "Price": 751.46,
-    "Price_Native": 806.37,
+    "Price": 761.08,
+    "Price_Native": 811.99,
     "RR_Ratio": 0,
     "RSI": 54.7,
     "RSI_Status": "Neutral",
@@ -188092,7 +188116,26 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 50.0,
     "volatility_regime": "elevated",
-    "volatility_score": 51.99
+    "volatility_score": 51.99,
+    "Bid": 804.84,
+    "Ask": 811.9,
+    "Spread_Pct": 0.8733624454148403,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 27092028859.0,
+    "Historical_Vol": 1.0824350678853674,
+    "Implied_Volatility": 0.607296710421595,
+    "IV_Percentile": 0.25498008728027344,
+    "YTD_Change_IBKR": 526.7559912109375,
+    "Dividend_Yield_IBKR": 0.07,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 1108.719970703125,
+      "high_26w": 1254.8199462890625,
+      "high_52w": 1254.8199462890625,
+      "low_13w": 548.1300048828125,
+      "low_26w": 548.1300048828125,
+      "low_52w": 268.0119934082031,
+      "open_52w": 251.5050048828125
+    }
   },
   {
     "ATR_14": 5.63,
