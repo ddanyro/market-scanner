@@ -438,3 +438,16 @@ def test_correlations_do_not_require_scipy_or_warn_for_constant_data():
         increasing, increasing, method="spearman"
     ) == 1.0
     assert pd.isna(evaluate_shadow_forward._correlation(constant, increasing))
+
+
+def test_forward_quarantines_incompatible_entry_without_changing_ledger():
+    snapshot = shadow_validation.build_snapshot(
+        [candidate()], {}, recorded_at="2026-09-08T10:00:00Z", run_mode="all"
+    )
+    flat = evaluate_shadow_forward.flatten_ledger([snapshot])
+    flat["entry_price"] = 20
+    labelled = evaluate_shadow_forward.label_matured_predictions(
+        flat, now=dt.datetime(2026, 9, 12, tzinfo=dt.timezone.utc), ticker_factory=FakeTicker)
+    assert labelled.iloc[0]["outcome_status_1d"] == "check_listing_or_price"
+    assert pd.isna(labelled.iloc[0]["gross_return_pct_1d"])
+    assert flat.iloc[0]["entry_price"] == 20

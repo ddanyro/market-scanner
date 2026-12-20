@@ -531,6 +531,30 @@ def _load_instrument_payload(path):
     return payload
 
 
+def _instrument_for_listing(instruments, symbol):
+    symbol = str(symbol or '').strip().upper()
+    def matches(key, item):
+        if not isinstance(item, dict):
+            return False
+        contract = item.get('contract') or {}
+        currency = str(contract.get('currency') or item.get('currency') or '').upper()
+        bvb = (key.upper().endswith('.RO') or currency == 'RON'
+               or contract.get('country_code') == 'RO'
+               or contract.get('primary_exchange') == 'BVB'
+               or contract.get('exchange') == 'BVB')
+        if symbol.endswith('.RO') or symbol == 'TVBETETF':
+            return (bvb and currency in ('', 'RON')
+                    and str(contract.get('country_code') or '').upper() in ('', 'EU', 'RO'))
+        return not bvb
+
+    if matches(symbol, instruments.get(symbol)):
+        return instruments[symbol]
+    return next((item for key, item in instruments.items()
+                 if matches(key, item) and symbol in {
+                     str(alias).upper() for alias in item.get('aliases', [])
+                 }), None)
+
+
 def _load_tws_instrument(
     symbol, path=TWS_INSTRUMENTS_FILE, now=None,
     max_age_hours=TWS_INSTRUMENT_TTL_HOURS,
@@ -538,19 +562,7 @@ def _load_tws_instrument(
     """Încarcă un snapshot TWS proaspăt, inclusiv prin aliasurile dashboardului."""
     payload = _load_instrument_payload(path)
     instruments = payload.get('instruments', {})
-    normalized = str(symbol or '').strip().upper()
-    entry = instruments.get(normalized)
-    if not isinstance(entry, dict):
-        entry = next(
-            (
-                candidate for candidate in instruments.values()
-                if normalized in {
-                    str(alias).upper()
-                    for alias in candidate.get('aliases', [])
-                }
-            ),
-            None,
-        )
+    entry = _instrument_for_listing(instruments, symbol)
     if not isinstance(entry, dict) or not entry.get('bars'):
         return None
     fetched_at = _parse_snapshot_timestamp(
@@ -578,19 +590,7 @@ def _load_tws_instrument_metadata(
     """
     payload = _load_instrument_payload(path)
     instruments = payload.get('instruments', {})
-    normalized = str(symbol or '').strip().upper()
-    entry = instruments.get(normalized)
-    if not isinstance(entry, dict):
-        entry = next(
-            (
-                candidate for candidate in instruments.values()
-                if normalized in {
-                    str(alias).upper()
-                    for alias in candidate.get('aliases', [])
-                }
-            ),
-            None,
-        )
+    entry = _instrument_for_listing(instruments, symbol)
     return entry if isinstance(entry, dict) else None
 
 
@@ -602,7 +602,11 @@ def _preferred_yahoo_history_symbols(ticker, download_ticker):
         for alias in metadata.get('aliases', [])
         if str(alias).strip()
     ]
-    exact_aliases = [alias for alias in aliases if '.' in alias]
+    if str(ticker).upper() == 'TVBETETF':
+        return ['TVBETETF.RO']
+    if str(ticker).upper().endswith('.RO'):
+        return [str(ticker).upper()]
+    exact_aliases = [alias for alias in aliases if '.' in alias and not alias.endswith('.RO')]
     candidates = exact_aliases + [str(download_ticker or '').upper()]
     return list(dict.fromkeys(candidate for candidate in candidates if candidate))
 
@@ -1750,7 +1754,22 @@ def _buy_candidate_brokers(symbol):
     return ['Tradeville'] if market == 'România / BVB' else ['IBKR']
 
 
+def _valid_long_plan(entry, stop, target, kind, price):
+    entry, stop, target, price = [round(positive_number(x) or 0, 4)
+                                  for x in (entry, stop, target, price)]
+    return (0 < stop < entry < target and entry - stop < entry * 0.1
+            and ((kind == 'LIMIT' and 0 < entry <= price)
+                 or (kind == 'STOP' and 0 < price <= entry)))
+
+
 def _is_strict_buy_candidate(item):
+    if item.get('Data_Refresh_Status') == 'stale_cache':
+        return False
+    if item.get('Smart_Type') in ('LIMIT', 'STOP'):
+        if not _valid_long_plan(item.get('Smart_Entry_EUR'), item.get('Stop_Loss'),
+                                item.get('Target'), item['Smart_Type'], item.get('Price')):
+            return False
+
     consensus = str(item.get('Consensus', '')).strip().lower()
     return (
         str(item.get('Decision', '')).strip().upper() == 'BUY'
@@ -1804,6 +1823,7 @@ def _buy_candidate_execution_values(item, rates=None):
         if price_eur and price_native and price_eur > 0 and price_native > 0
         else None
     )
+    eur_per_native = positive_number(item.get('Chart_EUR_Per_Native')) or eur_per_native
     if not eur_per_native:
         eur_per_native = _safe_float_text((rates or {}).get(currency))
     if not eur_per_native and currency == 'EUR':
@@ -2462,6 +2482,7 @@ def _prepare_external_research_candidate(raw_item):
     )
     item.update({
         'Smart_Entry_EUR': round(entry, 4),
+        'Smart_Type': 'STOP' if entry > price else ('LIMIT' if entry < price else None),
         'Stop_Loss': round(stop, 4) if stop else None,
         'Target': round(target, 4) if target else None,
         'RR_Ratio': round(rr_ratio, 2),
@@ -2846,6 +2867,9 @@ def select_strict_buy_candidates(
                 and not isinstance(item.get('BVB_Metadata'), dict)
             ):
                 item['BVB_Metadata'] = bvb_metadata_by_symbol[symbol]
+            if item.get('Smart_Type') in ('LIMIT', 'STOP'):
+                item['RR_Ratio'] = analysis.calculate_risk_reward(
+                    item.get('Smart_Entry_EUR'), item.get('Stop_Loss'), item.get('Target'))
             strict_eligible = (
                 _is_strict_buy_candidate(item)
                 and _buy_candidate_data_is_fresh(item)
@@ -3042,7 +3066,11 @@ def _portfolio_market_data_symbols(portfolio_data):
             None,
         )
         if symbol_column:
-            symbols.extend(portfolio_data[symbol_column].dropna().tolist())
+            for _, row in portfolio_data.dropna(subset=[symbol_column]).iterrows():
+                symbol = str(row[symbol_column]).strip().upper()
+                if str(row.get('currency', row.get('Currency', ''))).upper() == 'RON' and not symbol.endswith('.RO'):
+                    symbol += '.RO'
+                symbols.append(symbol)
     return list(dict.fromkeys(
         str(symbol).strip().upper() for symbol in symbols
         if str(symbol).strip()
@@ -4240,6 +4268,40 @@ def _ibkr_target_note(row):
     )
 
 
+def _completed_sessions(frame, bvb=False):
+    if not isinstance(frame.index, pd.DatetimeIndex):
+        return frame.iloc[:0]
+    now = datetime.datetime.now(ZoneInfo('Europe/Bucharest' if bvb else 'America/New_York'))
+    close = datetime.time(18, 15) if bvb else datetime.time(16)
+    dates = frame.index.tz_localize(None).normalize()
+    today = pd.Timestamp(now.date())
+    valid = (dates < today) | ((dates == today) & (now.time() >= close))
+    return frame.loc[valid & ~dates.duplicated(keep='last')].dropna(subset=['Close']).sort_index()
+
+
+def _sessions_since_entry(completed, entry_date):
+    try:
+        start = datetime.date.fromisoformat(str(entry_date)[:10])
+    except ValueError:
+        return 0
+    return sum(day.date() > start for day in completed.index)
+
+
+def _relative_trend(stock, benchmark):
+    aligned = _align_close_series_by_session(stock, benchmark, tail=11)
+    if len(aligned) < 11 or (aligned <= 0).any().any():
+        return 'UNKNOWN'
+    if aligned.index[-1].date() != stock.index[-1].date():
+        return 'UNKNOWN'
+    rs = aligned.stock_close / aligned.benchmark_close
+    change = rs.iloc[-1] / rs.iloc[0] - 1
+    if rs.iloc[-1] < 0.95 * rs.iloc[0] and rs.tail(3).mean() < rs.tail(10).mean():
+        return 'DOWN'
+    if change > 0 and rs.tail(3).mean() > rs.tail(10).mean():
+        return 'UP'
+    return 'FLAT'
+
+
 def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downtrend=False, breadth_pct=50, rule4_active=False, ticker_cache=None):
     """Procesează un ticker din portofoliu cu date de ownership (Conversie EUR)."""
     try:
@@ -4280,8 +4342,11 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         rate = rates.get(currency, rates['USD'])
         if currency == 'EUR': rate = 1.0
 
-        # Extract Entry Date (newly added)
-        # Extract Entry Date (newly added)
+        history_symbol = ticker
+        if currency == 'RON' and not is_bvb_position:
+            is_bvb_position = True
+            history_symbol = download_ticker = actual_download_ticker = ticker + '.RO'
+
         # Try multiple keys due to potential case sensitivity in CSV loading
         # NOTE: load_portfolio converts columns to lowercase!
         entry_date = row.get('Entry_Date', row.get('entry_date', '-'))
@@ -4302,13 +4367,13 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             tws_instrument,
             data_attribution,
         ) = _load_analysis_history(
-            ticker, download_ticker, period='1y'
+            history_symbol, download_ticker, period='1y'
         )
         # Chiar când OHLCV vine direct din MCP/TWS, cererile auxiliare și
         # proveniența trebuie să folosească listarea Yahoo calificată exact.
         # Pentru 3USL, metadata contractului rezolvă generic 3USL.MI.
         actual_download_ticker = _preferred_yahoo_history_symbols(
-            ticker, actual_download_ticker
+            history_symbol, actual_download_ticker
         )[0]
         earnings_snapshot = get_earnings_snapshot(
             actual_download_ticker,
@@ -4321,7 +4386,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         elif download_ticker in ticker_cache and ticker_cache[download_ticker] is not None:
              df = ticker_cache[download_ticker]
              # print(f"  [Cache] Used cached data for {download_ticker}")
-        elif not ticker.endswith('.RO') and tradeville_price is None:
+        elif not is_bvb_position and tradeville_price is None:
             # A broker-valued position must not be paired with a guessed
             # foreign listing whose currency can differ from its snapshot.
             time.sleep(2)
@@ -4581,59 +4646,23 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         sell_reason = ""
         entry_status = "GOOD"
         
-        # --- WATCHLIST FILTER: RS Falling Check (Pre-filter for BUY recommendations) ---
-        # Prevents recommending stocks with declining RS that would immediately trigger EXIT in portfolio
-        watchlist_rs_failing = False
-        if spx_df is not None and len(df) >= 10 and not spx_df.empty:
-            try:
-                # Calculate RS trend over last 10 days (same as Rule D but with different threshold)
-                aligned_closes = _align_close_series_by_session(
-                    df, spx_df, tail=15,
-                )
-
-                if len(aligned_closes) >= 10:
-                    rs_series = (
-                        aligned_closes['stock_close']
-                        / aligned_closes['benchmark_close']
-                    )
-                    rs_now = rs_series.iloc[-1]
-                    rs_10 = rs_series.iloc[-10] if len(rs_series) >= 10 else rs_series.iloc[0]
-                    
-                    # WATCHLIST THRESHOLD: Exclude stocks with RS decline >5%
-                    # (Portfolio uses 0% threshold for EXIT, this is more lenient for entry)
-                    if rs_now < (rs_10 * 0.95):  # RS dropped >5% in 10 days
-                        watchlist_rs_failing = True
-                        entry_status = "BAD"
-            except Exception as e:
-                # If RS calculation fails, don't penalize (keep entry_status = "GOOD")
-                pass
-        
+        completed = _completed_sessions(df, is_bvb_position)
+        rs_status = 'UNKNOWN' if is_bvb_position else _relative_trend(completed, spx_df)
         try:
-            # Rule A: Time Failure (Days >= 5 AND Price <= Entry)
-            rule_a = False
-            entry_date_str = row.get('Entry_Date')
-            if entry_date_str:
-                try:
-                    entry_date = datetime.datetime.strptime(entry_date_str, "%Y-%m-%d")
-                    days_since = (datetime.datetime.now() - entry_date).days
-                    days_since = (datetime.datetime.now() - entry_date).days
-                    if days_since >= 5 and current_price <= buy_price: 
-                        # Comparison: Price vs BuyPrice (Both should be same currency to be fair)
-                        # buy_price is in EUR (from CSV/IBKR converted). current_price is EUR.
-                        # Rule A checks P&L basically. Keep EUR for consistency with "Profit" column logic.
-                        rule_a = True
-                        sell_reason += f"Time Fail ({days_since}d > 5); "
-                except:
-                    pass
+            sessions = _sessions_since_entry(completed, entry_date)
+            rule_a = (sessions >= 5 and buy_price > 0
+                      and completed['Close'].iloc[-1] * rate <= buy_price)
+            if rule_a:
+                sell_reason += f"Time Fail ({sessions} ședințe); "
 
             # Rule B: Structure Failure (Under SMA50 for 2+ sessions)
             rule_b = False
-            if len(df) >= 2:
+            if len(completed) >= 2:
                 # Check last 2 closes vs SMA50
-                c1 = df['Close'].iloc[-1]
-                s1 = df['SMA_50'].iloc[-1]
-                c2 = df['Close'].iloc[-2]
-                s2 = df['SMA_50'].iloc[-2]
+                c1 = completed['Close'].iloc[-1]
+                s1 = completed['SMA_50'].iloc[-1]
+                c2 = completed['Close'].iloc[-2]
+                s2 = completed['SMA_50'].iloc[-2]
                 if c1 < s1 and c2 < s2:
                     rule_b = True
                     # Use current native vs SMA native for display consistency
@@ -4641,41 +4670,17 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
 
             # Rule C: Momentum Failure (RSI < 45 for 2+ sessions)
             rule_c = False
-            if len(df) >= 2:
-                r1 = df['RSI'].iloc[-1]
-                r2 = df['RSI'].iloc[-2]
+            if len(completed) >= 2:
+                r1 = completed['RSI'].iloc[-1]
+                r2 = completed['RSI'].iloc[-2]
                 if r1 < 45 and r2 < 45:
                     rule_c = True
                     sell_reason += f"Momentum Fail (RSI {r1:.1f} < 45); "
 
-            # Rule D: Relative Strength Failure (RS Falling 10 sessions)
-            rule_d = False
-            if not is_bvb_position and spx_df is not None and len(df) >= 10 and not spx_df.empty:
-                aligned_closes = _align_close_series_by_session(
-                    df, spx_df, tail=15,
-                )
+            rule_d = rs_status == 'DOWN'
+            if rule_d:
+                sell_reason += "RS Fail (>5% în 10 ședințe, MA3 < MA10); "
 
-                if len(aligned_closes) >= 10:
-                    rs_series = (
-                        aligned_closes['stock_close']
-                        / aligned_closes['benchmark_close']
-                    )
-                    # Check if 'falling' for 10 sessions. 
-                    # Strict: Every day lower? Too strict.
-                    # Proxy: Current RS < RS_10_days_ago AND Trending Down (SMA3 < SMA10)
-                    rs_now = rs_series.iloc[-1]
-                    rs_10 = rs_series.iloc[-10] if len(rs_series) >= 10 else rs_series.iloc[0]
-                    
-                    if rs_now < rs_10:
-                        # Check strictly falling trend or just lower?
-                        # User said "FALLING for 10 consecutive sessions".
-                        # Relaxed to: Net negative over 10 days
-                        rule_d = True
-                        sell_reason += "RS Fail (Falling); "
-            
-            # Combine Rules (Branched Logic)
-            # Combine Rules (Branched Logic)
-            
             # Count Active Market Rules
             active_rules_count = 0
             if not is_bvb_position:
@@ -4698,35 +4703,17 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 sell_decision = "EXIT"
                 sell_reason = f"CRITICAL: {active_rules_count} Rules Active (Market Failure)"
             
+            elif (rs_status == 'UNKNOWN' and (vix_value > 25 or breadth_pct < 45 or rule4_active)
+                  and not (rule_a or rule_b or rule_c)):
+                sell_decision = "VERIFICĂ"
+                sell_reason = "Date comune insuficiente pentru confirmarea RS față de SPX."
+
             elif vix_value > 25:
                 # --- HIGH VOLATILITY RULES (Rule #2 Active: VIX > 25) ---
                 # Logic: Preț > SMA200 AND RS Ascendent AND RSI >= 55 -> TRAIL STRANS. Else -> EXIT.
                 
                 is_above_sma200 = current_price_native > sma_200_native
-                # RS Ascendent: Strict check, not just "not falling".
-                # RS Ascendent: Strict check, not just "not falling".
-                is_rs_up = False
-                if spx_df is not None and not spx_df.empty and len(df) >= 10:
-                     try:
-                        # Re-calc check just to be sure or reuse local vars if available?
-                        # Using local calculation from Rule D block if available. 
-                        # But wait, Rule D block is `if spx_df...`. I should ensure `rs_now` and `rs_10` exist.
-                        # If Rule D ran, rs_now/rs_10 might vary. 
-                        # Let's rely on rule_d (Falling). So Not Falling = At least stable.
-                        # But user said "Clar Ascendent".
-                        # Let's check rs_now > rs_10 explicitly if possible.
-                        # I'll rely on the rule_d block having run? 
-                        # Python scope: `rs_now` might not be defined if `if` block skipped.
-                        # Safer to re-use rule_d as proxy or initialize vars.
-                        pass
-                     except: pass
-                
-                # Assumption: If rule_d is False, RS is at least not falling.
-                # For "Clar Ascendent", maybe require `not rule_d` ?
-                # Or assume if it passed the check.
-                # Let's use `not rule_d` as "RS OK/Up" for now, as we don't have stored slopes.
-                is_rs_up = not rule_d 
-                
+                is_rs_up = rs_status == 'UP'
                 if is_above_sma200 and is_rs_up and last_rsi >= 55:
                     sell_decision = "TRAIL STRANS"
                     sell_reason = "VIX>25: Strong Stock (Hold w/ Tight Trail)"
@@ -4751,34 +4738,9 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 is_above_sma50 = current_price_native > sma_50_native
                 is_testing_sma50 = abs(current_price_native - sma_50_native) / sma_50_native <= 0.02 # Within 2%
                 
-                # Determine RS Status (Ascendent vs Flat vs Descendent)
-                # We reuse rule_d (Descendent). If rule_d is True, RS is Down.
-                # If rule_d is False, it is Up or Flat.
-                # We need to distinguish Up vs Flat.
-                rs_status = "FLAT"
-                if rule_d:
-                    rs_status = "DOWN"
-                else:
-                    # Check if actually climbing
-                    # Simplified check: RS > RS_5_days_ago?
-                    # Since we don't have partial RS history handy in vars, we assume:
-                    # If not falling (rule_d=False), we treat as Ascendent unless very weak?
-                    # User asked for "Clar Ascendent" vs "Plat".
-                    # Let's use RSI as a proxy for momentum or just assume Up if not Down for now,
-                    # UNLESS user strictly wants "Plateau".
-                    # Better: Assume UP if Not Down, unless we want to be stricter.
-                    # Given lack of granular RS data variables here, I'll default to "ASCENDENT" if not Down.
-                    # BUT for Case 2 "RS Flat", I need a condition.
-                    # Maybe "Flat" is when RS is stable?
-                    # I'll set rs_status = "UP" if not rule_d. 
-                    # And Ignore "Flat" distinction? No, then Case 2 "OR RS Flat" never triggers on RS.
-                    # It triggers on RSI or Price.
-                    # This is safer than hallucinating Flatness.
-                    rs_status = "UP"
-                
-                is_rs_up = (rs_status == "UP")
-                is_rs_flat = (rs_status == "FLAT") # Will be false currently
-                
+                is_rs_up = rs_status == 'UP'
+                is_rs_flat = rs_status in ('FLAT', 'UNKNOWN')
+
                 # Check Case 1 (Hold)
                 if is_above_sma50 and is_rs_up and last_rsi >= 55:
                      sell_decision = "TRAIL STRANS"
@@ -4807,7 +4769,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                      
                      sell_decision = "REDUCE 50%"
                      reasons = []
-                     if is_rs_flat: reasons.append("RS Flat")
+                     if is_rs_flat: reasons.append('RS Flat' if rs_status == 'FLAT' else 'RS indisponibil')
                      if is_rsi_grey: reasons.append(f"RSI {last_rsi:.0f} Weak (45-55)")
                      if is_testing_sma50: reasons.append(f"Testing SMA50 ({current_price_native:.2f} vs {sma_50_native:.2f})")
                      sell_reason = f"Breadth<45% Warn: {', '.join(reasons)}"
@@ -4822,7 +4784,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 # Logic: P > SMA200 AND RS Ascendent AND RSI >= 55 -> TRAIL STRANS. Else -> EXIT.
                 
                 is_above_sma200 = current_price_native > sma_200_native
-                is_rs_up = not rule_d # Proxy for Ascendent (Not Falling)
+                is_rs_up = rs_status == 'UP'
                 
                 if is_above_sma200 and is_rs_up and last_rsi >= 55:
                      sell_decision = "TRAIL STRANS"
@@ -4885,21 +4847,11 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         # Calculate RS vs SPX (60-day) using passed spx_df
         rs_vs_spx = None
         if not is_bvb_position and spx_df is not None and len(df) >= 60:
-            try:
-                    # Calculate 60-day RS (Medium Term)
-                    # Align using tail (simple)
-                    s_series = df['Close'].tail(60)
-                    x_series = spx_df['Close'].tail(60)
-                    
-                    if len(s_series) == len(x_series):
-                        stock_ret = (s_series.iloc[-1] / s_series.iloc[0] - 1) * 100
-                        spx_ret = (x_series.iloc[-1] / x_series.iloc[0] - 1) * 100
-                        rs_vs_spx = stock_ret - spx_ret
-            except:
-                    pass
+            aligned = _align_close_series_by_session(df, spx_df, tail=60)
+            if len(aligned) == 60 and (aligned > 0).all().all():
+                returns = aligned.iloc[-1] / aligned.iloc[0]
+                rs_vs_spx = 100 * (returns.stock_close - returns.benchmark_close)
 
-
-        
         # Stopul activ IBKR este triggerul live; cel manual rămâne fallback.
         trail_stop_manual = float(row.get('trail_stop', 0))
         trail_stop_ibkr = float(row.get('trail_stop_ibkr', 0))
@@ -5009,7 +4961,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             selected_market_instrument
         )
         history_ticker = _preferred_yahoo_history_symbols(
-            ticker, actual_download_ticker
+            history_symbol, actual_download_ticker
         )[0]
         technical_events_result = technical_events.analyze(
             df,
@@ -5274,21 +5226,13 @@ def process_watchlist_ticker(ticker, vix_value, rates):
                     except:
                         pass
                 spx_df = spx_df.dropna(subset=['Close'])
-            if not spx_df.empty and len(df) >= 60:
-                # Calculate 60-day RS (Medium Term)
-                stock_ret_60 = (df['Close'].iloc[-1] / df['Close'].iloc[-60] - 1) * 100
-                spx_ret_60 = (spx_df['Close'].iloc[-1] / spx_df['Close'].iloc[-60] - 1) * 100
-                rs_60 = stock_ret_60 - spx_ret_60
-                
-                # Calculate 20-day RS (Short Term / Momentum)
-                stock_ret_20 = (df['Close'].iloc[-1] / df['Close'].iloc[-20] - 1) * 100
-                spx_ret_20 = (spx_df['Close'].iloc[-1] / spx_df['Close'].iloc[-20] - 1) * 100
-                rs_20 = stock_ret_20 - spx_ret_20
-                
-                # Normalize values
-                rs_vs_spx = float(rs_60.iloc[0]) if hasattr(rs_60, 'iloc') else float(rs_60)
-                rs_20_val = float(rs_20.iloc[0]) if hasattr(rs_20, 'iloc') else float(rs_20)
-                
+            aligned = _align_close_series_by_session(df, spx_df, tail=60)
+            if len(aligned) == 60 and (aligned > 0).all().all():
+                medium = aligned.iloc[-1] / aligned.iloc[0]
+                short = aligned.iloc[-1] / aligned.iloc[-20]
+                rs_vs_spx = 100 * (medium.stock_close - medium.benchmark_close)
+                rs_20_val = 100 * (short.stock_close - short.benchmark_close)
+
                 # Logic: RS is good if Positive AND Accelerating (Short term > Long term) or significantly positive
                 rs_trend_up = rs_20_val > rs_vs_spx # Is RS line trending up?
                 
@@ -5347,29 +5291,31 @@ def process_watchlist_ticker(ticker, vix_value, rates):
         else:
             check_details.append(f"✗ RSI ({last_rsi:.1f})")
         
-        # Check 4: Risk known? (ATR allows logical stop - stop > 0 and < 10% of price)
-        risk_pct = (stop_loss_dist / last_close * 100) if last_close > 0 else 0
-        check4_atr = last_atr > 0 and risk_pct < 10
-        if check4_atr:
-            checks_passed += 1
-            check_details.append(f"✓ ATR (Risk {risk_pct:.1f}%)")
-        else:
-            check_details.append(f"✗ ATR (Risk {risk_pct:.1f}%)")
-        
-        # Decision
-        if checks_passed == 4:
-            decision = "BUY"
-            decision_color = "#4caf50"
-            # Calculate Smart Entry for BUY stocks
+        # Use the proposed order, including its side of the market, for the risk check.
+        s_entry, s_type, s_reason = None, None, None
+        if checks_passed == 3:
             s_entry, s_type, s_reason = calculate_smart_entry(df)
-        elif checks_passed == 3:
-            decision = "WAIT"
-            decision_color = "#ff9800"
-            s_entry, s_type, s_reason = None, None, None
+            s_entry = round(positive_number(s_entry) or 0, 4)
+            if last_atr > 0 and _valid_long_plan(
+                    s_entry * rate, suggested_stop, target_val, s_type, last_close):
+                checks_passed += 1
+                risk_pct = 100 * (1 - suggested_stop / (s_entry * rate))
+                check_details.append(f"✓ Risc la intrare {risk_pct:.1f}%")
+            else:
+                check_details.append("✗ Plan invalid: verifică intrarea, stopul, ținta și riscul sub 10%")
+                s_entry = s_type = s_reason = None
         else:
-            decision = "AVOID"
-            decision_color = "#f44336"
-            s_entry, s_type, s_reason = None, None, None
+            risk_pct = stop_loss_dist / last_close * 100 if last_close > 0 else 0
+            atr_ok = 0 < risk_pct < 10
+            checks_passed += int(atr_ok)
+            check_details.append(f"{'✓' if atr_ok else '✗'} ATR (risc indicativ {risk_pct:.1f}%)")
+
+        if checks_passed == 4:
+            decision, decision_color = "BUY", "#4caf50"
+        elif checks_passed == 3:
+            decision, decision_color = "WAIT", "#ff9800"
+        else:
+            decision, decision_color = "AVOID", "#f44336"
 
         watch_daily_change = (
             watch_chart_history[-1] - watch_chart_history[-2]
@@ -5399,11 +5345,12 @@ def process_watchlist_ticker(ticker, vix_value, rates):
 
         result = {
             'Ticker': ticker,
+            'Plan_Version': 2,
             'History_Ticker': ticker,
             'Currency': currency,
-            'Price': round(last_close, 2),
-            'Price_Native': round(last_close_native, 2),
-            'Target': round(target_val, 2) if target_val else None,
+            'Price': round(last_close, 4),
+            'Price_Native': round(last_close_native, 4),
+            'Target': round(target_val, 4) if target_val else None,
             **target_metadata,
             'Pct_To_Target': round(pct_to_target, 2) if pct_to_target is not None else None,
             'Consensus': consensus,
@@ -5420,7 +5367,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Finviz_ATR': finviz_data.get('ATR'),
             'Vol_W': finviz_data.get('VolW'),
             'Vol_M': finviz_data.get('VolM'),
-            'Stop_Loss': round(suggested_stop, 2),
+            'Stop_Loss': round(suggested_stop, 4),
             'SMA_50': round(sma_50, 2),
             'SMA_200': round(sma_200, 2),
             'VIX_Tag': vix_regime,
@@ -5428,6 +5375,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Chart_History': watch_chart_history,
             'Chart_Dates': watch_chart_dates,
             'Chart_OHLC': watch_chart_ohlc,
+            'Chart_EUR_Per_Native': rate,
             'Daily_Change': round(watch_daily_change, 4),
             'Technical_Events': technical_events_result,
             'RS_vs_SPX': round(rs_vs_spx, 2) if rs_vs_spx is not None else None,
@@ -5436,8 +5384,8 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Decision': decision,
             'Decision_Color': decision_color,
             'Checks_Passed': checks_passed,
-            'Smart_Entry': round(s_entry, 2) if s_entry else None,
-            'Smart_Entry_EUR': round(s_entry * rate, 2) if s_entry else None,
+            'Smart_Entry': round(s_entry, 4) if s_entry else None,
+            'Smart_Entry_EUR': round(s_entry * rate, 4) if s_entry else None,
             'Smart_Type': s_type if s_entry else None,
             'Smart_Reason': s_reason if s_entry else None,
             # New Fields
@@ -5448,7 +5396,10 @@ def process_watchlist_ticker(ticker, vix_value, rates):
                 'RSI': last_rsi,
                 'Trend': trend
             }),
-            'RR_Ratio': analysis.calculate_risk_reward(last_close, suggested_stop, target_val) if target_val and suggested_stop else 0,
+            'RR_Ratio': analysis.calculate_risk_reward(
+                round(s_entry * rate, 4) if s_entry else last_close,
+                round(suggested_stop, 4), round(target_val, 4) if target_val else None,
+            ),
             'Volume': int(df['Volume'].iloc[-1]) if 'Volume' in df.columns else 0,
             'Avg_Volume': avg_vol_3m,
             'Earnings_Msg': earnings_msg,
@@ -9830,6 +9781,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             # A BUY decision means the scanner considers the setup actionable
             # now. If there is no separate pullback entry, use the current
             # price instead of sending an unusable zero entry to the AI.
+            'order_type': item.get('Smart_Type'),
             'entry_eur': _buy_candidate_entry_eur(item),
             'stop_eur': item.get('Stop_Loss'),
             'target_eur': item.get('Target'),
@@ -12847,6 +12799,22 @@ def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
     return state
 
 
+def _portfolio_spx_history(chart, indicator):
+    # Old Chart_SPX labels contain only MM-DD. Never guess their year.
+    for dates, prices in ((chart.get('dates'), chart.get('price')),
+                          (indicator.get('history_dates'), indicator.get('history'))):
+        if not dates or not prices or len(dates) != len(prices):
+            continue
+        frame = pd.DataFrame(
+            {'Close': pd.to_numeric(prices, errors='coerce')},
+            index=pd.to_datetime(dates, format='%Y-%m-%d', errors='coerce'),
+        )
+        frame = frame[frame.index.notna() & (frame.Close > 0)].sort_index()
+        if not frame.empty:
+            return frame
+    return pd.DataFrame(columns=['Close'])
+
+
 def update_portfolio_positions_only(state, rates, vix_val):
     """Actualizează strict instrumentele deținute, folosind contextul din cache.
 
@@ -12865,14 +12833,7 @@ def update_portfolio_positions_only(state, rates, vix_val):
     portfolio_results = []
     swing = _cached_swing_data_for_ro(state) or {}
     chart = swing.get('Chart_SPX', {}) if isinstance(swing, dict) else {}
-    closes = pd.to_numeric(
-        pd.Series(chart.get('price', []) or []), errors='coerce'
-    ).dropna()
-    # Pentru relative strength contează alinierea ultimelor observații, nu
-    # data calendaristică; etichetele cache-ului sunt intenționat MM-DD.
-    spx_df = pd.DataFrame(
-        {'Close': closes.to_numpy()}, index=pd.RangeIndex(len(closes))
-    )
+    spx_df = _portfolio_spx_history(chart, state.get('market_indicators', {}).get('SPX', {}))
     spx_price = _safe_float_text(swing.get('SPX_Price')) or 0
     spx_sma200 = _safe_float_text(swing.get('SPX_SMA200')) or 0
     market_in_downtrend = bool(
@@ -12967,8 +12928,11 @@ def update_watchlist_data(
                 missing_fields = True
             if (
                 cached_data.get('Decision') == 'BUY'
-                and not cached_data.get('Smart_Entry')
+                and (not cached_data.get('Smart_Entry') or cached_data.get('Plan_Version') != 2)
             ):
+                missing_fields = True
+            if (cached_data.get('Plan_Version') != 2 and not ticker.endswith('.RO')
+                    and _load_tws_instrument_metadata(ticker + '.RO')):
                 missing_fields = True
             if 'Currency' not in cached_data:
                 missing_fields = True
@@ -13049,6 +13013,9 @@ def update_watchlist_data(
             elif cached_data:
                 stale_data = dict(cached_data)
                 stale_data['Data_Refresh_Status'] = 'stale_cache'
+                if stale_data.get('Decision') == 'BUY':
+                    stale_data.update(Decision='WAIT', Decision_Color='#ff9800',
+                                      Check_Details='Date neactualizate. Revalidare necesară.')
                 stale_data['Data_Refresh_Warning'] = (
                     'Actualizarea surselor a eșuat; sunt păstrate ultimele '
                     'date valide, fără a le marca drept actualizate.'

@@ -756,7 +756,7 @@ class TestHtmlIntegrity(unittest.TestCase):
         self.assertIn("'levels': watchlist_levels", content)
         self.assertIn("_chart_detail_native_payload(", content)
         self.assertIn("'currency': native_detail['currency']", content)
-        self.assertIn("'Smart_Entry_EUR': round(s_entry * rate, 2)", content)
+        self.assertIn("'Smart_Entry_EUR': round(s_entry * rate, 4)", content)
         self.assertIn("row.get('Decision') == 'BUY'", content)
         self.assertIn("'label': f'Entry recomandat · {entry_type}'", content)
         self.assertIn("and spark_data[-2] != 0", content)

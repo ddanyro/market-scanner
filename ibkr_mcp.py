@@ -694,6 +694,14 @@ def _read_market_cache(path: Path = MARKET_CACHE_FILE) -> dict[str, Any]:
     payload.setdefault("company_context", {})
     payload.setdefault("options_context", {})
     payload.setdefault("topic_discovery", {})
+    for symbol in set(payload["instruments"]) | set(payload["contracts"]):
+        if symbol in {"TVBETETF", "TVBETETF.RO"} or symbol.endswith(".RO"):
+            continue
+        metadata = payload["contracts"].get(symbol) or {}
+        contract = (payload["instruments"].get(symbol) or {}).get("contract") or {}
+        if any(_romanian_contract(item) for item in (metadata, contract)):
+            for section in ("contracts", "instruments", "failures", "company_context", "options_context"):
+                payload[section].pop(symbol, None)
     for symbol, instrument in payload["instruments"].items():
         if isinstance(instrument, dict):
             instrument["ibkr_data_only"] = _market_symbol(symbol) in {
@@ -759,6 +767,12 @@ def _listing_identity_matches(
     return expected_country == "RO" and country in {"EU", ""} and venue == "BVB"
 
 
+def _romanian_contract(item):
+    return (str(item.get("country_code", "")).upper() == "RO"
+            or str(item.get("exchange", "")).upper() == "BVB"
+            or str(item.get("currency", "")).upper() == "RON")
+
+
 def _select_contract(symbol: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     normalized_symbol = _market_symbol(symbol)
     query = _contract_query(symbol).replace(" ", "").replace("-", "")
@@ -776,6 +790,8 @@ def _select_contract(symbol: str, payload: dict[str, Any]) -> dict[str, Any] | N
             if isinstance(section, dict)
         }
         if "STK" not in security_types and "FUND" not in security_types:
+            continue
+        if country != "RO" and normalized_symbol != "TVBETETF" and _romanian_contract(item):
             continue
         if explicit_listing and not _listing_identity_matches(
             normalized_symbol,

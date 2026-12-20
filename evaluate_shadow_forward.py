@@ -154,7 +154,7 @@ def _download_history(ticker, start, end, ticker_factory=yf.Ticker):
     if history is None or history.empty or "Close" not in history:
         return pd.DataFrame()
     frame = history.copy()
-    frame.index = pd.to_datetime(frame.index, utc=True).tz_convert(None).normalize()
+    frame.index = pd.to_datetime(frame.index).tz_localize(None).normalize()
     adjusted = frame.get("Adj Close", frame["Close"]).astype(float)
     adjustment_factor = adjusted / frame["Close"].astype(float)
     frame = pd.DataFrame({
@@ -257,7 +257,17 @@ def label_matured_predictions(frame, now=None, ticker_factory=yf.Ticker):
             for horizon in HORIZONS:
                 result.at[index, f"outcome_status_{horizon}d"] = "missing_history"
             continue
-        entry = _adjusted_entry(_number(row.entry_price), row.signal_day, history)
+        stored = _number(row.entry_price)
+        prior = history.loc[history.index <= row.signal_day, "close"]
+        currency = str(row.currency or "").upper()
+        # Quarantine suspect units/listings without changing frozen predictions.
+        mismatch = (currency and (currency == "RON") != str(row.symbol).upper().endswith(".RO"))
+        if mismatch or (stored and stored > 0 and not prior.empty and prior.iloc[-1] > 0
+                        and not 0.5 <= stored / prior.iloc[-1] <= 2):
+            for horizon in HORIZONS:
+                result.at[index, f"outcome_status_{horizon}d"] = "check_listing_or_price"
+            continue
+        entry = _adjusted_entry(stored, row.signal_day, history)
         future = history[history.index > row.signal_day]
         for horizon in HORIZONS:
             if entry is None:

@@ -2444,6 +2444,7 @@ def build_portfolio_chat_context(snapshot, ai_result=None, evidence=None,
     candidate_fields = (
         'symbol', 'company_name', 'market', 'sector', 'industry', 'decision',
         'consensus', 'analysts', 'trend', 'strategy', 'currency',
+        'order_type', 'entry_eur', 'stop_eur', 'target_eur',
         'execution_currency', 'price_native', 'entry_native', 'stop_native',
         'target_native', 'rr_ratio', 'rsi', 'relative_strength',
         'earnings_risk', 'earnings_status', 'earnings_available',
@@ -2662,6 +2663,7 @@ def _portfolio_snapshot_fingerprint(snapshot):
             'strict_eligible': candidate.get('strict_eligible'),
             'decision': candidate.get('decision'),
             'consensus': candidate.get('consensus'),
+            'order_type': candidate.get('order_type'),
             'entry_1pct_bucket': relative_bucket(
                 candidate.get('entry_native'), step_pct=1.0
             ),
@@ -2824,6 +2826,7 @@ def _portfolio_critical_fingerprint(snapshot):
             'candidate_source': item.get('candidate_source'),
             'strict_eligible': item.get('strict_eligible'),
             'decision': item.get('decision'),
+            'order_type': item.get('order_type'),
             'entry_native': item.get('entry_native'),
             'stop_native': item.get('stop_native'),
             'target_native': item.get('target_native'),
@@ -4061,7 +4064,12 @@ def _buy_recommendation_history_key(symbol, verdict, candidate):
         round(_safe_number(candidate.get(field)), 4)
         for field in ('entry_eur', 'stop_eur', 'target_eur')
     ]
-    return '|'.join([str(symbol).upper(), str(verdict)] + [
+    identity = [str(symbol).upper(), str(verdict)]
+    if candidate.get('order_type') in ('LIMIT', 'STOP'):
+        identity.extend([candidate['order_type'], _execution_currency(candidate)])
+        levels = [_execution_value(candidate, field + '_native', field + '_eur')
+                  for field in ('entry', 'stop', 'target')]
+    return '|'.join(identity + [
         f'{value:.4f}' for value in levels
     ])
 
@@ -4116,6 +4124,7 @@ def update_buy_recommendation_history(
         )
         snapshot = {
             'history_key': history_key,
+            'order_type': candidate.get('order_type'),
             'symbol': symbol,
             'company_name': str(candidate.get('company_name') or ''),
             'market': str(
@@ -4190,6 +4199,9 @@ def update_buy_recommendation_history(
             first_seen = by_key[history_key].get(
                 'first_seen_at', recorded_at
             )
+            # Preserve original execution assumptions, including missing historical types.
+            for field in ('order_type', 'entry_native', 'stop_native', 'target_native', 'execution_currency'):
+                snapshot[field] = by_key[history_key].get(field)
             by_key[history_key].update(snapshot)
             by_key[history_key]['first_seen_at'] = first_seen
         else:
@@ -6620,6 +6632,7 @@ def get_swing_trading_data(data=None):
             subset = hist.iloc[-lookback:]
             
             data['Chart_SPX'] = {
+                'dates': [d.strftime('%Y-%m-%d') for d in subset.index],
                 'labels': [d.strftime('%m-%d') for d in subset.index],
                 'price': subset['Close'].fillna(0).tolist(),
                 'sma10': subset['SMA10'].fillna(0).tolist(),
