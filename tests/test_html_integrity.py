@@ -289,7 +289,7 @@ class TestHtmlIntegrity(unittest.TestCase):
             content,
         )
         self.assertIn("function openPortfolioDetail(symbol)", content)
-        self.assertIn("function openBuyRecommendationDetail(symbol)", content)
+        self.assertIn("function openBuyRecommendationDetail(symbol, historyKey)", content)
         self.assertIn("openMarketDetailWindow(detail, symbol)", content)
         self.assertIn("if(event.key==='Escape'){event.preventDefault();window.close();}", content)
         self.assertIn('"Stop activ" if len(active_stops) == 1', content)

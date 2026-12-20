@@ -193,3 +193,35 @@ def test_confirmed_pullback_without_analyst_target_end_to_end():
     result = replay(state,'România / BVB',date(2025,5,14),strategy='pullback')
     assert result['closed']==1 and result['mean_net']>0
     assert 'RON' in comparison_html(state,date(2025,5,14))
+    state['swing_trial_history'][0]['regime_blocked'] = True
+    assert replay(state, 'România / BVB', date(2025,5,14), strategy='pullback')['closed'] == 0
+    blocked = replay(state, 'România / BVB', date(2025,5,14), strategy='pullback', blocked=True)
+    assert blocked['closed'] == 1 and blocked['mean_net'] == result['mean_net']
+
+
+def test_defensive_simulation_is_separate_and_respects_other_filters():
+    from swing_replay import comparison_html
+    day = date(2025, 5, 12)
+    frame, bench = fixture()
+    row = dict(Ticker='ABC', History_Ticker='ABC', Currency='USD', Sector='Tech',
+               Swing_Setups=setups(frame, bench), Chart_EUR_Per_Native=.9)
+    signal = dict(regime='DEFENSIVE', research_allowed=False)
+    sectors = {'Tech': {'status': 'lider'}}
+
+    def run():
+        return collect([row], {'SUA': signal}, sectors, None, day, include_blocked=True)
+
+    plans = run()
+    assert plans and all(p['regime_blocked'] and p['exposure'] == .5 for p in plans)
+    html = panel(plans, {}, [row])
+    assert '0 permise' in html and 'ABC' in html.split('doar simulare')[1]
+    state = dict(watchlist=[row], swing_trial_history=remember([], plans))
+    report = comparison_html(state, day)
+    assert 'Blocate de regimul defensiv' in report and 'Permise de regim' not in report
+    sectors['Tech']['status'] = 'în deteriorare'
+    assert not run()
+    sectors.clear()
+    signal['regime'] = 'UNKNOWN'
+    assert not run()
+    signal.update(regime='SELECTIVE', research_allowed=True)
+    assert remember(plans, run()) == plans

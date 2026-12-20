@@ -4467,9 +4467,10 @@ def _render_buy_recommendation_history(history, candidates=None):
             f" · R:R {float(item.get('rr_ratio') or 0):.2f}"
             "<br>"
             f"<a href='#' data-symbol='{html.escape(symbol, quote=True)}' "
-            "onclick=\"openBuyRecommendationDetail(this.dataset.symbol);return false;\" "
+            f"data-history-key='{html.escape(str(item.get('history_key') or ''), quote=True)}' "
+            "onclick=\"openBuyRecommendationDetail(this.dataset.symbol, this.dataset.historyKey);return false;\" "
             "style='color:var(--primary-purple);font-weight:700;text-decoration:none;'>"
-            f"📈 Grafic OHLC · marcaj {html.escape(marker_label)}</a>"
+            f"📈 Grafic OHLC · marcaj {html.escape(marker_label)} · Calculator de risc</a>"
             + (
                 f"<br><b>Dimensionare la momentul recomandării:</b> "
                 f"{html.escape(sizing_text)}" if sizing_text else ''
@@ -4835,7 +4836,7 @@ def render_buy_recommendations_html(
                 f"<a href='#' data-symbol='{html.escape(symbol, quote=True)}' "
                 "onclick=\"openBuyRecommendationDetail(this.dataset.symbol);return false;\" "
                 "style='color:var(--primary-purple);font-weight:700;text-decoration:none;'>"
-                "📈 Grafic mare OHLC</a></div>"
+                "📈 Grafic mare OHLC · Calculator de risc</a></div>"
                 + overlap_html
                 + ''.join(sizing_html)
                 + validation_details_html

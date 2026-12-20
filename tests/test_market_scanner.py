@@ -3959,7 +3959,7 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
         self.assertIn('Încheiată', history_html)
         self.assertIn('📈 Grafic OHLC · marcaj C1', history_html)
         self.assertIn(
-            'openBuyRecommendationDetail(this.dataset.symbol)',
+            'openBuyRecommendationDetail(this.dataset.symbol, this.dataset.historyKey)',
             history_html,
         )
         self.assertIn(

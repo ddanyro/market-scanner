@@ -108,7 +108,7 @@ def setups(frame, benchmark, bvb=False):
     return {}
 
 
-def collect(rows, signals, sectors, liquidity, today):
+def collect(rows, signals, sectors, liquidity, today, *, include_blocked=False):
     selected = []
     for row in rows:
         sample = row.get('Swing_Setups')
@@ -119,9 +119,14 @@ def collect(rows, signals, sectors, liquidity, today):
         bvb = symbol.endswith('.RO')
         market = 'România / BVB' if bvb else 'SUA'
         regime = signals[market].get('regime')
+        blocked = regime == 'DEFENSIVE'
+        if blocked:
+            if not include_blocked:
+                continue
+        elif regime not in ('FAVORABLE', 'SELECTIVE') or signals[market].get('research_allowed') is not True:
+            continue
         day = pd.to_datetime(sample.get('session'), errors='coerce')
-        if (pd.isna(day) or regime not in ('FAVORABLE', 'SELECTIVE')
-                or signals[market].get('research_allowed') is not True
+        if (pd.isna(day)
                 or row.get('Currency') != MARKETS[market] or row.get('History_Ticker') != symbol
                 or not (today-timedelta(days=4) <= day.date() <= today)):
             continue
@@ -133,6 +138,7 @@ def collect(rows, signals, sectors, liquidity, today):
             if pd.isna(observed) or not today-timedelta(days=4) <= observed.date() <= today:
                 status = None
         leader = status == 'lider' and not bvb
+        # Defensive simulations use the same risk fraction as selective sessions.
         factor = 1 if regime == 'FAVORABLE' else 0.5
         if not bvb and status == 'în deteriorare':
             continue
@@ -162,6 +168,7 @@ def collect(rows, signals, sectors, liquidity, today):
                 continue
             selected.append(dict(plan, symbol=symbol, market=market, execution_currency=MARKETS[market],
                                  sector=sector, leader=leader, exposure=factor, regime=regime,
+                                 regime_blocked=blocked,
                                  first_seen_at=today.isoformat(), session=sample['session'],
                                  order_type='STOP', fx=row['Chart_EUR_Per_Native'],
                                  cap_eur=cap, atr=sample['atr'], spread_assumed=assumed,
@@ -210,18 +217,26 @@ def panel(plans, snapshot, watchlist=()):
     note = (f'Cel puțin {risk:.2f} EUR până la stopurile confirmate. '
             f'Poziții cu acoperire neverificată sau parțială: {incomplete}.'
             if incomplete else f'Risc cumulat până la stopurile confirmate: {risk:.2f} EUR.')
-    groups = []
-    for strategy, label in LABELS.items():
-        subset = [p for p in plans if p['strategy'] == strategy]
-        rows = ''.join(
-            f"<li>{escape(p['symbol'])} · {p['execution_currency']} · intrare STOP {p['entry_native']:g}"
-            f" · stop {p['stop_native']:g} · țintă tehnică {p['target_native']:g}"
-            f" · R/R {p['rr']:g} · {p['exposure']:.0%} din bugetul simulat de risc"
-            f"{' · spread ipotetic 1%' if p.get('spread_assumed') else ''}</li>"
-            for p in subset[:5])
-        groups.append(f'<p><b>{label} ({len(subset)})</b></p>' + (f'<ul>{rows}</ul>' if rows else ''))
+    blocked_count = sum(bool(p.get('regime_blocked')) for p in plans)
+    groups = ['<h4>Scenarii permise de regimul pieței</h4>']
+    for blocked in (False, True):
+        if blocked:
+            if not blocked_count:
+                break
+            groups.append('<h4>Blocate de regimul defensiv · doar simulare</h4>'
+                          '<p>Aceste scenarii trec celelalte filtre. Folosim bugetul de risc '
+                          'din regimul selectiv și urmărim rezultatele separat.</p>')
+        for strategy, label in LABELS.items():
+            subset = [p for p in plans if p['strategy'] == strategy and p.get('regime_blocked', False) == blocked]
+            rows = ''.join(
+                f"<li>{escape(p['symbol'])} · {p['market']} · {p['execution_currency']} · intrare STOP {p['entry_native']:g}"
+                f" · stop {p['stop_native']:g} · țintă tehnică {p['target_native']:g}"
+                f" · R/R {p['rr']:g} · {p['exposure']:.0%} din bugetul simulat de risc"
+                f"{' · spread ipotetic 1%' if p.get('spread_assumed') else ''}</li>"
+                for p in subset[:5])
+            groups.append(f'<p><b>{label} ({len(subset)})</b></p>' + (f'<ul>{rows}</ul>' if rows else ''))
     return ('<details class="swing-trials"><summary>Strategii swing în testare · '
-            f'{len(plans)} scenarii</summary><p>{note}</p>'
+            f'{len(plans) - blocked_count} permise · {blocked_count} blocate de regim</summary><p>{note}</p>'
             f'<p>{coverage} Simulare independentă de recomandări. Primele cinci scenarii pe strategie. '
             'Zero poate indica și date insuficiente. Continuarea necesită confirmare sectorială SUA.</p>'
             + ''.join(groups) + '</details>')

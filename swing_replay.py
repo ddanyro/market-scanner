@@ -116,7 +116,7 @@ def trial_capacity(plan, fill, stop, positions, prices, day, equity, month_start
     return max(0, math.floor(capacity)), 'risk_limit'
 
 
-def replay(state, market, through, rules=Rules(), strategy=None, staged=True):
+def replay(state, market, through, rules=Rules(), strategy=None, staged=True, *, blocked=False):
     if strategy is not None and strategy not in TRIALS:
         raise ValueError('Strategie necunoscută')
     currency = MARKETS[market]
@@ -125,6 +125,8 @@ def replay(state, market, through, rules=Rules(), strategy=None, staged=True):
     prices, plans = {}, []
     history = state.get('swing_trial_history' if strategy else 'buy_recommendation_history', [])
     for row in history:
+        if strategy and row.get('regime_blocked', False) != blocked:
+            continue
         if strategy and strategy != 'combined' and row.get('strategy') != strategy:
             continue
         if row.get('market') != market:
@@ -301,6 +303,11 @@ def replay(state, market, through, rules=Rules(), strategy=None, staged=True):
 
 
 def comparison_html(state, through):
+    return ''.join(_comparison_group(state, through, blocked) for blocked in (False, True))
+
+
+def _comparison_group(state, through, blocked):
+    group = 'Blocate de regimul defensiv' if blocked else 'Permise de regim'
     rows = []
     def metric(value):
         return '—' if value is None else f'{value:.2f}'
@@ -308,10 +315,11 @@ def comparison_html(state, through):
     for market, currency in MARKETS.items():
         for name in TRIALS:
             if not any((name == 'combined' or p.get('strategy') == name) and p.get('market') == market
+                       and p.get('regime_blocked', False) == blocked
                        for p in state.get('swing_trial_history', [])):
                 continue
             for staged in (False, True):
-                result = replay(state, market, through, strategy=name, staged=staged)
+                result = replay(state, market, through, strategy=name, staged=staged, blocked=blocked)
                 cells = [market, LABELS.get(name, 'Împreună'), 'În trepte' if staged else 'Inițială',
                          result['closed'], result['open'], result['pending'], sum(result['skipped'].values()),
                          metric(result['mean_net']) + ' ' + currency, metric(result['profit_factor']),
@@ -319,7 +327,7 @@ def comparison_html(state, through):
                 rows.append('<tr>' + ''.join(f'<td>{v}</td>' for v in cells) + '</tr>')
     if not rows:
         return ''
-    return (f'<details><summary>Rezultate simulate până la {through}</summary>'
+    return (f'<details><summary>Rezultate simulate până la {through} · {group}</summary>'
             '<div style="overflow-x:auto"><table><thead><tr><th>Piață</th><th>Strategie</th>'
             '<th>Ieșire</th><th>Închise</th><th>Deschise</th><th>În așteptare</th>'
             '<th>Omise sau expirate</th><th>Medie netă</th><th>Profit factor</th>'

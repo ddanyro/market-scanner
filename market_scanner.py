@@ -1851,6 +1851,43 @@ def _buy_candidate_execution_values(item, rates=None):
     }
 
 
+def _risk_calculator_defaults(row, native, rates, *, portfolio=False, stops=()):
+    """Use native price levels and a verified conversion, never the chart's 1:1 fallback."""
+    currency = native['currency']
+    rate = 1.0 if currency == 'EUR' else positive_number((rates or {}).get(currency))
+    if not rate and not portfolio:
+        rate = positive_number(row.get('Chart_EUR_Per_Native'))
+    if not rate:
+        eur = positive_number(row.get('Current_Price' if portfolio else 'Price'))
+        price = positive_number(row.get('Price_Native'))
+        if eur and price:
+            rate = eur / price
+    entry = positive_number(native['value'])
+    source = 'Preț curent'
+    if not portfolio and row.get('Decision') == 'BUY':
+        planned = positive_number(row.get('Smart_Entry'))
+        if not planned and rate:
+            planned = positive_number(native['to_native'](row.get('Smart_Entry_EUR')))
+        if planned:
+            entry, source = planned, 'Intrare propusă'
+    stop = None
+    if len(stops) == 1:
+        stop = positive_number(stops[0].get('value'))
+    if len(stops) > 1:
+        source += ' · Mai multe stopuri. Introdu nivelul dorit.'
+    elif stop:
+        source += ' · Stop din portofoliu'
+    else:
+        field = 'Suggested_Stop' if portfolio else 'Stop_Loss'
+        if rate:
+            stop = positive_number(native['to_native'](row.get(field)))
+        source += ' · Stop propus' if stop else ' · Introdu stopul dorit.'
+    return {
+        'entry': entry, 'stop': stop, 'rate': round(rate, 8) if rate else None,
+        'source': 'Valori inițiale · ' + source,
+    }
+
+
 def _chart_detail_native_payload(
     item, symbol, eur_price_field, rates=None,
 ):
@@ -2222,8 +2259,34 @@ def _technical_events_ui_detail(value, max_events=15):
     return result
 
 
+def _recommendation_risk_defaults(item, currency, rates, source):
+    currency = str(item.get('execution_currency') or currency).upper()
+    stored_rate = positive_number(item.get('eur_per_native'))
+    native = positive_number(item.get('entry_native'))
+    eur = positive_number(item.get('entry_eur'))
+    if not stored_rate and native and eur:
+        stored_rate = eur / native
+    rate = 1.0 if currency == 'EUR' else positive_number((rates or {}).get(currency))
+    if currency != 'EUR':
+        source += ' · Curs din dashboard' if rate else ' · Curs din recomandare' if stored_rate else ''
+
+    def level(field):
+        value = positive_number(item.get(field + '_native'))
+        if value:
+            return round(value, 4)
+        amount = positive_number(item.get(field + '_eur'))
+        conversion = 1.0 if currency == 'EUR' else stored_rate or rate
+        return round(amount / conversion, 4) if amount and conversion else None
+
+    fx = rate or stored_rate
+    return {
+        'currency': currency, 'entry': level('entry'), 'stop': level('stop'),
+        'rate': round(fx, 8) if fx else None, 'source': source,
+    }
+
+
 def _build_buy_recommendation_detail_data(
-    candidates, ai_result=None, recommendation_history=None,
+    candidates, ai_result=None, recommendation_history=None, rates=None,
 ):
     """Construiește graficele sugestiilor curente și ale istoricului BUY."""
     recommendations_by_symbol = {
@@ -2262,11 +2325,11 @@ def _build_buy_recommendation_detail_data(
                     'color': color,
                 })
         recommendation = recommendations_by_symbol.get(symbol, {})
-        eur_per_native = (
-            _safe_float_text(candidate.get('eur_per_native'))
-            or 1.0
-        )
+        conversion_rates = dict(rates or {})
+        if not positive_number(conversion_rates.get(currency)):
+            conversion_rates[currency] = positive_number(candidate.get('eur_per_native'))
         markers = []
+        historical_risk = {}
         for history_item in sorted(
             history_by_symbol.get(symbol, []),
             key=lambda item: (
@@ -2275,15 +2338,15 @@ def _build_buy_recommendation_detail_data(
                 str(item.get('history_key') or ''),
             ),
         ):
-            value = _safe_float_text(history_item.get('entry_native'))
-            if value is None or value <= 0:
-                entry_eur = _safe_float_text(history_item.get('entry_eur'))
-                value = (
-                    entry_eur / eur_per_native
-                    if entry_eur is not None and eur_per_native > 0
-                    else None
-                )
-            if value is None or value <= 0:
+            history_key = str(history_item.get('history_key') or '')
+            marker = marker_labels.get(history_key, 'C?')
+            recorded = str(history_item.get('first_seen_at') or '')[:10]
+            historical_risk[history_key] = _recommendation_risk_defaults(
+                history_item, currency, conversion_rates,
+                f'Niveluri istorice · {marker} · {recorded}',
+            )
+            value = historical_risk[history_key]['entry']
+            if not value or historical_risk[history_key]['currency'] != currency:
                 continue
             is_current = bool(history_item.get('is_current'))
             action_label = str(
@@ -2296,9 +2359,8 @@ def _build_buy_recommendation_detail_data(
                 if is_current
                 else '#64748b'
             )
-            history_key = str(history_item.get('history_key') or '')
             markers.append({
-                'label': marker_labels.get(history_key, 'C?'),
+                'label': marker,
                 'date': str(
                     history_item.get('first_seen_at') or ''
                 )[:10],
@@ -2312,6 +2374,10 @@ def _build_buy_recommendation_detail_data(
             })
         details[symbol] = {
             'kind': 'buy_recommendation',
+            'riskCalculator': _recommendation_risk_defaults(
+                candidate, currency, rates, 'Niveluri din recomandarea curentă'
+            ),
+            'historyRisk': historical_risk,
             'name': candidate.get('company_name') or symbol,
             'ticker': symbol,
             'currency': currency,
@@ -9981,6 +10047,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             {'SUA': international_market_signal, 'România / BVB': bvb_market_signal},
             (us_sector_rotation or {}).get('sectors', {}), _bvb_liquidity_assessment,
             datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date(),
+            include_blocked=True,
         )
         if run_mode in {'all', 'international', 'ro', 'watchlist', 'portfolio'}:
             previous_trials = full_state.get('swing_trial_history', [])
@@ -10227,6 +10294,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             buy_history_chart_candidates,
             portfolio_ai_result,
             buy_recommendation_history,
+            rates=candidate_rates,
         )
     )
     full_state['last_portfolio_ai_diagnostic'] = portfolio_ai_diagnostic
@@ -10358,6 +10426,9 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 })
         portfolio_detail_data[position_key(row)] = {
             "kind": "portfolio",
+            "riskCalculator": _risk_calculator_defaults(
+                row, native_detail, dashboard_rates, portfolio=True, stops=active_stops
+            ),
             "name": row.get('Company_Name', symbol),
             "ticker": symbol,
             "currency": native_detail['currency'],
@@ -11907,6 +11978,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 })
             watchlist_detail_data[ticker] = {
                 'kind': 'watchlist',
+                'riskCalculator': _risk_calculator_defaults(row, native_detail, dashboard_rates),
                 'name': row.get('Company_Name', ticker),
                 'ticker': ticker,
                 'currency': native_detail['currency'],
@@ -11948,6 +12020,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             const watchlistDetailEndpoint = {watchlist_detail_endpoint_json};
     """
 
+    with open(os.path.join(os.path.dirname(__file__), 'risk_calculator.js'), encoding='utf-8') as js:
+        html_footer += js.read()
     html_footer += """
             function ensureWatchlistDetailsLoaded() {
                 if (Object.keys(watchlistDetailData).length) {
@@ -12037,9 +12111,18 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 }
             }
 
-            function openBuyRecommendationDetail(symbol) {
+            function openBuyRecommendationDetail(symbol, historyKey) {
                 const detail = buyRecommendationDetailData[symbol];
-                openMarketDetailWindow(detail, symbol);
+                if (!detail) return;
+                const {historyRisk, ...view} = detail;
+                if (historyKey !== undefined) {
+                    view.riskCalculator = (historyRisk || {})[historyKey];
+                    if (!view.riskCalculator) {
+                        window.alert('Nivelurile istorice nu sunt disponibile pentru această recomandare.');
+                        return;
+                    }
+                }
+                openMarketDetailWindow(view, symbol);
             }
 
             function renderEnhancedDetail(enhanced) {
@@ -12216,6 +12299,7 @@ h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px)}.ticker{color:#7760f9;font-weig
 <div class="stat"><div class="label">Interval</div><div class="num" style="font-size:18px">${escapeIndicatorText(detail.rangeDescription || '—')}</div></div>
 ${renderTechnicalEvents(detail.technicalEvents)}
 </section>
+${detail.riskCalculator ? '<section class="panel" id="risk-calculator" aria-label="Calculator de risc"></section>' : ''}
 ${renderEnhancedDetail(detail.enhanced)}
 <section class="panel"><div class="toolbar"><strong id="chartTitle">Grafic zilnic${detail.currency?' · '+escapeIndicatorText(detail.currency):''}</strong><div class="buttons"><button class="range" data-count="22">1L</button><button class="range active" data-count="66">3L</button><button class="range" data-count="9999">Tot</button></div></div>
 <div class="chart-wrap"><canvas id="indicatorChart" aria-label="Grafic interactiv: ține cursorul deasupra pentru detalii"></canvas><div class="chart-tooltip" id="chartTooltip" role="status" aria-live="polite"></div></div>${renderHorizontalLevelLegend(detail.levels || [], detail.currency)}<div class="note" id="chartNote"></div>${renderRecommendationMarkerLegend(detail.markers || [], detail.currency)}</section>
@@ -12223,6 +12307,10 @@ ${renderEnhancedDetail(detail.enhanced)}
 <div class="panel"><h2>Cum se interpretează</h2><p>${escapeIndicatorText(indicatorInterpretation(indicatorName, detail))}</p></div></section>
 </main><script>
 const detail=${payload};
+${riskDecimal.toString()}
+${riskPosition.toString()}
+${mountRiskCalculator.toString()}
+if (detail.riskCalculator) mountRiskCalculator(detail);
 ${drawIndicatorDetail.toString()}
 ${hasUsableIndicatorOhlc.toString()}
 ${drawCandles.toString()}
