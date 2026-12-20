@@ -14,6 +14,7 @@ import tempfile
 import urllib.parse
 from bs4 import BeautifulSoup
 import enhanced_scoring
+from portfolio_identity import same_owner
 from volatility_metrics import volatility_payload
 from swing_model import evaluate_bvb, evaluate_international
 
@@ -2020,6 +2021,8 @@ def build_portfolio_risk_snapshot(portfolio_df, orders_df=None, account_data=Non
             if price_native > 0 and price > 0:
                 conversion_rate = price / price_native
             for _, order in symbol_orders.iterrows():
+                if not same_owner(row, order):
+                    continue
                 stop_native = 0.0
                 for column in ('Calculated_Stop', 'Stop_Price', 'Aux_Price'):
                     candidate = _safe_number(order.get(column))
@@ -2028,7 +2031,7 @@ def build_portfolio_risk_snapshot(portfolio_df, orders_df=None, account_data=Non
                         break
                 if stop_native <= 0:
                     continue
-                quantity = max(_safe_number(order.get('Total_Qty', order.get('Quantity'))), 0)
+                quantity = abs(_safe_number(order.get('Total_Qty')) or _safe_number(order.get('Quantity')))
                 active_stops.append({
                     'value': round(stop_native * conversion_rate, 4),
                     'quantity': quantity,
@@ -2424,6 +2427,33 @@ def _chat_watchlist_opportunities(rows, positions):
                     'BVB consensus is informational. WAIT is not an immediate BUY.'}
 
 
+def _chat_json_value(value):
+    """Normalizează valorile pandas/NumPy înaintea filtrării și serializării."""
+    if value is pd.NA or value is pd.NaT:
+        return None
+    if isinstance(value, (np.ndarray, pd.Series, pd.Index)):
+        value = value.tolist()
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _chat_json_value(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_chat_json_value(item) for item in value]
+    return value
+
+
+def _compact_chat_fields(record, fields):
+    result = {}
+    for key in fields:
+        value = _chat_json_value(record.get(key))
+        if value is None or (isinstance(value, (str, list, dict)) and not value):
+            continue
+        result[key] = value
+    return result
+
+
 def build_portfolio_chat_context(snapshot, ai_result=None, evidence=None,
                                  buy_candidates=None, dashboard_state=None,
                                  watchlist_rows=None):
@@ -2461,21 +2491,16 @@ def build_portfolio_chat_context(snapshot, ai_result=None, evidence=None,
     for raw in list(buy_candidates or [])[:30]:
         if not isinstance(raw, dict):
             continue
-        compact_candidates.append({
-            key: raw.get(key) for key in candidate_fields
-            if raw.get(key) not in (None, '', [], {})
-        })
+        compact_candidates.append(_compact_chat_fields(raw, candidate_fields))
 
     evidence_items = []
     for raw in list(evidence.get('items') or [])[:40]:
         if not isinstance(raw, dict):
             continue
-        evidence_items.append({
-            key: raw.get(key) for key in (
-                'id', 'symbol', 'type', 'title', 'published_at', 'source',
-                'url', 'summary', 'snippet', 'official',
-            ) if raw.get(key) not in (None, '')
-        })
+        evidence_items.append(_compact_chat_fields(raw, (
+            'id', 'symbol', 'type', 'title', 'published_at', 'source',
+            'url', 'summary', 'snippet', 'official',
+        )))
 
     market_overviews = dashboard_state.get('market_overviews') or {}
     positions = snapshot.get('positions') or []
@@ -2574,12 +2599,10 @@ def build_portfolio_chat_context(snapshot, ai_result=None, evidence=None,
             'next': dashboard_state.get('eco_next_phase'),
         },
         'rates': dashboard_state.get('rates') or {},
-        'current_ai_analysis': {
-            key: ai_result.get(key) for key in (
-                'portfolio_overview', 'market_read', 'priorities',
-                'position_actions', 'buy_recommendations',
-            ) if ai_result.get(key) not in (None, '', [], {})
-        },
+        'current_ai_analysis': _compact_chat_fields(ai_result, (
+            'portfolio_overview', 'market_read', 'priorities',
+            'position_actions', 'buy_recommendations',
+        )),
         'buy_candidates': compact_candidates,
         'watchlist_opportunities': opportunities,
         'evidence': {

@@ -592,6 +592,28 @@ class TestMarketAnalysis(unittest.TestCase):
         self.assertEqual(context['swing_assessments']['international']['regime'], 'UNKNOWN')
         self.assertFalse(context['swing_assessments']['international']['execution_permission'])
 
+    def test_chat_handles_numpy_fields_without_losing_zero_or_false(self):
+        context = market_scanner_analysis.build_portfolio_chat_context(
+            {}, buy_candidates=[{
+                'symbol': 'TEST', 'entry_eur': np.float64(10.5),
+                'analysts': np.int64(0), 'earnings_risk': np.bool_(False),
+                'eligible_brokers': np.array(['IBKR', 'Tradeville']),
+                'target_native': np.nan, 'stop_eur': pd.NA,
+                'market_assessment': {'issues': np.array([])},
+                'industry': np.array([]), 'relative_strength': np.array(0.5),
+            }],
+            evidence={'items': [{'official': np.bool_(False), 'url': ''}]},
+            ai_result={'priorities': np.array([]), 'market_read': np.str_('OK')},
+        )
+        self.assertEqual(context['buy_candidates'], [{
+            'symbol': 'TEST', 'entry_eur': 10.5, 'analysts': 0,
+            'earnings_risk': False, 'eligible_brokers': ['IBKR', 'Tradeville'],
+            'market_assessment': {'issues': []}, 'relative_strength': 0.5,
+        }])
+        self.assertEqual(context['current_ai_analysis'], {'market_read': 'OK'})
+        self.assertEqual(context['evidence']['items'], [{'official': False}])
+        json.dumps(context, allow_nan=False)
+
     def test_chat_cash_availability_is_separate_from_freshness(self):
         accounts = [
             {'label': 'zero', 'stale': False, 'cash_by_currency': {'USD': 0}},

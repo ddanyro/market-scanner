@@ -55,6 +55,8 @@ import enhanced_scoring
 import instrument_metadata
 import watchlist_delistings
 import shadow_validation
+import swing_trials
+import swing_replay
 import technical_events
 import technical_events_shadow
 
@@ -5217,6 +5219,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
         rs_vs_spx = None
         rs_trend_up = False
         rs_status = "Neutral"
+        spx_df = None
         try:
             spx_df = _download_yahoo_history(rs_benchmark, period='3mo')
             if not spx_df.empty:
@@ -5343,9 +5346,12 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             ).isoformat(timespec='seconds'),
         )
 
+        completed = _completed_sessions(df, ticker.endswith('.RO'))
         result = {
             'Ticker': ticker,
             'Plan_Version': 2,
+            'Swing_Closed_Through': str(completed.index[-1].date()) if not completed.empty else None,
+            'Swing_Setups': swing_trials.setups(completed, spx_df, ticker.endswith('.RO')),
             'History_Ticker': ticker,
             'Currency': currency,
             'Price': round(last_close, 4),
@@ -9968,6 +9974,29 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         sector_rotation=us_sector_rotation,
         us_market_regime=us_market_regime,
     )
+    trial_html = ''
+    try:
+        trial_plans = swing_trials.collect(
+            full_state.get('watchlist', []),
+            {'SUA': international_market_signal, 'România / BVB': bvb_market_signal},
+            (us_sector_rotation or {}).get('sectors', {}), _bvb_liquidity_assessment,
+            datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date(),
+        )
+        if run_mode in {'all', 'international', 'ro', 'watchlist', 'portfolio'}:
+            previous_trials = full_state.get('swing_trial_history', [])
+            trials = swing_trials.remember(previous_trials, trial_plans)
+            if trials:
+                full_state['swing_trial_history'] = trials
+                if swing_replay.archive_completed(full_state) or len(trials) != len(previous_trials):
+                    market_utils.save_state(full_state)
+        trial_html = swing_trials.panel(
+            trial_plans, sizing_snapshot, full_state.get('watchlist', [])
+        )
+        if full_state.get('swing_trial_history'):
+            through = datetime.datetime.now(ZoneInfo('America/New_York')).date() - datetime.timedelta(days=1)
+            trial_html += swing_replay.comparison_html(full_state, through)
+    except (TypeError, ValueError, KeyError, AttributeError) as exc:
+        print(f"  ⚠ Simulare swing indisponibilă: {exc}")
     sizing_snapshot['buy_candidates'] = buy_candidate_payload
     buy_candidate_payload = analysis._size_buy_candidates(sizing_snapshot)
     enhanced_candidate_by_symbol = {
@@ -10181,7 +10210,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         international_market_signal,
         bvb_market_signal,
         blocked_ai_buy_candidates,
-    ) + buy_recommendations_html
+    ) + trial_html + buy_recommendations_html
     buy_history_chart_candidates = _build_history_chart_candidates(
         buy_candidate_payload,
         buy_recommendation_history,

@@ -74,6 +74,8 @@ def _lightweight_export_item(item):
     item_copy = dict(item)
     item_copy.pop("Sparkline", None)
     item_copy.pop("Technical_Events", None)
+    item_copy.pop("Swing_Setups", None)
+    item_copy.pop("Swing_Closed_Through", None)
     return item_copy
 
 def load_state():
