@@ -2,10 +2,14 @@
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
+import re
 
 import requests
+
+from shadow_parquet_store import R2Client, R2Config
 
 
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
@@ -36,6 +40,74 @@ def _registration_tokens(value):
         if token not in tokens:
             tokens.append(token)
     return tokens
+
+
+def _subscription_prefix(project):
+    return f"market-scanner-push/v1/{project}/"
+
+
+def _subscription_key(project, token):
+    return _subscription_prefix(project) + hashlib.sha256(token.encode()).hexdigest() + ".json"
+
+
+def _subscribers(client, project, legacy):
+    # An inactive record suppresses even an old token in GitHub Secrets.
+    targets = {_subscription_key(project, token): token for token in legacy}
+    for key in client.list_keys(_subscription_prefix(project)):
+        targets.pop(key, None)
+        record = json.loads(client.get(key))
+        if record.get("status") == "active":
+            token = record.get("token")
+            if (isinstance(token, str) and _registration_tokens(token) == [token]
+                    and key == _subscription_key(project, token)):
+                targets[key] = token
+    return list(targets.values())
+
+
+class _FirebaseError(RuntimeError):
+    pass
+
+
+class _Unregistered(_FirebaseError):
+    pass
+
+
+def _delivery_error(exc, client, project, token, invalid):
+    if isinstance(exc, _Unregistered):
+        invalid.add(token)
+        if client:
+            try:
+                client.put(_subscription_key(project, token), b'{"status":"invalid"}',
+                           content_type="application/json")
+            except Exception:
+                return "FCM UNREGISTERED, actualizarea abonamentului în R2 a eșuat"
+        return "FCM UNREGISTERED"
+    if isinstance(exc, _FirebaseError):
+        return str(exc)
+    return f"Livrare Firebase eșuată ({type(exc).__name__})"
+
+
+def _check_firebase_response(response):
+    try:
+        response.raise_for_status()
+    except requests.HTTPError:
+        status = response.status_code
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        error = payload.get("error") if isinstance(payload, dict) else None
+        error = error if isinstance(error, dict) else {}
+        details = error.get("details")
+        for detail in details if isinstance(details, list) else []:
+            if (isinstance(detail, dict) and detail.get("@type")
+                    == "type.googleapis.com/google.firebase.fcm.v1.FcmError"):
+                code = str(detail.get("errorCode", ""))
+                if status == 404 and code == "UNREGISTERED":
+                    raise _Unregistered() from None
+                if re.fullmatch(r"[A-Z_]{1,40}", code):
+                    raise _FirebaseError(f"FCM HTTP {status} ({code})") from None
+        raise _FirebaseError(f"FCM HTTP {status} fără cod FCM specific") from None
 
 
 def _service_account_info(value):
@@ -141,7 +213,7 @@ def _send_firebase_text_notification(
         json=payload,
         timeout=15,
     )
-    response.raise_for_status()
+    _check_firebase_response(response)
     response_payload = response.json()
     message_id = response_payload.get("name")
     if not message_id:
@@ -317,23 +389,28 @@ def send_new_market_buy_notifications(
     delivered_closed_markets = []
 
     try:
-        account, tokens, access_token = _delivery_configuration(
+        account, tokens, access_token, registry = _delivery_configuration(
             service_account_json,
             registration_tokens,
             access_token_factory,
         )
     except Exception as exc:
-        account, tokens, access_token = {}, [], ""
-        errors["configuration"] = str(exc)[:500]
+        account, tokens, access_token, registry = {}, [], "", None
+        errors["configuration"] = f"Configurare Firebase/R2 eșuată ({type(exc).__name__})"
+    if registry is not None and not tokens:
+        errors["configuration"] = "Niciun abonament activ. Deschide dashboardul pe dispozitiv."
     configured = bool(account and tokens and access_token)
 
     if configured:
+        invalid = set()
         project_id = str(account["project_id"])
         for market_key in pending_markets:
             signal = current[market_key]
             token_errors = []
             sent_count = 0
             for registration_token in tokens:
+                if registration_token in invalid:
+                    continue
                 try:
                     _send_firebase_text_notification(
                         market_key,
@@ -351,7 +428,9 @@ def send_new_market_buy_notifications(
                     )
                     sent_count += 1
                 except Exception as exc:
-                    token_errors.append(str(exc)[:300])
+                    token_errors.append(_delivery_error(
+                        exc, registry, project_id, registration_token, invalid
+                    ))
             if sent_count:
                 delivered_markets.append(market_key)
                 still_notified.add(market_key)
@@ -366,6 +445,8 @@ def send_new_market_buy_notifications(
             token_errors = []
             sent_count = 0
             for registration_token in tokens:
+                if registration_token in invalid:
+                    continue
                 try:
                     _send_firebase_text_notification(
                         f"{market_key}:closed",
@@ -383,7 +464,9 @@ def send_new_market_buy_notifications(
                     )
                     sent_count += 1
                 except Exception as exc:
-                    token_errors.append(str(exc)[:300])
+                    token_errors.append(_delivery_error(
+                        exc, registry, project_id, registration_token, invalid
+                    ))
             if sent_count:
                 delivered_closed_markets.append(market_key)
             if token_errors:
@@ -461,13 +544,20 @@ def _delivery_configuration(
         if registration_tokens is not None
         else os.environ.get("FIREBASE_REGISTRATION_TOKENS")
     )
+    registry = None
+    if service_account_info and registration_tokens is None:
+        config = R2Config.from_env()
+        if config:
+            registry = R2Client(config)
+            tokens = _subscribers(registry, service_account_info["project_id"], tokens)
     if not service_account_info or not tokens:
-        return {}, [], ""
+        return {}, [], "", registry
     token_factory = access_token_factory or _firebase_access_token
     return (
         service_account_info,
         tokens,
         str(token_factory(service_account_info) or "").strip(),
+        registry,
     )
 
 
@@ -511,22 +601,27 @@ def send_new_buy_now_notifications(
     delivered_symbols = []
 
     try:
-        account, tokens, access_token = _delivery_configuration(
+        account, tokens, access_token, registry = _delivery_configuration(
             service_account_json,
             registration_tokens,
             access_token_factory,
         )
     except Exception as exc:
-        account, tokens, access_token = {}, [], ""
-        errors["configuration"] = str(exc)[:500]
+        account, tokens, access_token, registry = {}, [], "", None
+        errors["configuration"] = f"Configurare Firebase/R2 eșuată ({type(exc).__name__})"
+    if registry is not None and not tokens:
+        errors["configuration"] = "Niciun abonament activ. Deschide dashboardul pe dispozitiv."
     configured = bool(account and tokens and access_token)
 
     if configured:
+        invalid = set()
         project_id = str(account["project_id"])
         for symbol in pending_symbols:
             token_errors = []
             sent_count = 0
             for registration_token in tokens:
+                if registration_token in invalid:
+                    continue
                 try:
                     _send_firebase_notification(
                         symbol,
@@ -538,7 +633,9 @@ def send_new_buy_now_notifications(
                     )
                     sent_count += 1
                 except Exception as exc:
-                    token_errors.append(str(exc)[:300])
+                    token_errors.append(_delivery_error(
+                        exc, registry, project_id, registration_token, invalid
+                    ))
             if sent_count:
                 delivered_symbols.append(symbol)
                 still_notified.add(symbol)
@@ -624,7 +721,7 @@ def send_test_notification(
     symbol = _normalized_symbol(symbol) or "TEST"
     now = now or datetime.datetime.now(datetime.timezone.utc)
     try:
-        account, tokens, access_token = _delivery_configuration(
+        account, tokens, access_token, registry = _delivery_configuration(
             service_account_json,
             registration_token,
             access_token_factory,
@@ -635,7 +732,7 @@ def send_test_notification(
             "status": "configuration_invalid",
             "symbol": symbol,
             "message_ids": [],
-            "error": str(exc)[:500],
+            "error": f"Configurare Firebase/R2 eșuată ({type(exc).__name__})",
         }
     if not account or not tokens or not access_token:
         return {
@@ -644,8 +741,7 @@ def send_test_notification(
             "symbol": symbol,
             "message_ids": [],
             "error": (
-                "Lipsesc FIREBASE_SERVICE_ACCOUNT_JSON sau "
-                "FIREBASE_REGISTRATION_TOKENS."
+                "Lipsește contul de serviciu Firebase sau un abonament activ."
             ),
         }
     site_url = str(
@@ -668,7 +764,9 @@ def send_test_notification(
                 )
             )
         except Exception as exc:
-            errors.append(str(exc)[:300])
+            errors.append(_delivery_error(
+                exc, registry, account["project_id"], token, set()
+            ))
     return {
         "provider": "firebase",
         "status": "sent" if message_ids else "failed",
@@ -706,7 +804,7 @@ def main():
     else:
         diagnostic = send_test_notification(
             args.test_symbol,
-            registration_token=args.registration_token,
+            registration_token=args.registration_token or None,
         )
         prefix = "Test Firebase BUY: "
     print(prefix + json.dumps(diagnostic, ensure_ascii=False))

@@ -28,3 +28,27 @@ Limita Pages de 15 minute se aplică jobului pornit, **nu** timpului petrecut
 deploymentului, dar nu mai reține blocarea datelor de piață. La remedierea
 unui blocaj existent trebuie încheiată rularea veche: schimbarea YAML nu
 modifică workflow-urile care au fost deja pornite.
+
+## Alertele Firebase
+
+Deschide dashboardul autentificat pe fiecare dispozitiv. Pe iPhone deschide
+aplicația instalată pe ecranul principal. Dacă notificările sunt deja permise,
+dashboardul verifică abonamentul la deschidere și când revine în prim-plan.
+Pentru activare manuală, folosește „Activează alertele BUY” din meniu.
+„Testează notificările” trimite un singur mesaj de test pe dispozitivul curent.
+Confirmarea Firebase indică acceptarea cererii. Verifică și apariția notificării
+pe dispozitiv. Pentru dezabonare, apasă „Alerte BUY active”.
+
+Workerul folosește secretul existent `FIREBASE_SERVICE_ACCOUNT_JSON` pentru
+test și bindingul `PUSH_STORE` pentru abonamente. Registrul se află în
+bucketul privat `market-scanner-shadow`, sub `market-scanner-push/v1/<proiect>/`.
+Rulările scannerului citesc același registru prin credențialele R2 existente.
+`FIREBASE_REGISTRATION_TOKENS` rămâne opțional pentru migrare. După
+reînregistrarea tuturor dispozitivelor, acest secret poate fi retras.
+
+Un abonament dezactivat sau invalidat păstrează doar starea și amprenta
+tokenului în cheia obiectului. Astfel, o valoare veche din GitHub Secrets
+nu îl reactivează. Pentru erorile de livrare, numai răspunsul HTTP 404 cu
+detaliul Firebase `UNREGISTERED` invalidează abonamentul. Dashboardul cere
+un token nou când întâlnește această stare. Un 404 generic cere verificarea
+configurației Firebase. Nu copia tokenuri în loguri sau în repo.

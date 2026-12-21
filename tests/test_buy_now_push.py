@@ -69,6 +69,83 @@ class BuyNowPushTests(unittest.TestCase):
         options.update(overrides)
         return options
 
+    def test_registry_rotation_cleanup_and_legacy_deduplication(self):
+        old = self.registration_token
+        new = old + "new"
+        disabled = old + "disabled"
+        project = self.service_account["project_id"]
+
+        def key(token):
+            return buy_now_push._subscription_key(project, token)
+
+        records = {
+            key(new): json.dumps({"status": "active", "token": new}),
+            key(disabled): '{"status":"disabled"}',
+        }
+        registry = mock.Mock()
+        registry.list_keys.side_effect = lambda prefix: list(records)
+        registry.get.side_effect = records.__getitem__
+        registry.put.side_effect = lambda k, v, **kw: records.update({k: v})
+        sent = []
+
+        def post(url, **options):
+            message = options["json"]["message"]
+            sent.append(message["token"])
+            if message["token"] != old:
+                return FakeResponse({"name": "accepted"})
+            return self.fcm_error(404, "UNREGISTERED")
+
+        with mock.patch.dict(os.environ, {"FIREBASE_REGISTRATION_TOKENS":
+                                          ",".join([old, new, disabled])}), \
+                mock.patch.object(buy_now_push.R2Config, "from_env", return_value=True), \
+                mock.patch.object(buy_now_push, "R2Client", return_value=registry):
+            _, result = buy_now_push.send_new_market_buy_notifications(
+                {}, [{"key": "romania_bvb", "verdict": "CUMPĂRĂ"},
+                     {"key": "international", "verdict": "BUY"}],
+                post=post, **self.delivery_options(registration_tokens=None))
+            self.assertEqual(result["status"], "sent")
+            self.assertEqual(result["target_count"], 2)
+            self.assertEqual(sent.count(old), 1)
+            self.assertEqual(sent.count(new), 2)
+            self.assertIn("UNREGISTERED", str(result["errors"]))
+            self.assertNotIn(old, str(result))
+            self.assertEqual(json.loads(records[key(old)]), {"status": "invalid"})
+            sent.clear()
+            _, result = buy_now_push.send_new_buy_now_notifications(
+                {}, {"buy_recommendations": [recommendation("NVDA", "Candidat valid")]},
+                [candidate("NVDA")], post=post,
+                **self.delivery_options(registration_tokens=None))
+            self.assertEqual(sent, [new])
+            self.assertEqual(result["status"], "sent")
+
+    def fcm_error(self, status, code):
+        response = buy_now_push.requests.Response()
+        response.status_code = status
+        response._content = json.dumps({"error": {
+            "message": self.registration_token,
+            "details": [{"@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+                         "errorCode": code}] if code else []
+        }}).encode()
+        return response
+
+    def test_no_cleanup_for_generic_404_or_other_firebase_failures(self):
+        for status, code in [(404, None), (400, "INVALID_ARGUMENT"),
+                             (403, "SENDER_ID_MISMATCH"), (503, "UNAVAILABLE")]:
+            with self.subTest(status=status), \
+                    mock.patch.object(buy_now_push.R2Config, "from_env", return_value=True), \
+                    mock.patch.object(buy_now_push, "R2Client") as client, \
+                    mock.patch.dict(os.environ, {"FIREBASE_REGISTRATION_TOKENS":
+                                                 self.registration_token}):
+                client.return_value.list_keys.return_value = []
+                result = buy_now_push.send_test_notification(
+                    service_account_json=self.service_account,
+                    access_token_factory=self.access_token,
+                    post=lambda *a, **kw: self.fcm_error(status, code))
+                self.assertEqual(result["status"], "failed")
+                self.assertIn(str(status), result["error"])
+                self.assertNotIn(self.registration_token, str(result))
+                client.return_value.put.assert_not_called()
+
     def test_only_dashboard_buy_now_orders_are_selected(self):
         result = {
             "buy_recommendations": [

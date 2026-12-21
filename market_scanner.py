@@ -222,11 +222,15 @@ def _firebase_web_push_html(
     config_json = json.dumps(config, ensure_ascii=False)
     vapid_key_json = json.dumps(vapid_key)
     project_id_json = json.dumps(config['projectId'])
+    push_url = os.environ.get(
+        'MARKET_SCANNER_DATA_URL',
+        'https://market-scanner-portfolio-chat.daniel-dragomir.workers.dev',
+    ).rstrip('/') + '/push/'
     return f"""
         <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
         <style>
-            #buyNowPushButton {{
+            .push-menu-item {{
                 width: 100%;
                 border: 0;
                 border-bottom: 1px solid var(--border-light, #dfe3ea);
@@ -240,7 +244,8 @@ def _firebase_web_push_html(
                 background: #ecfdf5;
                 color: #166534;
             }}
-            #buyNowPushButton:disabled {{
+            .push-menu-item[hidden] {{ display: none; }}
+            .push-menu-item:disabled {{
                 cursor: wait;
                 opacity: .65;
             }}
@@ -319,95 +324,166 @@ def _firebase_web_push_html(
                 }}
                 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                 const messaging = firebase.messaging();
-                const registration = await navigator.serviceWorker.register(
-                    workerUrl, {{scope: workerScope}}
-                );
-                const tokenStorageKey = (
-                    'marketScannerFirebaseToken:' + firebaseProjectId
-                );
+                let registration;
+                try {{
+                    registration = await navigator.serviceWorker.register(
+                        workerUrl, {{scope: workerScope}}
+                    );
+                }} catch {{
+                    mountPushPrerequisiteButton('Alerte BUY indisponibile',
+                        'Browserul nu a putut porni serviciul de notificări. Reîncarcă pagina.');
+                    return;
+                }}
+                const tokenStorageKey = 'marketScannerFirebaseToken:' + firebaseProjectId;
+                const optOutKey = tokenStorageKey + ':disabled';
                 let currentToken = '';
 
-                async function readFirebaseToken(requestIfMissing) {{
-                    if (
-                        typeof Notification === 'undefined'
-                        || Notification.permission !== 'granted'
-                    ) {{
-                        currentToken = '';
-                        return '';
+                async function pushRequest(action, token, options = {{}}) {{
+                    const access = sessionStorage.getItem('market-scanner-dashboard-access-v1');
+                    if (!access) throw new Error('AUTH');
+                    const response = await fetch({json.dumps(push_url)} + action, {{
+                        method: 'POST', cache: 'no-store', redirect: 'error',
+                        signal: AbortSignal.timeout(22000),
+                        headers: {{
+                            Authorization: 'Bearer ' + access,
+                            'Content-Type': 'application/json'
+                        }},
+                        body: JSON.stringify({{project: firebaseProjectId, token, ...options}})
+                    }});
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.code || 'UNAVAILABLE');
+                    return result.code;
+                }}
+
+                async function registerDevice(enable = false, renew = false) {{
+                    const previous = localStorage.getItem(tokenStorageKey) || '';
+                    currentToken = '';
+                    for (let attempt = 0; attempt < 2; attempt++) {{
+                        if (renew) await messaging.deleteToken();
+                        const token = await messaging.getToken({{
+                            vapidKey: firebaseVapidKey,
+                            serviceWorkerRegistration: registration
+                        }});
+                        if (!token) throw new Error('TOKEN');
+                        try {{
+                            const status = await pushRequest('register', token, {{previous, enable}});
+                            if (status !== 'ACTIVE') throw new Error('UNAVAILABLE');
+                            localStorage.setItem(tokenStorageKey, token);
+                            localStorage.removeItem(optOutKey);
+                            currentToken = token;
+                            return;
+                        }} catch (error) {{
+                            if (error.message !== 'UNREGISTERED' || renew) throw error;
+                            renew = true;
+                        }}
                     }}
-                    if (!requestIfMissing) {{
-                        currentToken = localStorage.getItem(tokenStorageKey) || '';
-                        if (currentToken) return currentToken;
-                    }}
-                    currentToken = await messaging.getToken({{
-                        vapidKey: firebaseVapidKey,
-                        serviceWorkerRegistration: registration
-                    }}) || '';
-                    if (currentToken) {{
-                        localStorage.setItem(tokenStorageKey, currentToken);
-                    }}
-                    return currentToken;
                 }}
 
                 function mountBuyNowPushButton() {{
-                    if (document.getElementById('buyNowPushButton')) return;
                     const menu = document.getElementById('navMenu');
-                    if (!menu) return;
-                    const button = document.createElement('button');
-                    button.id = 'buyNowPushButton';
-                    button.type = 'button';
-                    button.className = 'menu-item push-menu-item';
-                    menu.appendChild(button);
+                    if (!menu || document.getElementById('buyNowPushButton')) return;
+                    function addButton(id) {{
+                        const element = document.createElement('button');
+                        element.id = id;
+                        element.type = 'button';
+                        element.className = 'menu-item push-menu-item';
+                        menu.appendChild(element);
+                        return element;
+                    }}
+                    const button = addButton('buyNowPushButton');
+                    const test = addButton('testBuyNowPushButton');
+                    test.textContent = 'Testează notificările';
+                    test.hidden = true;
+                    button.textContent = 'Verific alertele BUY…';
 
-                    async function refreshPushButton(requestIfMissing=false) {{
+                    async function run(action, silent = false) {{
+                        if (button.disabled) return;
+                        button.disabled = test.disabled = true;
+                        let failed = false;
                         try {{
-                            await readFirebaseToken(requestIfMissing);
+                            await action();
                         }} catch (error) {{
-                            console.warn('FCM nu a putut citi tokenul.', error);
-                            currentToken = '';
-                        }}
-                        const active = Boolean(
-                            Notification.permission === 'granted'
-                            && currentToken
-                        );
-                        button.dataset.active = String(active);
-                        button.dataset.subscriptionReady = String(active);
-                        if (active) {{
-                            button.textContent = 'Alerte BUY active';
-                            button.title = (
-                                'Abonament Firebase activ. Apasă pentru a opri '
-                                + 'alertele BUY pe acest dispozitiv.'
-                            );
-                        }} else {{
-                            button.textContent = 'Activează alertele BUY';
-                            button.title = (
-                                'Primești prin Google Firebase numai ordinele '
-                                + 'noi Cumpărare acum.'
-                            );
+                            failed = true;
+                            if (!silent) {{
+                                const messages = {{
+                                    AUTH: 'Autentifică-te din nou în dashboard.',
+                                    LIMIT: 'Prea multe cereri. Reîncearcă într-un minut.',
+                                    PERMISSION: 'Permite notificările în setările browserului.',
+                                    PROJECT: 'Proiectul Firebase nu corespunde dashboardului.',
+                                    UNREGISTERED: 'Firebase a respins abonamentul. Reîncarcă pagina.',
+                                    AUTH_ERROR: 'Autentificarea serverului la Firebase a eșuat.'
+                                }};
+                                const http = /^FCM_HTTP_([0-9]{{3}})$/.exec(error.message);
+                                alert(http ? 'Firebase a răspuns cu HTTP ' + http[1] + '. Abonamentul a fost păstrat.' :
+                                    messages[error.message] || 'Cererea nu a putut fi confirmată. Reîncearcă.');
+                            }}
+                        }} finally {{
+                            const active = Boolean(currentToken && Notification.permission === 'granted');
+                            button.dataset.active = button.dataset.subscriptionReady = String(active);
+                            button.textContent = active ? 'Alerte BUY active' :
+                                failed ? 'Reîncearcă activarea alertelor BUY' : 'Activează alertele BUY';
+                            button.title = active ? 'Apasă pentru a opri alertele pe acest dispozitiv.' :
+                                'Primești alerte pentru cumpărări și schimbarea semnalelor de piață.';
+                            test.hidden = !active;
+                            button.disabled = test.disabled = false;
                         }}
                     }}
 
-                    button.addEventListener('click', async function() {{
-                        button.disabled = true;
-                        try {{
-                            if (currentToken) {{
-                                await messaging.deleteToken();
-                                currentToken = '';
-                                localStorage.removeItem(tokenStorageKey);
-                            }} else {{
-                                if (Notification.permission !== 'granted') {{
-                                    const permission = await Notification
-                                        .requestPermission();
-                                    if (permission !== 'granted') return;
-                                }}
-                                await readFirebaseToken(true);
-                            }}
-                        }} finally {{
-                            button.disabled = false;
-                            await refreshPushButton(false);
+                    button.addEventListener('click', () => run(async () => {{
+                        if (currentToken) {{
+                            await pushRequest('unregister', currentToken);
+                            localStorage.setItem(optOutKey, '1');
+                            localStorage.removeItem(tokenStorageKey);
+                            currentToken = '';
+                            await messaging.deleteToken().catch(() => {{}});
+                            return;
                         }}
+                        if (Notification.permission !== 'granted' &&
+                            await Notification.requestPermission() !== 'granted') {{
+                            throw new Error('PERMISSION');
+                        }}
+                        await registerDevice(true);
+                    }}));
+
+                    test.addEventListener('click', () => run(async () => {{
+                        let status;
+                        try {{
+                            status = await pushRequest('test', currentToken);
+                        }} catch (error) {{
+                            if (error.message !== 'UNREGISTERED') throw error;
+                            await registerDevice(false, true);
+                            try {{
+                                status = await pushRequest('test', currentToken);
+                            }} catch (retryError) {{
+                                if (retryError.message === 'UNREGISTERED') currentToken = '';
+                                throw retryError;
+                            }}
+                        }}
+                        if (status === 'ACCEPTED') {{
+                            alert('Firebase a acceptat testul. Verifică notificările pe acest dispozitiv.');
+                        }}
+                    }}));
+
+                    async function syncDevice() {{
+                        if (localStorage.getItem(optOutKey)) {{
+                            currentToken = '';
+                            return;
+                        }}
+                        if (Notification.permission === 'granted') {{
+                            await registerDevice();
+                        }} else {{
+                            currentToken = '';
+                            const previous = localStorage.getItem(tokenStorageKey);
+                            if (previous) {{
+                                await pushRequest('unregister', previous);
+                                localStorage.removeItem(tokenStorageKey);
+                            }}
+                        }}
+                    }}
+                    run(syncDevice, true);
+                    document.addEventListener('visibilitychange', () => {{
+                        if (document.visibilityState === 'visible') run(syncDevice, true);
                     }});
-                    refreshPushButton(true);
                 }}
 
                 messaging.onMessage(async function(payload) {{
@@ -10261,9 +10337,9 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     buy_now_push_diagnostic['delivered_symbols']
                 )
             )
-        elif buy_now_push_diagnostic['status'] == 'failed':
+        if buy_now_push_diagnostic['errors']:
             print(
-                "  ⚠ Web push Cumpărare acum nereușit: "
+                "  ⚠ Web push Cumpărare acum, erori de livrare: "
                 + str(buy_now_push_diagnostic['errors'])
             )
     if portfolio_ai_result:
@@ -10878,11 +10954,13 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 "  -> Web push semnal BUY piață: "
                 + ", ".join(
                     market_push_diagnostic['delivered_markets']
+                    + [key + ':closed' for key in
+                       market_push_diagnostic['delivered_closed_markets']]
                 )
             )
-        elif market_push_diagnostic['status'] == 'failed':
+        if market_push_diagnostic['errors']:
             print(
-                "  ⚠ Web push semnal BUY piață nereușit: "
+                "  ⚠ Web push semnal BUY piață, erori de livrare: "
                 + str(market_push_diagnostic['errors'])
             )
     except Exception as e:

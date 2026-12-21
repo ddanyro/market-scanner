@@ -5084,6 +5084,21 @@ class TestHTMLGeneration(unittest.TestCase):
         self.assertIn('Alerte BUY active', html)
         self.assertIn('market-scanner-test', html)
 
+    def test_firebase_device_renewal_and_opt_out(self):
+        import shutil
+        import subprocess
+
+        node = shutil.which('node')
+        if not node:
+            self.skipTest("Node.js indisponibil")
+        with tempfile.TemporaryDirectory() as directory:
+            html = self._firebase_html(os.path.join(directory, 'worker.js'))
+        script = html.split('<script>')[-1].split('</script>')[0]
+        subprocess.run(
+            [node, os.path.join(os.path.dirname(__file__), 'firebase_browser_check.cjs')],
+            input=script, text=True, timeout=15, check=True,
+        )
+
     def test_firebase_menu_control_preserves_subscription_states(self):
         with tempfile.TemporaryDirectory() as directory:
             worker_path = os.path.join(

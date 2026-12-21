@@ -1,3 +1,4 @@
+import {pushResponse} from "./push.js";
 import {
   buildOpenAIRequest,
   extractOpenAIAnswer,
@@ -570,7 +571,11 @@ function streamChatResponse(env, validated, origin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const artifactName = PUBLIC_RUNTIME_ARTIFACTS.get(new URL(request.url).pathname);
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/push/")) {
+      return pushResponse(request, env, path, corsHeaders(origin));
+    }
+    const artifactName = PUBLIC_RUNTIME_ARTIFACTS.get(path);
     if (artifactName) {
       return runtimeResponse(request, env, origin, artifactName);
     }
