@@ -15288,10 +15288,10 @@
     "ATR_14": 57.26,
     "ATR_Native": 61.315,
     "Analysts": 45,
-    "Ask": 804.22,
-    "Avg_90D_USD_Volume": 26830083530.0,
+    "Ask": 793.38,
+    "Avg_90D_USD_Volume": 26461527074.0,
     "Avg_Volume": 33441788,
-    "Bid": 804.02,
+    "Bid": 793.0,
     "Chart_Dates": [
       "2026-08-13",
       "2026-08-14",
@@ -16118,7 +16118,7 @@
     "Currency": "USD",
     "Daily_Change": -49.9022,
     "Data_Broker": "IBKR",
-    "Date": "2026-12-21 16:14",
+    "Date": "2026-12-21 16:41",
     "Days_To_Earnings": 93,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -16148,9 +16148,6 @@
       "open_52w": 251.5050048828125
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -16170,10 +16167,13 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
-    "IV_Percentile": 0.15199999511241913,
-    "Implied_Volatility": 0.569841059348454,
+    "IV_Percentile": 0.11599999666213989,
+    "Implied_Volatility": 0.5398928370211677,
     "Industry": "Semiconductors",
     "Instrument_Metadata": {
       "contract_id": 9939,
@@ -16211,8 +16211,8 @@
       }
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T14:14:28.272657+00:00",
-    "Market_Data_Observed_At": "2026-12-21T14:14:22+00:00",
+    "Market_Data_Fetched_At": "2026-12-21T14:41:42.415847+00:00",
+    "Market_Data_Observed_At": "2026-12-21T14:41:41+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
@@ -16229,10 +16229,10 @@
     "Options_Eligibility_Reason": "decision_not_buy_or_wait",
     "Options_Score": null,
     "Options_Supported": true,
-    "Pct_To_Target": 61.58,
+    "Pct_To_Target": 63.84,
     "Plan_Version": 2,
-    "Price": 750.52,
-    "Price_Native": 804.24,
+    "Price": 740.19,
+    "Price_Native": 793.0,
     "Quote_Status": "REALTIME",
     "RR_Ratio": 3.99,
     "RSI": 54.7,
@@ -16248,7 +16248,7 @@
     "Smart_Entry_EUR": null,
     "Smart_Reason": null,
     "Smart_Type": null,
-    "Spread_Pct": 0.02487190966522975,
+    "Spread_Pct": 0.047907815277549566,
     "Stop_Loss": 641.7167,
     "Strategy": "Pullback",
     "Target": 1212.7156,
@@ -16260,7 +16260,7 @@
     "Vol_M": null,
     "Vol_W": null,
     "Volume": 46836170,
-    "YTD_Change_IBKR": 519.0059912109375,
+    "YTD_Change_IBKR": 507.7659912109375,
     "_cached_at": 1797857453.690207,
     "current_decision": "AVOID",
     "enhanced_decision": "AVOID",
