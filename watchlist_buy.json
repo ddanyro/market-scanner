@@ -851,19 +851,19 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Engineering & Con...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 11218575,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -894,6 +894,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 69,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -951,10 +954,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 71.62,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 71.62
   },
   {
     "ATR_14": 7.83,
@@ -1808,12 +1808,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Gold",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 69238858,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -1822,7 +1822,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -1853,6 +1853,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 9,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -1910,10 +1913,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 73.28,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 73.28
   },
   {
     "ATR_14": 0.93,
@@ -2739,6 +2739,16 @@
     ],
     "Check_Details": "\u2713 Trend (P 17.1 > SMA50 16.8) \u2713 RS (Trend: Up, Val: 10.37) \u2713 RSI (56.7) \u2713 Risc la intrare 6.2%",
     "Checks_Passed": 4,
+    "Company_Context": {
+      "available": true,
+      "connections": [],
+      "fetched_at": "2026-12-20T11:29:42.585923+00:00",
+      "peer_count": 0,
+      "peer_rank": null,
+      "source": "IBKR MCP company research",
+      "theme_count": 0,
+      "themes": []
+    },
     "Company_Name": "Richardson Electronics, Ltd.",
     "Consensus": "Strong Buy",
     "Contract_ID": 273748,
@@ -2767,18 +2777,18 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Electronic Compon...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 273748,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -2810,8 +2820,80 @@
     "Options_Collection_Rank": 1,
     "Options_Collection_Selected": true,
     "Options_Context": {
+      "analytics_available": false,
       "available": true,
-      "fetched_at": "2026-12-21T08:15:50.433562+00:00",
+      "average_spread_pct": 140.65491769931143,
+      "chain_contracts_count": 2,
+      "chain_contracts_sampled": [
+        {
+          "call_contract_id": 956470184,
+          "call_contract_id_ex": "956470184@SMART",
+          "call_description": "RELL FEB 19 '27 17.5 Call",
+          "put_contract_id": 956470917,
+          "put_contract_id_ex": "956470917@SMART",
+          "put_description": "RELL FEB 19 '27 17.5 Put",
+          "strike": "17.5"
+        },
+        {
+          "call_contract_id": 956470311,
+          "call_contract_id_ex": "956470311@SMART",
+          "call_description": "RELL FEB 19 '27 20 Call",
+          "put_contract_id": 956471032,
+          "put_contract_id_ex": "956471032@SMART",
+          "put_description": "RELL FEB 19 '27 20 Put",
+          "strike": "20"
+        }
+      ],
+      "contract_iv_coverage_ratio": 0.0,
+      "contracts": [
+        {
+          "ask": 4.0,
+          "bid": 0.7000000000000001,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 140.4255319148936,
+          "strike": 17.5,
+          "volume": null
+        },
+        {
+          "ask": 4.0,
+          "bid": 0.85,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 129.89690721649484,
+          "strike": 17.5,
+          "volume": null
+        },
+        {
+          "ask": 3.5,
+          "bid": 0.05,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 194.36619718309862,
+          "strike": 20.0,
+          "volume": null
+        },
+        {
+          "ask": 5.4,
+          "bid": 1.85,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 97.93103448275863,
+          "strike": 20.0,
+          "volume": null
+        }
+      ],
+      "contracts_sampled": 4,
+      "data_quality": "quote_only",
+      "exchange": "SMART",
       "expiration": "20270219",
       "expirations": [
         "20270115",
@@ -2819,89 +2901,17 @@
         "20270319",
         "20270617"
       ],
-      "exchange": "SMART",
-      "contracts_sampled": 4,
-      "chain_contracts_count": 2,
-      "chain_contracts_sampled": [
-        {
-          "strike": "17.5",
-          "call_contract_id_ex": "956470184@SMART",
-          "call_contract_id": 956470184,
-          "call_description": "RELL FEB 19 '27 17.5 Call",
-          "put_contract_id_ex": "956470917@SMART",
-          "put_contract_id": 956470917,
-          "put_description": "RELL FEB 19 '27 17.5 Put"
-        },
-        {
-          "strike": "20",
-          "call_contract_id_ex": "956470311@SMART",
-          "call_contract_id": 956470311,
-          "call_description": "RELL FEB 19 '27 20 Call",
-          "put_contract_id_ex": "956471032@SMART",
-          "put_contract_id": 956471032,
-          "put_description": "RELL FEB 19 '27 20 Put"
-        }
-      ],
+      "fetched_at": "2026-12-21T08:15:50.433562+00:00",
+      "open_interest_coverage_ratio": 0.0,
+      "put_call_open_interest_ratio": null,
+      "put_call_volume_ratio": null,
+      "quote_coverage_ratio": 1.0,
+      "quoted_contract_ratio": 1.0,
+      "score_available": false,
       "snapshot_error_count": 0,
       "snapshot_errors": [],
-      "quoted_contract_ratio": 1.0,
-      "average_spread_pct": 140.65491769931143,
-      "put_call_volume_ratio": null,
-      "put_call_open_interest_ratio": null,
-      "contracts": [
-        {
-          "side": "call",
-          "strike": 17.5,
-          "bid": 0.7000000000000001,
-          "ask": 4.0,
-          "spread_pct": 140.4255319148936,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 17.5,
-          "bid": 0.85,
-          "ask": 4.0,
-          "spread_pct": 129.89690721649484,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 20.0,
-          "bid": 0.05,
-          "ask": 3.5,
-          "spread_pct": 194.36619718309862,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 20.0,
-          "bid": 1.85,
-          "ask": 5.4,
-          "spread_pct": 97.93103448275863,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        }
-      ],
       "source": "IBKR MCP option chain snapshots",
-      "quote_coverage_ratio": 1.0,
-      "volume_coverage_ratio": 0.0,
-      "open_interest_coverage_ratio": 0.0,
-      "contract_iv_coverage_ratio": 0.0,
-      "data_quality": "quote_only",
-      "analytics_available": false,
-      "score_available": false
+      "volume_coverage_ratio": 0.0
     },
     "Options_Data_Available": false,
     "Options_Data_Partial": true,
@@ -2960,17 +2970,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 62.8,
-    "Company_Context": {
-      "available": true,
-      "connections": [],
-      "fetched_at": "2026-12-20T11:29:42.585923+00:00",
-      "peer_count": 0,
-      "peer_rank": null,
-      "source": "IBKR MCP company research",
-      "theme_count": 0,
-      "themes": []
-    }
+    "volatility_score": 62.8
   },
   {
     "ATR_14": 19.58,
@@ -3824,12 +3824,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Aerospace & Defense",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 272104927,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -3838,7 +3838,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -3869,6 +3869,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 331,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -3926,10 +3929,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 66.26,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 66.26
   },
   {
     "ATR_14": 1.09,
@@ -4783,19 +4783,19 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Gold",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 780983809,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -4826,6 +4826,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 221,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -4883,10 +4886,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 73.09,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 73.09
   },
   {
     "ATR_14": 1.16,
@@ -5740,12 +5740,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Aerospace & Defense",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 478483396,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -5753,7 +5753,7 @@
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -5784,6 +5784,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 208,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -5841,10 +5844,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 73.69,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 73.69
   },
   {
     "ATR_14": 15.45,
@@ -6698,12 +6698,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Semiconductors",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 104158272,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -6712,7 +6712,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -6743,6 +6743,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 247,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -6800,10 +6803,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 59.63,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 59.63
   },
   {
     "ATR_14": 10.27,
@@ -7629,136 +7629,6 @@
     ],
     "Check_Details": "\u2713 Trend (P 149.7 > SMA50 136.4) \u2713 RS (Trend: Up, Val: 11.09) \u2713 RSI (56.7) \u2713 Risc la intrare 5.0%",
     "Checks_Passed": 4,
-    "Company_Name": "Entegris, Inc.",
-    "Consensus": "Buy",
-    "Contract_ID": 9653775,
-    "Country": "US",
-    "Currency": "USD",
-    "Daily_Change": -1.4129,
-    "Data_Broker": null,
-    "Date": "2026-12-21 06:43",
-    "Days_To_Earnings": 45,
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Earnings_Available": true,
-    "Earnings_Danger": false,
-    "Earnings_Fetched_At": "2026-12-21T04:43:30+00:00",
-    "Earnings_Msg": "Report in 45 days (2027-02-04)",
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Status": "CLEAR",
-    "Exchange": "NASDAQ",
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "Finviz_ATR": null,
-    "Finviz_Status": "not_needed",
-    "History_Ticker": "ENTG",
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Industry": "Semiconductor Equ...",
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 9653775,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "at": "2026-12-21T04:43:30+00:00",
-        "source": "Yahoo",
-        "value": 15
-      },
-      "Consensus": {
-        "at": "2026-12-21T04:43:30+00:00",
-        "source": "Yahoo",
-        "value": "Buy"
-      },
-      "Target": {
-        "at": "2026-12-21T04:43:30+00:00",
-        "source": "Yahoo",
-        "value": 171.2331
-      }
-    },
-    "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T04:43:29+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Next_Earnings_Date": "2027-02-04",
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Collection_Eligible": true,
-    "Options_Collection_Rank": 4,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Score": null,
-    "Options_Supported": true,
-    "Pct_To_Target": 14.41,
-    "Plan_Version": 2,
-    "Price": 149.6652,
-    "Price_Native": 159.95,
-    "RR_Ratio": 5.18,
-    "RSI": 56.72,
-    "RSI_Status": "Neutral",
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "RS_vs_SPX": 11.09,
-    "SMA_200": 132.26,
-    "SMA_50": 136.43,
-    "Sector": "Technology",
-    "Security_Type": "STK",
-    "Smart_Entry": 145.2803,
-    "Smart_Entry_EUR": 135.9388,
-    "Smart_Reason": "Fib 0.50 Retracement",
-    "Smart_Type": "LIMIT",
-    "Stop_Loss": 129.1239,
-    "Strategy": "Normal",
-    "Target": 171.2331,
-    "Target_Source": "Yahoo",
-    "Technical_Events_Ref": "watchlist:ENTG",
-    "Ticker": "ENTG",
-    "Trend": "Strong Bullish",
-    "VIX_Tag": "Normal",
-    "Vol_M": null,
-    "Vol_W": null,
-    "Volume": 4642700,
-    "_cached_at": 1797828210.7513525,
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 129.1252,
-    "enhanced_stop_distance_pct": 13.72,
-    "liquidity_score": 50,
-    "momentum_score": 78.42,
-    "options_score": 50.0,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 76.33,
-    "portfolio_adjustment_applied": false,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "raw_stock_score": 76.33,
-    "raw_stock_score_availability_adjusted": 79.26,
-    "relative_opportunity_score": 50.0,
-    "research_score": 90,
-    "risk_reward_score": 100.0,
-    "risk_score": 52.28,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "technical_score": 100.0,
-    "volatility_regime": "elevated",
-    "volatility_score": 55.69,
     "Company_Context": {
       "available": true,
       "connections": [
@@ -8554,9 +8424,139 @@
         }
       ]
     },
+    "Company_Name": "Entegris, Inc.",
+    "Consensus": "Buy",
+    "Contract_ID": 9653775,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": -1.4129,
+    "Data_Broker": null,
+    "Date": "2026-12-21 06:43",
+    "Days_To_Earnings": 45,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-21T04:43:30+00:00",
+    "Earnings_Msg": "Report in 45 days (2027-02-04)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "ENTG",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Semiconductor Equ...",
+    "Instrument_Metadata": {
+      "contract_id": 9653775,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-21T04:43:30+00:00",
+        "source": "Yahoo",
+        "value": 15
+      },
+      "Consensus": {
+        "at": "2026-12-21T04:43:30+00:00",
+        "source": "Yahoo",
+        "value": "Buy"
+      },
+      "Target": {
+        "at": "2026-12-21T04:43:30+00:00",
+        "source": "Yahoo",
+        "value": 171.2331
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-21T04:43:29+00:00",
+    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-04",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 4,
+    "Options_Collection_Selected": false,
     "Options_Context": {
       "score_available": false
-    }
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 14.41,
+    "Plan_Version": 2,
+    "Price": 149.6652,
+    "Price_Native": 159.95,
+    "RR_Ratio": 5.18,
+    "RSI": 56.72,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 11.09,
+    "SMA_200": 132.26,
+    "SMA_50": 136.43,
+    "Sector": "Technology",
+    "Security_Type": "STK",
+    "Smart_Entry": 145.2803,
+    "Smart_Entry_EUR": 135.9388,
+    "Smart_Reason": "Fib 0.50 Retracement",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 129.1239,
+    "Strategy": "Normal",
+    "Target": 171.2331,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:ENTG",
+    "Ticker": "ENTG",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 4642700,
+    "_cached_at": 1797828210.7513525,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 129.1252,
+    "enhanced_stop_distance_pct": 13.72,
+    "liquidity_score": 50,
+    "momentum_score": 78.42,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 76.33,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 76.33,
+    "raw_stock_score_availability_adjusted": 79.26,
+    "relative_opportunity_score": 50.0,
+    "research_score": 90,
+    "risk_reward_score": 100.0,
+    "risk_score": 52.28,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 55.69
   },
   {
     "ATR_14": 6.56,
@@ -9410,12 +9410,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Aerospace & Defense",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 403121976,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -9424,7 +9424,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -9455,6 +9455,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 214,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -9512,10 +9515,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 75.0,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 75.0
   },
   {
     "ATR_14": 9.01,
@@ -10369,12 +10369,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Software - Infras...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 49921110,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -10382,7 +10382,7 @@
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -10413,6 +10413,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 100,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -10470,10 +10473,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 65.69,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 65.69
   },
   {
     "ATR_14": 2.93,
@@ -11299,137 +11299,6 @@
     ],
     "Check_Details": "\u2713 Trend (P 63.9 > SMA50 63.2) \u2713 RS (Trend: Up, Val: 1.22) \u2713 RSI (57.7) \u2713 Risc la intrare 8.3%",
     "Checks_Passed": 4,
-    "Company_Name": "Affirm Holdings, Inc.",
-    "Consensus": "Strong Buy",
-    "Contract_ID": 465119069,
-    "Country": "US",
-    "Currency": "USD",
-    "Daily_Change": -0.1778,
-    "Data_Broker": null,
-    "Date": "2026-12-21 06:43",
-    "Days_To_Earnings": 45,
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Earnings_Available": true,
-    "Earnings_Danger": false,
-    "Earnings_Fetched_At": "2026-12-21T04:43:59+00:00",
-    "Earnings_Msg": "Report in 45 days (2027-02-04)",
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Status": "CLEAR",
-    "Exchange": "NASDAQ",
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "Finviz_ATR": null,
-    "Finviz_Status": "not_needed",
-    "History_Ticker": "AFRM",
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Industry": "Credit Services",
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 465119069,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK",
-        "WAR"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "at": "2026-12-21T04:43:59+00:00",
-        "source": "Yahoo",
-        "value": 33
-      },
-      "Consensus": {
-        "at": "2026-12-21T04:43:59+00:00",
-        "source": "Yahoo",
-        "value": "Strong Buy"
-      },
-      "Target": {
-        "at": "2026-12-21T04:43:59+00:00",
-        "source": "Yahoo",
-        "value": 89.6752
-      }
-    },
-    "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T04:43:58+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Next_Earnings_Date": "2027-02-04",
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Collection_Eligible": true,
-    "Options_Collection_Rank": 5,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Score": null,
-    "Options_Supported": true,
-    "Pct_To_Target": 40.3,
-    "Plan_Version": 2,
-    "Price": 63.9177,
-    "Price_Native": 68.31,
-    "RR_Ratio": 5.01,
-    "RSI": 57.66,
-    "RSI_Status": "Neutral",
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Positive",
-    "RS_vs_SPX": 1.22,
-    "SMA_200": 63.25,
-    "SMA_50": 63.23,
-    "Sector": "Financial Services",
-    "Security_Type": "STK",
-    "Smart_Entry": 67.6605,
-    "Smart_Entry_EUR": 63.3099,
-    "Smart_Reason": "Fib 0.618 Golden Pocket",
-    "Smart_Type": "LIMIT",
-    "Stop_Loss": 58.0523,
-    "Strategy": "Normal",
-    "Target": 89.6752,
-    "Target_Source": "Yahoo",
-    "Technical_Events_Ref": "watchlist:AFRM",
-    "Ticker": "AFRM",
-    "Trend": "Strong Bullish",
-    "VIX_Tag": "Normal",
-    "Vol_M": null,
-    "Vol_W": null,
-    "Volume": 3729100,
-    "_cached_at": 1797828239.3168354,
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 58.0577,
-    "enhanced_stop_distance_pct": 9.17,
-    "liquidity_score": 50,
-    "momentum_score": 65.59,
-    "options_score": 50.0,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 76.55,
-    "portfolio_adjustment_applied": false,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "raw_stock_score": 76.55,
-    "raw_stock_score_availability_adjusted": 79.5,
-    "relative_opportunity_score": 50.0,
-    "research_score": 100.0,
-    "risk_reward_score": 100.0,
-    "risk_score": 56.83,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "technical_score": 100.0,
-    "volatility_regime": "elevated",
-    "volatility_score": 67.08,
     "Company_Context": {
       "available": true,
       "connections": [
@@ -12201,9 +12070,140 @@
         }
       ]
     },
+    "Company_Name": "Affirm Holdings, Inc.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 465119069,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": -0.1778,
+    "Data_Broker": null,
+    "Date": "2026-12-21 06:43",
+    "Days_To_Earnings": 45,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-21T04:43:59+00:00",
+    "Earnings_Msg": "Report in 45 days (2027-02-04)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "AFRM",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Credit Services",
+    "Instrument_Metadata": {
+      "contract_id": 465119069,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK",
+        "WAR"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-21T04:43:59+00:00",
+        "source": "Yahoo",
+        "value": 33
+      },
+      "Consensus": {
+        "at": "2026-12-21T04:43:59+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-21T04:43:59+00:00",
+        "source": "Yahoo",
+        "value": 89.6752
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-21T04:43:58+00:00",
+    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-04",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 5,
+    "Options_Collection_Selected": false,
     "Options_Context": {
       "score_available": false
-    }
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 40.3,
+    "Plan_Version": 2,
+    "Price": 63.9177,
+    "Price_Native": 68.31,
+    "RR_Ratio": 5.01,
+    "RSI": 57.66,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Positive",
+    "RS_vs_SPX": 1.22,
+    "SMA_200": 63.25,
+    "SMA_50": 63.23,
+    "Sector": "Financial Services",
+    "Security_Type": "STK",
+    "Smart_Entry": 67.6605,
+    "Smart_Entry_EUR": 63.3099,
+    "Smart_Reason": "Fib 0.618 Golden Pocket",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 58.0523,
+    "Strategy": "Normal",
+    "Target": 89.6752,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:AFRM",
+    "Ticker": "AFRM",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 3729100,
+    "_cached_at": 1797828239.3168354,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 58.0577,
+    "enhanced_stop_distance_pct": 9.17,
+    "liquidity_score": 50,
+    "momentum_score": 65.59,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 76.55,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 76.55,
+    "raw_stock_score_availability_adjusted": 79.5,
+    "relative_opportunity_score": 50.0,
+    "research_score": 100.0,
+    "risk_reward_score": 100.0,
+    "risk_score": 56.83,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 67.08
   },
   {
     "ATR_14": 4.79,
@@ -13057,12 +13057,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Building Products...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 265595,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -13070,7 +13070,7 @@
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -13101,6 +13101,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 190,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -13158,10 +13161,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 61.15,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 61.15
   },
   {
     "ATR_14": 5.33,
@@ -14015,12 +14015,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Utilities - Indep...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 254457731,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -14029,7 +14029,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -14060,6 +14060,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 238,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -14117,10 +14120,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 69.64,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 69.64
   },
   {
     "ATR_14": 30.1,
@@ -14974,12 +14974,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Engineering & Con...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 6608432,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -14988,7 +14988,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -15019,6 +15019,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 113,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -15076,10 +15079,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 65.56,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 65.56
   },
   {
     "ATR_14": 4.08,
@@ -15933,12 +15933,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Utilities - Indep...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 10188791,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -15947,7 +15947,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -15978,6 +15978,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 169,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -16035,10 +16038,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 69.65,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 69.65
   },
   {
     "ATR_14": 12.01,
@@ -16892,12 +16892,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Software - Applic...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 5552,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -16906,7 +16906,7 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -16937,6 +16937,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 202,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -16994,10 +16997,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 70.21,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 70.21
   },
   {
     "ATR_14": 17.17,
@@ -17823,343 +17823,6 @@
     ],
     "Check_Details": "\u2713 Trend (P 365.9 > SMA50 313.2) \u2713 RS (Trend: Up, Val: 16.55) \u2713 RSI (67.5) \u2713 Risc la intrare 0.2%",
     "Checks_Passed": 4,
-    "Company_Name": "Broadcom Inc.",
-    "Consensus": "Strong Buy",
-    "Contract_ID": 313130367,
-    "Country": "US",
-    "Currency": "USD",
-    "Daily_Change": 1.8714,
-    "Data_Broker": null,
-    "Date": "2026-12-21 06:58",
-    "Days_To_Earnings": 72,
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Earnings_Available": true,
-    "Earnings_Danger": false,
-    "Earnings_Fetched_At": "2026-12-21T04:58:25+00:00",
-    "Earnings_Msg": "Report in 72 days (2027-03-03)",
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Status": "CLEAR",
-    "Exchange": "NASDAQ",
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "Finviz_ATR": null,
-    "Finviz_Status": "not_needed",
-    "History_Ticker": "AVGO",
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Industry": "Semiconductors",
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 313130367,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK",
-        "WAR"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "at": "2026-12-21T04:58:25+00:00",
-        "source": "Yahoo",
-        "value": 47
-      },
-      "Consensus": {
-        "at": "2026-12-21T04:58:25+00:00",
-        "source": "Yahoo",
-        "value": "Strong Buy"
-      },
-      "Target": {
-        "at": "2026-12-21T04:58:25+00:00",
-        "source": "Yahoo",
-        "value": 469.7824
-      }
-    },
-    "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T04:58:24+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Next_Earnings_Date": "2027-03-03",
-    "Options_Cohort": "OPTIONS_DATA_PARTIAL",
-    "Options_Collection_Eligible": true,
-    "Options_Collection_Rank": 2,
-    "Options_Collection_Selected": true,
-    "Options_Context": {
-      "available": true,
-      "fetched_at": "2026-12-21T08:15:55.916000+00:00",
-      "expiration": "20270219",
-      "expirations": [
-        "20261221",
-        "20261223",
-        "20261224",
-        "20261228",
-        "20261230",
-        "20261231",
-        "20270104",
-        "20270108",
-        "20270115",
-        "20270122",
-        "20270129",
-        "20270219",
-        "20270319",
-        "20270416",
-        "20270521",
-        "20270617",
-        "20270716",
-        "20270917",
-        "20271217",
-        "20280121",
-        "20280616",
-        "20281215",
-        "20290119"
-      ],
-      "exchange": "SMART",
-      "contracts_sampled": 10,
-      "chain_contracts_count": 11,
-      "chain_contracts_sampled": [
-        {
-          "strike": "390",
-          "call_contract_id_ex": "903115701@SMART",
-          "call_contract_id": 903115701,
-          "call_description": "AVGO FEB 19 '27 390 Call",
-          "put_contract_id_ex": "903117928@SMART",
-          "put_contract_id": 903117928,
-          "put_description": "AVGO FEB 19 '27 390 Put"
-        },
-        {
-          "strike": "400",
-          "call_contract_id_ex": "903115749@SMART",
-          "call_contract_id": 903115749,
-          "call_description": "AVGO FEB 19 '27 400 Call",
-          "put_contract_id_ex": "903117988@SMART",
-          "put_contract_id": 903117988,
-          "put_description": "AVGO FEB 19 '27 400 Put"
-        },
-        {
-          "strike": "380",
-          "call_contract_id_ex": "903115644@SMART",
-          "call_contract_id": 903115644,
-          "call_description": "AVGO FEB 19 '27 380 Call",
-          "put_contract_id_ex": "903117874@SMART",
-          "put_contract_id": 903117874,
-          "put_description": "AVGO FEB 19 '27 380 Put"
-        },
-        {
-          "strike": "410",
-          "call_contract_id_ex": "903115819@SMART",
-          "call_contract_id": 903115819,
-          "call_description": "AVGO FEB 19 '27 410 Call",
-          "put_contract_id_ex": "903118044@SMART",
-          "put_contract_id": 903118044,
-          "put_description": "AVGO FEB 19 '27 410 Put"
-        },
-        {
-          "strike": "370",
-          "call_contract_id_ex": "903115594@SMART",
-          "call_contract_id": 903115594,
-          "call_description": "AVGO FEB 19 '27 370 Call",
-          "put_contract_id_ex": "903117814@SMART",
-          "put_contract_id": 903117814,
-          "put_description": "AVGO FEB 19 '27 370 Put"
-        }
-      ],
-      "snapshot_error_count": 0,
-      "snapshot_errors": [],
-      "quoted_contract_ratio": 1.0,
-      "average_spread_pct": 24.41610117301084,
-      "put_call_volume_ratio": null,
-      "put_call_open_interest_ratio": null,
-      "contracts": [
-        {
-          "side": "call",
-          "strike": 390.0,
-          "bid": 27.8,
-          "ask": 30.5,
-          "spread_pct": 9.262435677530014,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 390.0,
-          "bid": 23.3,
-          "ask": 29.7,
-          "spread_pct": 24.15094339622641,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 400.0,
-          "bid": 20.45,
-          "ask": 26.85,
-          "spread_pct": 27.061310782241026,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 400.0,
-          "bid": 27.650000000000002,
-          "ask": 35.35,
-          "spread_pct": 24.44444444444444,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 380.0,
-          "bid": 29.85,
-          "ask": 38.050000000000004,
-          "spread_pct": 24.153166421207665,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 380.0,
-          "bid": 19.0,
-          "ask": 24.6,
-          "spread_pct": 25.68807339449542,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 410.0,
-          "bid": 17.25,
-          "ask": 21.95,
-          "spread_pct": 23.979591836734688,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 410.0,
-          "bid": 33.25,
-          "ask": 41.5,
-          "spread_pct": 22.073578595317723,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 370.0,
-          "bid": 35.85,
-          "ask": 43.9,
-          "spread_pct": 20.188087774294665,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 370.0,
-          "bid": 13.9,
-          "ask": 21.55,
-          "spread_pct": 43.15937940761636,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        }
-      ],
-      "source": "IBKR MCP option chain snapshots",
-      "quote_coverage_ratio": 1.0,
-      "volume_coverage_ratio": 0.0,
-      "open_interest_coverage_ratio": 0.0,
-      "contract_iv_coverage_ratio": 0.0,
-      "data_quality": "quote_only",
-      "analytics_available": false,
-      "score_available": false
-    },
-    "Options_Data_Available": false,
-    "Options_Data_Partial": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Score": null,
-    "Options_Supported": true,
-    "Pct_To_Target": 28.39,
-    "Plan_Version": 2,
-    "Price": 365.9055,
-    "Price_Native": 391.05,
-    "RR_Ratio": 239.37,
-    "RSI": 67.48,
-    "RSI_Status": "Neutral",
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "RS_vs_SPX": 16.55,
-    "SMA_200": 343.88,
-    "SMA_50": 313.25,
-    "Sector": "Technology",
-    "Security_Type": "STK",
-    "Smart_Entry": 354.9717,
-    "Smart_Entry_EUR": 332.147,
-    "Smart_Reason": "Fib 0.50 Retracement",
-    "Smart_Type": "LIMIT",
-    "Stop_Loss": 331.572,
-    "Strategy": "Breakout",
-    "Target": 469.7824,
-    "Target_Source": "Yahoo",
-    "Technical_Events_Ref": "watchlist:AVGO",
-    "Ticker": "AVGO",
-    "Trend": "Strong Bullish",
-    "VIX_Tag": "Normal",
-    "Vol_M": null,
-    "Vol_W": null,
-    "Volume": 100285300,
-    "_cached_at": 1797829105.8188467,
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 331.5655,
-    "enhanced_stop_distance_pct": 9.38,
-    "liquidity_score": 50,
-    "momentum_score": 76.77,
-    "options_score": 50.0,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 78.17,
-    "portfolio_adjustment_applied": false,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "raw_stock_score": 78.17,
-    "raw_stock_score_availability_adjusted": 81.3,
-    "relative_opportunity_score": 50.0,
-    "research_score": 100.0,
-    "risk_reward_score": 100.0,
-    "risk_score": 56.62,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "technical_score": 100.0,
-    "volatility_regime": "elevated",
-    "volatility_score": 66.54,
     "Company_Context": {
       "available": true,
       "connections": [
@@ -19011,7 +18674,344 @@
           "total_count": 75
         }
       ]
-    }
+    },
+    "Company_Name": "Broadcom Inc.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 313130367,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": 1.8714,
+    "Data_Broker": null,
+    "Date": "2026-12-21 06:58",
+    "Days_To_Earnings": 72,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-21T04:58:25+00:00",
+    "Earnings_Msg": "Report in 72 days (2027-03-03)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "AVGO",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Semiconductors",
+    "Instrument_Metadata": {
+      "contract_id": 313130367,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK",
+        "WAR"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-21T04:58:25+00:00",
+        "source": "Yahoo",
+        "value": 47
+      },
+      "Consensus": {
+        "at": "2026-12-21T04:58:25+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-21T04:58:25+00:00",
+        "source": "Yahoo",
+        "value": 469.7824
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-21T04:58:24+00:00",
+    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-03-03",
+    "Options_Cohort": "OPTIONS_DATA_PARTIAL",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 2,
+    "Options_Collection_Selected": true,
+    "Options_Context": {
+      "analytics_available": false,
+      "available": true,
+      "average_spread_pct": 24.41610117301084,
+      "chain_contracts_count": 11,
+      "chain_contracts_sampled": [
+        {
+          "call_contract_id": 903115701,
+          "call_contract_id_ex": "903115701@SMART",
+          "call_description": "AVGO FEB 19 '27 390 Call",
+          "put_contract_id": 903117928,
+          "put_contract_id_ex": "903117928@SMART",
+          "put_description": "AVGO FEB 19 '27 390 Put",
+          "strike": "390"
+        },
+        {
+          "call_contract_id": 903115749,
+          "call_contract_id_ex": "903115749@SMART",
+          "call_description": "AVGO FEB 19 '27 400 Call",
+          "put_contract_id": 903117988,
+          "put_contract_id_ex": "903117988@SMART",
+          "put_description": "AVGO FEB 19 '27 400 Put",
+          "strike": "400"
+        },
+        {
+          "call_contract_id": 903115644,
+          "call_contract_id_ex": "903115644@SMART",
+          "call_description": "AVGO FEB 19 '27 380 Call",
+          "put_contract_id": 903117874,
+          "put_contract_id_ex": "903117874@SMART",
+          "put_description": "AVGO FEB 19 '27 380 Put",
+          "strike": "380"
+        },
+        {
+          "call_contract_id": 903115819,
+          "call_contract_id_ex": "903115819@SMART",
+          "call_description": "AVGO FEB 19 '27 410 Call",
+          "put_contract_id": 903118044,
+          "put_contract_id_ex": "903118044@SMART",
+          "put_description": "AVGO FEB 19 '27 410 Put",
+          "strike": "410"
+        },
+        {
+          "call_contract_id": 903115594,
+          "call_contract_id_ex": "903115594@SMART",
+          "call_description": "AVGO FEB 19 '27 370 Call",
+          "put_contract_id": 903117814,
+          "put_contract_id_ex": "903117814@SMART",
+          "put_description": "AVGO FEB 19 '27 370 Put",
+          "strike": "370"
+        }
+      ],
+      "contract_iv_coverage_ratio": 0.0,
+      "contracts": [
+        {
+          "ask": 30.5,
+          "bid": 27.8,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 9.262435677530014,
+          "strike": 390.0,
+          "volume": null
+        },
+        {
+          "ask": 29.7,
+          "bid": 23.3,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 24.15094339622641,
+          "strike": 390.0,
+          "volume": null
+        },
+        {
+          "ask": 26.85,
+          "bid": 20.45,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 27.061310782241026,
+          "strike": 400.0,
+          "volume": null
+        },
+        {
+          "ask": 35.35,
+          "bid": 27.650000000000002,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 24.44444444444444,
+          "strike": 400.0,
+          "volume": null
+        },
+        {
+          "ask": 38.050000000000004,
+          "bid": 29.85,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 24.153166421207665,
+          "strike": 380.0,
+          "volume": null
+        },
+        {
+          "ask": 24.6,
+          "bid": 19.0,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 25.68807339449542,
+          "strike": 380.0,
+          "volume": null
+        },
+        {
+          "ask": 21.95,
+          "bid": 17.25,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 23.979591836734688,
+          "strike": 410.0,
+          "volume": null
+        },
+        {
+          "ask": 41.5,
+          "bid": 33.25,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 22.073578595317723,
+          "strike": 410.0,
+          "volume": null
+        },
+        {
+          "ask": 43.9,
+          "bid": 35.85,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 20.188087774294665,
+          "strike": 370.0,
+          "volume": null
+        },
+        {
+          "ask": 21.55,
+          "bid": 13.9,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 43.15937940761636,
+          "strike": 370.0,
+          "volume": null
+        }
+      ],
+      "contracts_sampled": 10,
+      "data_quality": "quote_only",
+      "exchange": "SMART",
+      "expiration": "20270219",
+      "expirations": [
+        "20261221",
+        "20261223",
+        "20261224",
+        "20261228",
+        "20261230",
+        "20261231",
+        "20270104",
+        "20270108",
+        "20270115",
+        "20270122",
+        "20270129",
+        "20270219",
+        "20270319",
+        "20270416",
+        "20270521",
+        "20270617",
+        "20270716",
+        "20270917",
+        "20271217",
+        "20280121",
+        "20280616",
+        "20281215",
+        "20290119"
+      ],
+      "fetched_at": "2026-12-21T08:15:55.916000+00:00",
+      "open_interest_coverage_ratio": 0.0,
+      "put_call_open_interest_ratio": null,
+      "put_call_volume_ratio": null,
+      "quote_coverage_ratio": 1.0,
+      "quoted_contract_ratio": 1.0,
+      "score_available": false,
+      "snapshot_error_count": 0,
+      "snapshot_errors": [],
+      "source": "IBKR MCP option chain snapshots",
+      "volume_coverage_ratio": 0.0
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": true,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 28.39,
+    "Plan_Version": 2,
+    "Price": 365.9055,
+    "Price_Native": 391.05,
+    "RR_Ratio": 239.37,
+    "RSI": 67.48,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 16.55,
+    "SMA_200": 343.88,
+    "SMA_50": 313.25,
+    "Sector": "Technology",
+    "Security_Type": "STK",
+    "Smart_Entry": 354.9717,
+    "Smart_Entry_EUR": 332.147,
+    "Smart_Reason": "Fib 0.50 Retracement",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 331.572,
+    "Strategy": "Breakout",
+    "Target": 469.7824,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:AVGO",
+    "Ticker": "AVGO",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 100285300,
+    "_cached_at": 1797829105.8188467,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 331.5655,
+    "enhanced_stop_distance_pct": 9.38,
+    "liquidity_score": 50,
+    "momentum_score": 76.77,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 78.17,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 78.17,
+    "raw_stock_score_availability_adjusted": 81.3,
+    "relative_opportunity_score": 50.0,
+    "research_score": 100.0,
+    "risk_reward_score": 100.0,
+    "risk_score": 56.62,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 66.54
   },
   {
     "ATR_14": 1.95,
@@ -19865,12 +19865,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Mortgage Finance",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 339976292,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -19878,7 +19878,7 @@
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -19909,6 +19909,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 224,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -19966,10 +19969,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 73.09,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 73.09
   },
   {
     "ATR_14": 5.95,
@@ -20823,12 +20823,12 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Specialty Industr...",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 4392,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -20836,7 +20836,7 @@
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -20867,6 +20867,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 26,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -20924,10 +20927,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "calm",
-    "volatility_score": 75.0,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 75.0
   },
   {
     "ATR_14": 1.3,
@@ -21781,19 +21781,19 @@
     "IBKR_Snapshot_Groups": {},
     "Industry": "Telecom Services",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 101387488,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
         "OPT",
         "STK"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
     "Last_Analyst_Data": {
@@ -21824,6 +21824,9 @@
     "Options_Collection_Eligible": true,
     "Options_Collection_Rank": 233,
     "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
     "Options_Data_Available": false,
     "Options_Data_Partial": false,
     "Options_Eligibility_Reason": "eligible",
@@ -21881,10 +21884,7 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 100.0,
     "volatility_regime": "elevated",
-    "volatility_score": 69.83,
-    "Options_Context": {
-      "score_available": false
-    }
+    "volatility_score": 69.83
   },
   {
     "ATR_14": 7.15,
@@ -22710,327 +22710,6 @@
     ],
     "Check_Details": "\u2713 Trend (P 198.4 > SMA50 173.1) \u2713 RS (Trend: Up, Val: 20.02) \u2713 RSI (63.3) \u2713 Risc la intrare 0.9%",
     "Checks_Passed": 4,
-    "Company_Name": "ATI Inc.",
-    "Consensus": "Strong Buy",
-    "Contract_ID": 1946967,
-    "Country": "US",
-    "Currency": "USD",
-    "Daily_Change": 2.2644,
-    "Data_Broker": null,
-    "Date": "2026-12-21 07:04",
-    "Days_To_Earnings": 43,
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Earnings_Available": true,
-    "Earnings_Danger": false,
-    "Earnings_Fetched_At": "2026-12-21T05:04:24+00:00",
-    "Earnings_Msg": "Report in 43 days (2027-02-02)",
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Status": "CLEAR",
-    "Exchange": "NYSE",
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "Finviz_ATR": null,
-    "Finviz_Status": "not_needed",
-    "History_Ticker": "ATI",
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Industry": "Metal Fabrication",
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 1946967,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK",
-        "WAR"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "at": "2026-12-21T05:04:24+00:00",
-        "source": "Yahoo",
-        "value": 10
-      },
-      "Consensus": {
-        "at": "2026-12-21T05:04:24+00:00",
-        "source": "Yahoo",
-        "value": "Strong Buy"
-      },
-      "Target": {
-        "at": "2026-12-21T05:04:24+00:00",
-        "source": "Yahoo",
-        "value": 235.5157
-      }
-    },
-    "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T05:04:24+00:00",
-    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Next_Earnings_Date": "2027-02-02",
-    "Options_Cohort": "OPTIONS_DATA_PARTIAL",
-    "Options_Collection_Eligible": true,
-    "Options_Collection_Rank": 3,
-    "Options_Collection_Selected": true,
-    "Options_Context": {
-      "available": true,
-      "fetched_at": "2026-12-21T08:16:01.237052+00:00",
-      "expiration": "20270219",
-      "expirations": [
-        "20270115",
-        "20270219",
-        "20270319",
-        "20270416",
-        "20270716",
-        "20280121",
-        "20290119"
-      ],
-      "exchange": "SMART",
-      "contracts_sampled": 10,
-      "chain_contracts_count": 8,
-      "chain_contracts_sampled": [
-        {
-          "strike": "210",
-          "call_contract_id_ex": "944910897@SMART",
-          "call_contract_id": 944910897,
-          "call_description": "ATI FEB 19 '27 210 Call",
-          "put_contract_id_ex": "944912542@SMART",
-          "put_contract_id": 944912542,
-          "put_description": "ATI FEB 19 '27 210 Put"
-        },
-        {
-          "strike": "220",
-          "call_contract_id_ex": "944910958@SMART",
-          "call_contract_id": 944910958,
-          "call_description": "ATI FEB 19 '27 220 Call",
-          "put_contract_id_ex": "944912602@SMART",
-          "put_contract_id": 944912602,
-          "put_description": "ATI FEB 19 '27 220 Put"
-        },
-        {
-          "strike": "200",
-          "call_contract_id_ex": "944910836@SMART",
-          "call_contract_id": 944910836,
-          "call_description": "ATI FEB 19 '27 200 Call",
-          "put_contract_id_ex": "944912472@SMART",
-          "put_contract_id": 944912472,
-          "put_description": "ATI FEB 19 '27 200 Put"
-        },
-        {
-          "strike": "195",
-          "call_contract_id_ex": "944910783@SMART",
-          "call_contract_id": 944910783,
-          "call_description": "ATI FEB 19 '27 195 Call",
-          "put_contract_id_ex": "944912412@SMART",
-          "put_contract_id": 944912412,
-          "put_description": "ATI FEB 19 '27 195 Put"
-        },
-        {
-          "strike": "230",
-          "call_contract_id_ex": "944911010@SMART",
-          "call_contract_id": 944911010,
-          "call_description": "ATI FEB 19 '27 230 Call",
-          "put_contract_id_ex": "944912658@SMART",
-          "put_contract_id": 944912658,
-          "put_description": "ATI FEB 19 '27 230 Put"
-        }
-      ],
-      "snapshot_error_count": 0,
-      "snapshot_errors": [],
-      "quoted_contract_ratio": 1.0,
-      "average_spread_pct": 14.368976570489531,
-      "put_call_volume_ratio": null,
-      "put_call_open_interest_ratio": null,
-      "contracts": [
-        {
-          "side": "call",
-          "strike": 210.0,
-          "bid": 17.7,
-          "ask": 19.900000000000002,
-          "spread_pct": 11.702127659574483,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 210.0,
-          "bid": 14.5,
-          "ask": 16.6,
-          "spread_pct": 13.50482315112541,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 220.0,
-          "bid": 13.200000000000001,
-          "ask": 15.4,
-          "spread_pct": 15.38461538461538,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 220.0,
-          "bid": 19.3,
-          "ask": 22.2,
-          "spread_pct": 13.975903614457824,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 200.0,
-          "bid": 23.400000000000002,
-          "ask": 26.1,
-          "spread_pct": 10.909090909090907,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 200.0,
-          "bid": 10.3,
-          "ask": 12.1,
-          "spread_pct": 16.071428571428566,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 195.0,
-          "bid": 26.1,
-          "ask": 29.400000000000002,
-          "spread_pct": 11.891891891891895,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 195.0,
-          "bid": 8.4,
-          "ask": 10.3,
-          "spread_pct": 20.32085561497326,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "call",
-          "strike": 230.0,
-          "bid": 9.5,
-          "ask": 11.700000000000001,
-          "spread_pct": 20.75471698113208,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        },
-        {
-          "side": "put",
-          "strike": 230.0,
-          "bid": 26.0,
-          "ask": 28.5,
-          "spread_pct": 9.174311926605505,
-          "volume": null,
-          "open_interest": null,
-          "iv": null,
-          "quote_status": "FROZEN_DELAYED"
-        }
-      ],
-      "source": "IBKR MCP option chain snapshots",
-      "quote_coverage_ratio": 1.0,
-      "volume_coverage_ratio": 0.0,
-      "open_interest_coverage_ratio": 0.0,
-      "contract_iv_coverage_ratio": 0.0,
-      "data_quality": "quote_only",
-      "analytics_available": false,
-      "score_available": false
-    },
-    "Options_Data_Available": false,
-    "Options_Data_Partial": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Score": null,
-    "Options_Supported": true,
-    "Pct_To_Target": 18.72,
-    "Plan_Version": 2,
-    "Price": 198.3871,
-    "Price_Native": 212.02,
-    "RR_Ratio": 29.58,
-    "RSI": 63.33,
-    "RSI_Status": "Neutral",
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "RS_vs_SPX": 20.02,
-    "SMA_200": 170.0,
-    "SMA_50": 173.11,
-    "Sector": "Industrials",
-    "Security_Type": "STK",
-    "Smart_Entry": 198.54,
-    "Smart_Entry_EUR": 185.7739,
-    "Smart_Reason": "Fib 0.50 Retracement",
-    "Smart_Type": "LIMIT",
-    "Stop_Loss": 184.0923,
-    "Strategy": "Breakout",
-    "Target": 235.5157,
-    "Target_Source": "Yahoo",
-    "Technical_Events_Ref": "watchlist:ATI",
-    "Ticker": "ATI",
-    "Trend": "Strong Bullish",
-    "VIX_Tag": "Normal",
-    "Vol_M": null,
-    "Vol_W": null,
-    "Volume": 2632200,
-    "_cached_at": 1797829464.9992304,
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 184.0871,
-    "enhanced_stop_distance_pct": 7.21,
-    "liquidity_score": 50,
-    "momentum_score": 90.03,
-    "options_score": 50.0,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 80.7,
-    "portfolio_adjustment_applied": false,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "raw_stock_score": 80.7,
-    "raw_stock_score_availability_adjusted": 84.11,
-    "relative_opportunity_score": 50.0,
-    "research_score": 100.0,
-    "risk_reward_score": 100.0,
-    "risk_score": 58.79,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "technical_score": 100.0,
-    "volatility_regime": "calm",
-    "volatility_score": 71.98,
     "Company_Context": {
       "available": true,
       "connections": [
@@ -23726,6 +23405,327 @@
           "total_count": 75
         }
       ]
-    }
+    },
+    "Company_Name": "ATI Inc.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 1946967,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": 2.2644,
+    "Data_Broker": null,
+    "Date": "2026-12-21 07:04",
+    "Days_To_Earnings": 43,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-21T05:04:24+00:00",
+    "Earnings_Msg": "Report in 43 days (2027-02-02)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NYSE",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "ATI",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Metal Fabrication",
+    "Instrument_Metadata": {
+      "contract_id": 1946967,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK",
+        "WAR"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-21T05:04:24+00:00",
+        "source": "Yahoo",
+        "value": 10
+      },
+      "Consensus": {
+        "at": "2026-12-21T05:04:24+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-21T05:04:24+00:00",
+        "source": "Yahoo",
+        "value": 235.5157
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-21T05:04:24+00:00",
+    "Market_Data_Observed_At": "2026-12-18T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-02",
+    "Options_Cohort": "OPTIONS_DATA_PARTIAL",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 3,
+    "Options_Collection_Selected": true,
+    "Options_Context": {
+      "analytics_available": false,
+      "available": true,
+      "average_spread_pct": 14.368976570489531,
+      "chain_contracts_count": 8,
+      "chain_contracts_sampled": [
+        {
+          "call_contract_id": 944910897,
+          "call_contract_id_ex": "944910897@SMART",
+          "call_description": "ATI FEB 19 '27 210 Call",
+          "put_contract_id": 944912542,
+          "put_contract_id_ex": "944912542@SMART",
+          "put_description": "ATI FEB 19 '27 210 Put",
+          "strike": "210"
+        },
+        {
+          "call_contract_id": 944910958,
+          "call_contract_id_ex": "944910958@SMART",
+          "call_description": "ATI FEB 19 '27 220 Call",
+          "put_contract_id": 944912602,
+          "put_contract_id_ex": "944912602@SMART",
+          "put_description": "ATI FEB 19 '27 220 Put",
+          "strike": "220"
+        },
+        {
+          "call_contract_id": 944910836,
+          "call_contract_id_ex": "944910836@SMART",
+          "call_description": "ATI FEB 19 '27 200 Call",
+          "put_contract_id": 944912472,
+          "put_contract_id_ex": "944912472@SMART",
+          "put_description": "ATI FEB 19 '27 200 Put",
+          "strike": "200"
+        },
+        {
+          "call_contract_id": 944910783,
+          "call_contract_id_ex": "944910783@SMART",
+          "call_description": "ATI FEB 19 '27 195 Call",
+          "put_contract_id": 944912412,
+          "put_contract_id_ex": "944912412@SMART",
+          "put_description": "ATI FEB 19 '27 195 Put",
+          "strike": "195"
+        },
+        {
+          "call_contract_id": 944911010,
+          "call_contract_id_ex": "944911010@SMART",
+          "call_description": "ATI FEB 19 '27 230 Call",
+          "put_contract_id": 944912658,
+          "put_contract_id_ex": "944912658@SMART",
+          "put_description": "ATI FEB 19 '27 230 Put",
+          "strike": "230"
+        }
+      ],
+      "contract_iv_coverage_ratio": 0.0,
+      "contracts": [
+        {
+          "ask": 19.900000000000002,
+          "bid": 17.7,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 11.702127659574483,
+          "strike": 210.0,
+          "volume": null
+        },
+        {
+          "ask": 16.6,
+          "bid": 14.5,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 13.50482315112541,
+          "strike": 210.0,
+          "volume": null
+        },
+        {
+          "ask": 15.4,
+          "bid": 13.200000000000001,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 15.38461538461538,
+          "strike": 220.0,
+          "volume": null
+        },
+        {
+          "ask": 22.2,
+          "bid": 19.3,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 13.975903614457824,
+          "strike": 220.0,
+          "volume": null
+        },
+        {
+          "ask": 26.1,
+          "bid": 23.400000000000002,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 10.909090909090907,
+          "strike": 200.0,
+          "volume": null
+        },
+        {
+          "ask": 12.1,
+          "bid": 10.3,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 16.071428571428566,
+          "strike": 200.0,
+          "volume": null
+        },
+        {
+          "ask": 29.400000000000002,
+          "bid": 26.1,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 11.891891891891895,
+          "strike": 195.0,
+          "volume": null
+        },
+        {
+          "ask": 10.3,
+          "bid": 8.4,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 20.32085561497326,
+          "strike": 195.0,
+          "volume": null
+        },
+        {
+          "ask": 11.700000000000001,
+          "bid": 9.5,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "call",
+          "spread_pct": 20.75471698113208,
+          "strike": 230.0,
+          "volume": null
+        },
+        {
+          "ask": 28.5,
+          "bid": 26.0,
+          "iv": null,
+          "open_interest": null,
+          "quote_status": "FROZEN_DELAYED",
+          "side": "put",
+          "spread_pct": 9.174311926605505,
+          "strike": 230.0,
+          "volume": null
+        }
+      ],
+      "contracts_sampled": 10,
+      "data_quality": "quote_only",
+      "exchange": "SMART",
+      "expiration": "20270219",
+      "expirations": [
+        "20270115",
+        "20270219",
+        "20270319",
+        "20270416",
+        "20270716",
+        "20280121",
+        "20290119"
+      ],
+      "fetched_at": "2026-12-21T08:16:01.237052+00:00",
+      "open_interest_coverage_ratio": 0.0,
+      "put_call_open_interest_ratio": null,
+      "put_call_volume_ratio": null,
+      "quote_coverage_ratio": 1.0,
+      "quoted_contract_ratio": 1.0,
+      "score_available": false,
+      "snapshot_error_count": 0,
+      "snapshot_errors": [],
+      "source": "IBKR MCP option chain snapshots",
+      "volume_coverage_ratio": 0.0
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": true,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 18.72,
+    "Plan_Version": 2,
+    "Price": 198.3871,
+    "Price_Native": 212.02,
+    "RR_Ratio": 29.58,
+    "RSI": 63.33,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 20.02,
+    "SMA_200": 170.0,
+    "SMA_50": 173.11,
+    "Sector": "Industrials",
+    "Security_Type": "STK",
+    "Smart_Entry": 198.54,
+    "Smart_Entry_EUR": 185.7739,
+    "Smart_Reason": "Fib 0.50 Retracement",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 184.0923,
+    "Strategy": "Breakout",
+    "Target": 235.5157,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:ATI",
+    "Ticker": "ATI",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 2632200,
+    "_cached_at": 1797829464.9992304,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 184.0871,
+    "enhanced_stop_distance_pct": 7.21,
+    "liquidity_score": 50,
+    "momentum_score": 90.03,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 80.7,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 80.7,
+    "raw_stock_score_availability_adjusted": 84.11,
+    "relative_opportunity_score": 50.0,
+    "research_score": 100.0,
+    "risk_reward_score": 100.0,
+    "risk_score": 58.79,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "calm",
+    "volatility_score": 71.98
   }
 ]
