@@ -35,3 +35,11 @@ test('invalid long levels and missing FX produce no size', () => {
     assert.ok(calculate(100, 10, 12, 1).error);
     assert.ok(calculate(100, 10, 9, null).error);
 });
+
+test('swing risk uses the exact fraction of the original budget', () => {
+    assert.equal(calculate(100, 100, 95, 1, .5).units, 10);
+    const result = calculate(100, 100, 95, 1, .375);
+    assert.equal(result.allocated, 37.5);
+    assert.equal(result.units, 7);
+    assert.equal(result.loss, 35);
+});

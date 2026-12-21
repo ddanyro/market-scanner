@@ -209,34 +209,71 @@ def current_risk(snapshot):
     return round(risk, 2), incomplete
 
 
-def panel(plans, snapshot, watchlist=()):
-    scanned = sum(isinstance(row.get('Swing_Setups'), dict) for row in watchlist)
-    coverage = (f'Procesate cu noile reguli: {scanned} din {len(watchlist)} simboluri.'
-                if watchlist else '')
+def portfolio_risk_html(snapshot):
     risk, incomplete = current_risk(snapshot)
-    note = (f'Cel puțin {risk:.2f} EUR până la stopurile confirmate. '
-            f'Poziții cu acoperire neverificată sau parțială: {incomplete}.'
-            if incomplete else f'Risc cumulat până la stopurile confirmate: {risk:.2f} EUR.')
-    blocked_count = sum(bool(p.get('regime_blocked')) for p in plans)
-    groups = ['<h4>Scenarii permise de regimul pieței</h4>']
+    amount = f'{risk:,.2f}'.translate(str.maketrans(',.', '.,'))
+    note = (f'Cel puțin {amount} EUR. Poziții cu acoperire neverificată sau parțială: {incomplete}.'
+            if incomplete else f'{amount} EUR')
+    return ('<p class="portfolio-stop-risk"><strong>Risc cumulat până la stopurile confirmate</strong>'
+            f' · {note}</p>')
+
+
+def _trial_row(plan):
+    def number(value):
+        return f'{value:.4f}'.rstrip('0').rstrip('.').replace('.', ',')
+
+    symbol = escape(plan['symbol'])
+    currency = escape(plan['execution_currency'])
+    status = 'Blocat' if plan['regime_blocked'] else 'Permis'
+    entry, stop, target = (plan[k + '_native'] for k in ('entry', 'stop', 'target'))
+    link = (f'<button type="button" data-symbol="{symbol}" data-currency="{currency}" '
+            f'data-entry="{entry}" data-stop="{stop}" data-target="{target}" '
+            f'data-exposure="{plan["exposure"]}" data-status="{status}" '
+            f'data-strategy="{LABELS[plan["strategy"]]}" onclick="openSwingDetail(this)" '
+            f'aria-label="Grafic și calculator de risc pentru {symbol}" '
+            'style="background:none;border:0;padding:6px 0;font:inherit;font-weight:700;'
+            f'color:var(--accent-color,#6652d9);text-decoration:underline;cursor:pointer">{symbol}</button>')
+    assumption = ' · spread ipotetic 1%' if plan.get('spread_assumed') else ''
+    return (f'<tr><td>{link} · {currency}{assumption}</td><td>{number(entry)}</td>'
+            f'<td>{number(stop)}</td><td>{number(target)}</td><td>{number(round(plan["rr"], 2))}</td>'
+            f'<td>{number(plan["exposure"] * 100)}%</td></tr>')
+
+
+def panel(plans, watchlist=(), signals=None):
+    scanned = sum(isinstance(row.get('Swing_Setups'), dict) for row in watchlist)
+    blocked_count = sum(bool(p['regime_blocked']) for p in plans)
+    groups = []
     for blocked in (False, True):
+        group = [p for p in plans if p['regime_blocked'] == blocked]
+        if not group:
+            continue
         if blocked:
-            if not blocked_count:
-                break
-            groups.append('<h4>Blocate de regimul defensiv · doar simulare</h4>'
-                          '<p>Aceste scenarii trec celelalte filtre. Folosim bugetul de risc '
-                          'din regimul selectiv și urmărim rezultatele separat.</p>')
+            groups.append('<h4>Blocate de regimul defensiv · doar simulare</h4>')
+            for market in sorted({p['market'] for p in group}):
+                verdict = (signals or {}).get(market, {}).get('legacy_verdict')
+                reason = ('TVBETETF este sub media de 200 de ședințe.' if market == 'România / BVB' else {
+                    'CASH': 'S&P 500 și Nasdaq 100 sunt sub mediile de 200 de ședințe.',
+                    'WAIT (PANIC)': 'VIX depășește 30.',
+                    'WAIT (FAKE RALLY)': 'Participarea la creștere este sub pragul de 30%.',
+                }.get(verdict))
+                if reason:
+                    groups.append(f'<p>{escape(market)} · {escape(reason)}</p>')
+        else:
+            groups.append('<h4>Permise de regimul pieței · doar simulare</h4>')
         for strategy, label in LABELS.items():
-            subset = [p for p in plans if p['strategy'] == strategy and p.get('regime_blocked', False) == blocked]
-            rows = ''.join(
-                f"<li>{escape(p['symbol'])} · {p['market']} · {p['execution_currency']} · intrare STOP {p['entry_native']:g}"
-                f" · stop {p['stop_native']:g} · țintă tehnică {p['target_native']:g}"
-                f" · R/R {p['rr']:g} · {p['exposure']:.0%} din bugetul simulat de risc"
-                f"{' · spread ipotetic 1%' if p.get('spread_assumed') else ''}</li>"
-                for p in subset[:5])
-            groups.append(f'<p><b>{label} ({len(subset)})</b></p>' + (f'<ul>{rows}</ul>' if rows else ''))
+            subset = [p for p in group if p['strategy'] == strategy]
+            if not subset:
+                continue
+            count = f'5 din {len(subset)}' if len(subset) > 5 else str(len(subset))
+            groups.append(f'<p><strong>{label} ({count})</strong></p>'
+                          '<div style="overflow-x:auto"><table><thead><tr><th>Simbol</th>'
+                          '<th>Intrare STOP</th><th>Stop loss</th><th>Țintă</th><th>R/R</th>'
+                          '<th>Buget de risc alocat</th></tr></thead><tbody>'
+                          + ''.join(_trial_row(p) for p in subset[:5]) + '</tbody></table></div>')
+    hint = ('Selectează simbolul pentru grafic și calculator. R/R arată câștigul potențial '
+            'pentru fiecare unitate de risc. Procentul se aplică bugetului de risc.'
+            if plans else 'Niciun scenariu identificat. Unele simboluri pot avea date insuficiente.')
     return ('<details class="swing-trials"><summary>Strategii swing în testare · '
-            f'{len(plans) - blocked_count} permise · {blocked_count} blocate de regim</summary><p>{note}</p>'
-            f'<p>{coverage} Simulare independentă de recomandări. Primele cinci scenarii pe strategie. '
-            'Zero poate indica și date insuficiente. Continuarea necesită confirmare sectorială SUA.</p>'
-            + ''.join(groups) + '</details>')
+            f'{len(plans) - blocked_count} permise · {blocked_count} blocate de regim</summary>'
+            f'<p>{hint}</p>' + ''.join(groups) +
+            f'<small>Simulare independentă de recomandări · {scanned} din {len(watchlist)} simboluri procesate.</small></details>')

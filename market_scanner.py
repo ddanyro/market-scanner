@@ -10042,9 +10042,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
     )
     trial_html = ''
     try:
+        trial_signals = {'SUA': international_market_signal, 'România / BVB': bvb_market_signal}
         trial_plans = swing_trials.collect(
             full_state.get('watchlist', []),
-            {'SUA': international_market_signal, 'România / BVB': bvb_market_signal},
+            trial_signals,
             (us_sector_rotation or {}).get('sectors', {}), _bvb_liquidity_assessment,
             datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date(),
             include_blocked=True,
@@ -10057,7 +10058,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 if swing_replay.archive_completed(full_state) or len(trials) != len(previous_trials):
                     market_utils.save_state(full_state)
         trial_html = swing_trials.panel(
-            trial_plans, sizing_snapshot, full_state.get('watchlist', [])
+            trial_plans, full_state.get('watchlist', []), trial_signals
         )
         if full_state.get('swing_trial_history'):
             through = datetime.datetime.now(ZoneInfo('America/New_York')).date() - datetime.timedelta(days=1)
@@ -10468,7 +10469,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         "html": portfolio_rows_html,
         "buying_orders_html": buying_rows_html,
         "selling_orders_html": selling_rows_html,
-        "portfolio_ai_html": portfolio_ai_html,
+        "portfolio_ai_html": portfolio_ai_html + swing_trials.portfolio_risk_html(sizing_snapshot),
         "buy_recommendations_html": buy_recommendations_html,
         "sparklines": sparkline_data,
         "chart_details": portfolio_detail_data,
@@ -12111,6 +12112,38 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 }
             }
 
+            async function openSwingDetail(button) {
+                const plan = button.dataset;
+                const popup = window.open('', '_blank');
+                if (!popup) {
+                    window.alert('Permite ferestrele noi pentru a vedea graficul.');
+                    return;
+                }
+                try {
+                    popup.document.body.textContent = 'Se încarcă graficul…';
+                    const detail = (await ensureWatchlistDetailsLoaded())[plan.symbol];
+                    if (!detail || detail.currency !== plan.currency) {
+                        throw new Error('Lipsesc datele în moneda scenariului.');
+                    }
+                    const entry = Number(plan.entry), stop = Number(plan.stop);
+                    const source = plan.strategy + ' · ' + plan.status + ' · doar simulare';
+                    if (popup.closed) return;
+                    openMarketDetailWindow({
+                        ...detail, status: source,
+                        levels: [
+                            {label: 'Intrare STOP', value: entry, color: '#2563eb'},
+                            {label: 'Stop loss', value: stop, color: '#dc2626'},
+                            {label: 'Țintă tehnică', value: Number(plan.target), color: '#15803d'}
+                        ],
+                        riskCalculator: {...detail.riskCalculator, entry, stop, source,
+                                         exposure: Number(plan.exposure)}
+                    }, plan.symbol, popup);
+                } catch (error) {
+                    if (!popup.closed) popup.close();
+                    window.alert('Graficul nu a putut fi încărcat. ' + error);
+                }
+            }
+
             function openBuyRecommendationDetail(symbol, historyKey) {
                 const detail = buyRecommendationDetailData[symbol];
                 if (!detail) return;
@@ -12258,9 +12291,9 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     + "</tbody></table></div></div></details>";
             }
 
-            function openMarketDetailWindow(detail, indicatorName) {
+            function openMarketDetailWindow(detail, indicatorName, existingPopup) {
                 if (!detail) return;
-                const popup = window.open('', '_blank');
+                const popup = existingPopup || window.open('', '_blank');
                 if (!popup) {
                     alert('Browserul a blocat fereastra nouă. Permite pop-up-uri pentru acest site.');
                     return;

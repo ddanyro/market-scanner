@@ -4,7 +4,7 @@ import json
 import pandas as pd
 import pytest
 
-from swing_trials import adjusted_bars, setups, collect, remember, panel, current_risk
+from swing_trials import adjusted_bars, setups, collect, remember, panel, current_risk, portfolio_risk_html
 from swing_replay import replay, Rules, correlated, trial_capacity
 
 
@@ -92,7 +92,8 @@ def test_stop_coverage_is_not_invented():
         dict(quantity=6,value=100,order_type='STP'),dict(quantity=4,value=90,order_type='agregat')])
     snapshot = {'positions':[position,position]}
     assert current_risk(snapshot) == (120,2)
-    assert '120.00 EUR' in panel([],snapshot)
+    assert '120,00 EUR' in portfolio_risk_html(snapshot)
+    assert 'stopurile confirmate' not in panel([])
 
 
 def simulate(bars, bvb=False, staged=True, rules=Rules()):
@@ -186,13 +187,14 @@ def test_confirmed_pullback_without_analyst_target_end_to_end():
                               dict(date='2025-05-14',open=20.6,high=22,low=20.1,close=21.8)])
     plans = collect([source], {'România / BVB':{'regime':'FAVORABLE','research_allowed':True}},
                     {},lambda row:dict(eligible=True,position_cap_eur=1000),date(2025,5,12))
-    assert len(plans)==1 and 'spread ipotetic' in panel(plans,{},[source])
+    assert len(plans)==1 and 'spread ipotetic' in panel(plans,[source])
     state = dict(watchlist=[source],swing_trial_history=remember([],plans))
     assert archive_completed(state)
     assert replay(state,'România / BVB',date(2025,5,13),strategy='pullback')['open']==1
     result = replay(state,'România / BVB',date(2025,5,14),strategy='pullback')
     assert result['closed']==1 and result['mean_net']>0
     assert 'RON' in comparison_html(state,date(2025,5,14))
+    assert 'Împreună' not in comparison_html(state,date(2025,5,14))
     state['swing_trial_history'][0]['regime_blocked'] = True
     assert replay(state, 'România / BVB', date(2025,5,14), strategy='pullback')['closed'] == 0
     blocked = replay(state, 'România / BVB', date(2025,5,14), strategy='pullback', blocked=True)
@@ -213,7 +215,12 @@ def test_defensive_simulation_is_separate_and_respects_other_filters():
 
     plans = run()
     assert plans and all(p['regime_blocked'] and p['exposure'] == .5 for p in plans)
-    html = panel(plans, {}, [row])
+    signal['legacy_verdict'] = 'CASH'
+    html = panel(plans, [row], {'SUA': signal})
+    assert 'Nasdaq 100' in html and 'Revenire (0)' not in html
+    assert 'Permise de regimul pieței' not in html and 'openSwingDetail(this)' in html
+    assert f'data-entry="{plans[0]["entry_native"]}"' in html
+    assert f'data-stop="{plans[0]["stop_native"]}"' in html
     assert '0 permise' in html and 'ABC' in html.split('doar simulare')[1]
     state = dict(watchlist=[row], swing_trial_history=remember([], plans))
     report = comparison_html(state, day)

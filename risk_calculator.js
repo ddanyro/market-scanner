@@ -7,9 +7,10 @@ function riskDecimal(raw) {
     return BigInt(whole || '0') * 100000000n + BigInt(fraction.padEnd(8, '0'));
 }
 
-function riskPosition(budget, entry, stop, rate) {
+function riskPosition(budget, entry, stop, rate, exposure = 1) {
     const scale = 100000000n;
-    const [b, e, s, fx] = [budget, entry, stop, rate].map(riskDecimal);
+    const [base, e, s, fx, factor] = [budget, entry, stop, rate, exposure].map(riskDecimal);
+    const b = base * factor / scale;
     if (!fx) return {error: 'Cursul de conversie în EUR nu este disponibil.'};
     if (!b || !e || !s) return {error: 'Introdu valori pozitive, fără separatori de mii. Poți folosi virgula sau punctul zecimal.'};
     if (s >= e) return {error: 'Stopul trebuie să fie sub prețul de intrare pentru o poziție long.'};
@@ -18,6 +19,7 @@ function riskPosition(budget, entry, stop, rate) {
     if (units > BigInt(Number.MAX_SAFE_INTEGER)) return {error: 'Cantitate prea mare. Verifică valorile introduse.'};
     const amount = Number(units * e) / Number(scale);
     return {
+        allocated: Number(b) / Number(scale),
         units: Number(units),
         percent: 100 * Number(distance) / Number(e),
         amount,
@@ -87,7 +89,11 @@ function mountRiskCalculator(detail) {
         get('preference').textContent = 'Salvarea locală este indisponibilă.';
     }
     function update() {
-        const result = riskPosition(budget.value, entry.value, stop.value, defaults.rate);
+        const result = riskPosition(budget.value, entry.value, stop.value, defaults.rate, defaults.exposure);
+        if (defaults.exposure) {
+            get('source').textContent = defaults.source + ' · ' + format(defaults.exposure * 100, 1)
+                + '% din bugetul de risc' + (result.error ? '' : ' = ' + money(result.allocated));
+        }
         get('percent').textContent = result.error ? '—' : format(result.percent, 2) + '%';
         get('units').textContent = result.error ? '—' : format(result.units, 0);
         get('investment').textContent = result.error ? '—' : money(result.investment);

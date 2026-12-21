@@ -313,10 +313,11 @@ def _comparison_group(state, through, blocked):
         return '—' if value is None else f'{value:.2f}'
 
     for market, currency in MARKETS.items():
+        strategies = {p['strategy'] for p in state['swing_trial_history']
+                      if p.get('market') == market and p.get('regime_blocked', False) == blocked
+                      and p.get('strategy') in STRATEGIES and p['first_seen_at'][:10] <= through.isoformat()}
         for name in TRIALS:
-            if not any((name == 'combined' or p.get('strategy') == name) and p.get('market') == market
-                       and p.get('regime_blocked', False) == blocked
-                       for p in state.get('swing_trial_history', [])):
+            if name not in strategies and not (name == 'combined' and len(strategies) > 1):
                 continue
             for staged in (False, True):
                 result = replay(state, market, through, strategy=name, staged=staged, blocked=blocked)
@@ -328,6 +329,9 @@ def _comparison_group(state, through, blocked):
     if not rows:
         return ''
     return (f'<details><summary>Rezultate simulate până la {through} · {group}</summary>'
+            '<p>Aceleași scenarii sunt testate cu două reguli de ieșire. Nu aduna rândurile. '
+            'Ieșirea inițială permite vânzarea parțială la un câștig egal cu riscul inițial. '
+            'Ieșirea în trepte permite vânzarea parțială la dublul riscului și ajustează stopul progresiv.</p>'
             '<div style="overflow-x:auto"><table><thead><tr><th>Piață</th><th>Strategie</th>'
             '<th>Ieșire</th><th>Închise</th><th>Deschise</th><th>În așteptare</th>'
             '<th>Omise sau expirate</th><th>Medie netă</th><th>Profit factor</th>'
