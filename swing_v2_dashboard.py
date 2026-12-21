@@ -11,6 +11,7 @@ import re
 import pandas as pd
 
 import swing_v2 as model
+from swing_v2_budget import instrument, monthly_result, pending_exposure
 from swing_trials import current_risk
 from swing_replay import _bars, correlated, Rules
 from volatility_metrics import positive_number
@@ -27,7 +28,7 @@ def private_policy(today):
     return policy
 
 
-def risk_context(snapshot, rates, policy, rows, today):
+def risk_context(snapshot, rates, policy, rows, today, account_data=None):
     risk, uncovered = current_risk(snapshot)
     rates = dict(rates, EUR=1)
     limit = positive_number(policy.get("loss_limit", 2000))
@@ -36,42 +37,32 @@ def risk_context(snapshot, rates, policy, rows, today):
     realized = model.num(policy.get("realized"))
     floating = model.num(policy.get("unrealized_change"))
     pending = snapshot.get("active_buy_orders") or []
-    reserved = model.num(policy.get("pending_risk")) if pending else 0.0
     errors = []
     if not limit or not budget or tolerance is None or tolerance < 0:
         raise ValueError("Politică de risc invalidă")
     if uncovered:
         errors.append("Stopuri neconfirmate sau parțiale")
-    if realized is None or floating is None:
-        errors.append("P&L lunar incomplet")
-    if reserved is None or (pending and reserved <= 0):
-        errors.append("Risc necunoscut pentru ordinele BUY")
-    costs, sectors, held = {}, {}, set()
+    liquidity = snapshot.get("account_liquidity") or {}
+    if realized is not None and floating is not None:
+        pnl, pnl_day = realized + floating, today
+        notes = ["P&L consolidat introdus manual pentru azi."]
+    else:
+        pnl, pnl_day, notes, missing = monthly_result(liquidity, account_data, today)
+        errors.extend(missing)
+    sectors, held = {}, set()
     for pos in snapshot.get("positions", []):
-        code = pos.get("symbol", "")
+        code, _, sector, _ = instrument(pos, rows)
         held.add(code)
-        sector = pos.get("sector") or rows.get(code, {}).get("Sector")
-        if sector in (None, "", "-", "Unknown"):
-            errors.append("Sector necunoscut în portofoliu")
+        if not sector:
+            errors.append(f"{code} · sector necunoscut")
         value = (pos.get("shares") or 0) * (pos.get("current_price_eur") or 0)
         sectors[sector] = sectors.get(sector, 0) + value
-    for order in pending:
-        code = order["symbol"]
-        held.add(code)
-        fx = positive_number(rates.get(order.get("currency")))
-        price = positive_number(order.get("effective_order_price"))
-        qty = positive_number(order.get("quantity"))
-        sector = rows.get(code, {}).get("Sector")
-        if not all((price, fx, qty, sector)):
-            errors.append("Ordin BUY fără preț, sector, cantitate sau curs")
-            continue
-        amount = price * fx * qty
-        # Conservative across subaccounts when the order has no unique owner.
-        broker = order["broker"]
-        costs[broker] = costs.get(broker, 0) + amount
-        sectors[sector] = sectors.get(sector, 0) + amount
+    costs, reserved, estimate, order_notes, order_errors = pending_exposure(
+        pending, rows, rates, policy, today, held, sectors
+    )
+    errors.extend(order_errors)
+    notes.extend(order_notes)
     accounts = []
-    liquidity = snapshot.get("account_liquidity") or {}
     if liquidity.get("privacy_mode") == "exact":
         for account in liquidity.get("accounts", []):
             if account.get("stale", True):
@@ -89,7 +80,6 @@ def risk_context(snapshot, rates, policy, rows, today):
             accounts.append(
                 (broker, name, max(0, min(cash, available) * fx - costs.get(broker, 0)), nav * fx)
             )
-    pnl = realized + floating if realized is not None and floating is not None else None
     room = max(0, limit + min(0, pnl or 0) - risk - (reserved or 0)) if not errors else 0
     return dict(
         errors=list(dict.fromkeys(errors)),
@@ -102,8 +92,11 @@ def risk_context(snapshot, rates, policy, rows, today):
         tolerance=tolerance,
         target=model.num(policy.get("target")),
         pnl=pnl,
+        pnl_day=pnl_day,
         risk=risk,
         reserved=reserved,
+        estimated_pending=estimate,
+        budget_notes=notes,
         held=held,
         rows=rows,
         today=today,
@@ -187,23 +180,24 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None):
     rows = state.get("watchlist") or []
     events = json.loads(EVENT_FILE.read_text()) + list(extra) + calendar_records(calendar, str(today))
     all_plans = []
-    stats = dict(scanned=0, missing=0, stale=0)
+    by_market = {name: dict(scanned=0, missing=0, stale=0) for name in ("SUA", "BVB")}
     for row in rows:
         symbol = row.get("Ticker", "")
         ro = symbol.endswith(".RO")
         if row.get("Currency") != ("RON" if ro else "USD") or row.get("History_Ticker") != symbol:
             continue
+        counts = by_market["BVB" if ro else "SUA"]
         f = row.get("Swing_V2") or {}
         if not f:
-            stats["missing"] += 1
+            counts["missing"] += 1
             continue
         if (
             row.get("Data_Refresh_Status") == "stale_cache"
             or not today - timedelta(days=4) <= date.fromisoformat(f["session"]) <= today
         ):
-            stats["stale"] += 1
+            counts["stale"] += 1
             continue
-        stats["scanned"] += 1
+        counts["scanned"] += 1
         ctx = bvb if ro else market
         if not ctx.get("regime") or (not ro and ctx.get("day") != f["session"]):
             ctx = dict(regime="UNKNOWN", reason="Ședința indicilor diferă de ședința acțiunii.")
@@ -245,6 +239,8 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None):
                 profile=profile,
             )
             all_plans.append(p)
+    stats = {key: sum(counts[key] for counts in by_market.values()) for key in ("scanned", "missing", "stale")}
+    stats["by_market"] = by_market
     return sorted(all_plans, key=lambda x: (not x["verdict"].startswith("BUY"), -x["score"])), stats
 
 
@@ -326,7 +322,7 @@ def text(x):
 
 
 GROUPS = {
-    "buy": "Intrări",
+    "buy": "Semnale de cumpărare",
     "watch": "De urmărit",
     "blocked": "Blocate",
     "avoid": "De evitat",
@@ -409,15 +405,21 @@ def _explanation(p):
 def _technical_details(p):
     f, rotation, te = p["features"], p["rotation"], p["technical"]
     profile = p["profile"]
-    sector = _metrics([
-        ("Sector", p["sector"]), ("Rotație", rotation.get("phase")),
-        ("Față de indice · 20 ședințe", pct((f.get("rs") or {}).get("r20"))),
+    bvb = p["currency"] == "RON"
+    benchmark = "TVBETETF" if bvb else "S&P 500"
+    rotation_metrics = [] if bvb else [
+        ("Rotație", rotation.get("phase")),
         ("Față de sector · 20 ședințe", pct(p["stock_sector"])),
         ("Sector vs. S&P 500", pct(rotation.get("relative"))),
         ("Sector · 1 / 5 / 20 ședințe", " / ".join(pct(rotation.get(k)) for k in ("r1", "r5", "r20"))),
         ("Accelerare sector", pct(rotation.get("acceleration"))),
         ("Volum sector", fmt(rotation.get("rvol"))),
         ("Volum Finviz Groups", fmt(rotation.get("finviz", {}).get("rvol"))),
+    ]
+    sector = _metrics([
+        ("Sector", p["sector"]),
+        (f"Față de {benchmark} · 20 ședințe", pct((f.get("rs") or {}).get("r20"))),
+        *rotation_metrics,
         ("Volum vs. mediana pe 20 ședințe", fmt(f["rvol"]) + "×"),
         ("Volum la aceeași oră", fmt(profile.get("same_time"))),
         ("Înainte / în sesiune / după", " / ".join(fmt(profile.get(k), 0) for k in ("pre", "regular", "post"))),
@@ -556,6 +558,28 @@ def card(p, allocations, sizing_note=""):
       </div></details>"""
 
 
+def _coverage(stats):
+    if not stats:
+        return ""
+    return (f"<p>{stats['scanned']} simboluri evaluate · {stats['missing']} fără istoric V2 · "
+            f"{stats['stale']} cu date vechi.</p>")
+
+
+def _bvb_details(market, stats):
+    proxy = market.get("tvbetetf") or {}
+    issues = (market.get("data_quality") or {}).get("issues") or []
+    reason = " ".join(issues) or market.get("reason") or "Date insuficiente pentru TVBETETF."
+    metrics = _metrics([
+        ("TVBETETF (RON)", _price(proxy.get("price"))),
+        *[(f"SMA{n} (RON)", _price(proxy.get(f"sma{n}"))) for n in (10, 50, 200)],
+        ("RSI14", fmt(proxy.get("rsi"))),
+    ]) if proxy else ""
+    observed = f" · {text(_quote_time(proxy['observed_at']))}" if proxy.get("observed_at") else ""
+    return f"""<details class="v2-fold" data-context="BVB"><summary>Piața BVB și calitatea datelor</summary>
+    <p>Reper local · TVBETETF{observed}</p><p>{text(reason)}</p>
+    {metrics}{_coverage(stats)}</details>"""
+
+
 def _market_details(market, stats):
     indicators = []
     for name, t in market.get("indices", {}).items():
@@ -573,34 +597,67 @@ def _market_details(market, stats):
         ("În creștere", pct(breadth.get("ad"))), ("Maxime din totalul extremelor", pct(breadth.get("highs"))),
         ("Peste SMA50 / SMA200", pct(breadth.get("sma50")) + " / " + pct(breadth.get("sma200"))),
     ])
-    return f"""<details class="v2-fold"><summary>Piața SUA și calitatea datelor</summary>
+    return f"""<details class="v2-fold" data-context="SUA"><summary>Piața SUA și calitatea datelor</summary>
     <p>{text(market.get('day'))} · {text(market.get('regime'))} · {text(market.get('reason'))}</p>
     <p>Indici disponibili {len(indicators)}/4 · Indicatori de participare {sum(x is not None for x in breadth.values())}/5</p>
     <div class="v2-scroll"><table><thead><tr><th>Indice</th><th>1 / 3 / 5 / 20 ședințe</th>
     <th>Față de SMA20 / 50 / 200</th><th>Pantă pe 5 ședințe</th></tr></thead>
     <tbody>{''.join(indicators)}</tbody></table></div>{metrics}
-    <p>{stats['scanned']} simboluri evaluate · {stats['missing']} fără istoric V2 · {stats['stale']} cu date vechi.</p>
-    <p>Reperele sunt S&amp;P 500 pentru SUA și TVBETETF pentru BVB. Sursele de evenimente pot fi incomplete.</p></details>"""
+    {_coverage(stats)}<p>Reper · S&amp;P 500</p></details>"""
 
 
 def _budget_details(ctx):
+    pnl_label = f"P&L lunar până la {ctx['pnl_day']:%d.%m.%Y}" if ctx.get("pnl_day") else "P&L lunar"
+    reserved = "Neconfirmat"
+    if ctx["reserved"] is not None:
+        reserved = fmt(ctx["reserved"]) + " €"
+    elif ctx.get("estimated_pending") is not None:
+        reserved = fmt(ctx["estimated_pending"]) + " € (simulare)"
     metrics = _metrics([
-        ("P&L lunar", fmt(ctx["pnl"]) + " €" if ctx["pnl"] is not None else "—"),
-        ("Obiectiv", fmt(ctx["target"]) + " €" if ctx["target"] is not None else "—"),
+        (pnl_label, fmt(ctx["pnl"]) + " €" if ctx["pnl"] is not None else "Date incomplete"),
+        ("Obiectiv", fmt(ctx["target"]) + " €" if ctx["target"] is not None else "Nesetat (opțional)"),
         ("Limită lunară", fmt(ctx["limit"]) + " €"),
         ("Toleranță exclusă din buget", fmt(ctx["tolerance"]) + " €"),
         ("Risc la stopuri", fmt(ctx["risk"]) + " €"),
-        ("Risc ordine în așteptare", fmt(ctx["reserved"]) + " €" if ctx["reserved"] is not None else "—"),
+        ("Risc ordine în așteptare", reserved),
         ("Buget de bază", fmt(ctx["budget"]) + " €"),
-        ("Risc disponibil", fmt(ctx["room"]) + " €"),
+        ("Risc disponibil", "Calcul blocat" if ctx["errors"] else fmt(ctx["room"]) + " €"),
     ])
-    errors = f"<p>{text(' · '.join(ctx['errors']))}</p>" if ctx["errors"] else ""
-    return f"""<details class="v2-fold"><summary>Buget lunar și cantități</summary>{errors}{metrics}
+    errors = "".join(f"<li>{text(issue)}</li>" for issue in ctx["errors"])
+    if errors:
+        errors = f"<p><b>Nu putem calcula încă o cantitate.</b></p><ul>{errors}</ul>"
+    notes = "".join(f"<p>{text(note)}</p>" for note in ctx.get("budget_notes", []))
+    return f"""<details class="v2-fold"><summary>Buget lunar și cantități</summary>{errors}{metrics}{notes}
     <p>Conturi cu sold verificat · {len(ctx['accounts'])}. Fiecare cantitate este simulată separat,
     la prețul maxim de intrare, cu o variație valutară adversă de {pct(ctx['fx_shock'])}.</p></details>"""
 
 
-def panel(plans, stats, market, ctx, assess):
+def _market_label(name, signal):
+    regime = signal.get("regime") or "UNKNOWN"
+    return f'<span data-context="{name}">Piața {name} · <b>{text(REGIME_LABELS.get(regime, regime))}</b></span>'
+
+
+def _headline(plans, scope):
+    buys = [p for p in plans if _group(p) == "buy"]
+    immediate = sum(p["verdict"] == "BUY NOW" for p in buys)
+    conditional = len(buys) - immediate
+    headline = ("Nicio intrare imediată" if not immediate else
+                "O intrare imediată" if immediate == 1 else f"{immediate} intrări imediate")
+    if conditional:
+        headline += (" · O intrare condiționată" if conditional == 1
+                     else f" · {conditional} intrări condiționate")
+    if not plans:
+        headline = "Niciun scenariu evaluabil în datele curente"
+    symbols = len({p["symbol"] for p in plans})
+    scenarios = "Un scenariu" if len(plans) == 1 else f"{len(plans)} scenarii"
+    instruments = "un simbol" if symbols == 1 else f"{symbols} simboluri"
+    return f"""<div class="v2-intro" data-scope="{scope}"{' hidden' if scope else ''}>
+      <strong>{headline}</strong><span>{scenarios} · {instruments}</span></div>"""
+
+
+def panel(plans, stats, market, ctx, assess, bvb=None):
+    bvb = bvb or {}
+    coverage = stats.get("by_market", {})
     counts = {key: 0 for key in GROUPS}
     cards = []
     note = " · ".join(ctx["errors"])
@@ -612,28 +669,23 @@ def panel(plans, stats, market, ctx, assess):
         counts[_group(p)] += 1
         liquidity = assess(ctx["rows"][p["symbol"]]) if p["currency"] == "RON" else None
         cards.append(card(p, sizes(p, ctx, liquidity), note))
-    immediate = sum(p["verdict"] == "BUY NOW" for p in plans)
-    conditional = counts["buy"] - immediate
-    headline = ("Nicio intrare imediată" if not immediate else
-                "O intrare imediată" if immediate == 1 else f"{immediate} intrări imediate")
-    if conditional:
-        headline += (" · O intrare condiționată" if conditional == 1
-                     else f" · {conditional} intrări condiționate")
-    if not plans:
-        headline = "Niciun scenariu evaluabil în datele curente"
-    regime = market.get("regime", "UNKNOWN")
+    headlines = _headline(plans, "") + "".join(
+        _headline([p for p in plans if p["currency"] == currency], name)
+        for name, currency in (("SUA", "USD"), ("BVB", "RON"))
+    )
     default = next((key for key in GROUPS if counts[key]), "all")
     filters = "".join(
         f'<button type="button" data-filter="{key}" aria-pressed="{str(key == default).lower()}">'
         f'{label} <span>{counts.get(key, len(plans))}</span></button>'
         for key, label in {**GROUPS, "all": "Toate"}.items()
     )
+    selector = """<select aria-label="Filtrează piața"><option value="">Toate piețele</option>
+          <option>SUA</option><option>BVB</option></select>"""
     tools = f"""<div class="v2-tools">
       <div class="v2-filters" role="group" aria-label="Filtrează scenariile">{filters}</div>
       <div class="v2-search">
         <input type="search" aria-label="Caută în scenarii" placeholder="Simbol, companie sau strategie">
-        <select aria-label="Filtrează piața"><option value="">Toate piețele</option>
-          <option>SUA</option><option>BVB</option></select>
+        {selector}
       </div></div>
       <div class="v2-row v2-head" aria-hidden="true"><span>Acțiune</span><span>Verdict și motiv</span>
         <span>Strategie</span><span>Intrare</span><span>Stop</span><span>Țintă</span><span>R/R</span><span>Scor</span></div>
@@ -643,17 +695,19 @@ def panel(plans, stats, market, ctx, assess):
       <button type="button" data-less hidden>Restrânge</button>
       <button type="button" data-more hidden>Arată mai multe</button></div>
       <p class="v2-help">Apasă simbolul pentru grafic sau rândul pentru detalii.
-      Fiecare strategie are propria țintă realistă și propriul raport câștig/risc (R/R).</p>""" if plans else ""
+      Fiecare strategie are propria țintă realistă și propriul raport câștig/risc (R/R).</p>""" if plans else (
+        f'<div class="v2-search">{selector}</div>'
+    )
     css = Path(__file__).with_name("swing_v2.css").read_text(encoding="utf-8")
     return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
     <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
-      <span>Piața SUA · <b>{text(REGIME_LABELS.get(regime, regime))}</b></span></div>
-    <div class="v2-intro"><strong>{headline}</strong>
-      <span>{len(plans)} scenarii · {len({p['symbol'] for p in plans})} simboluri</span></div>
-    {tools}
-    <div class="v2-info">{_market_details(market, stats)}{_budget_details(ctx)}</div>
+      <div class="v2-regimes">{_market_label("SUA", market)}{_market_label("BVB", bvb)}</div></div>
+    {headlines}{tools}
+    <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
+      {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
+    {'' if coverage else _coverage(stats)}
     <p class="v2-help">Scorul din 100 măsoară calitatea scenariului. Nu reprezintă șansa de câștig.
-    Simularea este independentă de recomandări și nu trimite ordine.</p></section>"""
+    Sursele de evenimente pot fi incomplete. Simularea este independentă de recomandări și nu trimite ordine.</p></section>"""
 
 
 def enrich(state, now, factory, budget=8):
@@ -735,7 +789,7 @@ def enrich(state, now, factory, budget=8):
     return len(batch)
 
 
-def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist=False):
+def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist=False, account_data=None):
     extra = []
     intraday = {}
     if os.environ.get("SWING_V2_EVENTS"):
@@ -751,8 +805,9 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
         private_policy(now.date()),
         {r["Ticker"]: r for r in state.get("watchlist", [])},
         now.date(),
+        account_data=account_data,
     )
-    html = panel(plans, stats, market, ctx, assess)
+    html = panel(plans, stats, market, ctx, assess, bvb=bvb)
     changed = False
     if persist:
         changed = record(state, plans, market, now)

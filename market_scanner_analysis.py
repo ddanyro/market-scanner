@@ -879,6 +879,7 @@ def _normalise_active_orders_for_snapshot(orders_df):
                 stop_price or auxiliary_price or limit_price or calculated_stop
             )
         source = text_value(row, 'Order_Source', 'Source')
+        protective_stop = positive_number(row, 'Protective_Stop') if action == 'BUY' else None
         broker = (
             'Tradeville'
             if (source and 'tradeville' in source.lower()) or symbol.endswith('.RO')
@@ -898,6 +899,7 @@ def _normalise_active_orders_for_snapshot(orders_df):
             'trailing_percent': trail_pct,
             'calculated_stop': calculated_stop,
             'effective_order_price': effective_price,
+            **({'protective_stop': protective_stop} if protective_stop else {}),
         })
     return orders
 

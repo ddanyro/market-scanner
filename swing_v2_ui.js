@@ -1,10 +1,23 @@
 // The protected portfolio replaces this section on each refresh.
 function initSwingV2(root) {
-    if (!root || !root.querySelector('.v2-tools')) return;
+    if (!root) return;
+    const market = root.querySelector('select');
+    if (!market) return;
+    function showMarket() {
+        for (const item of root.querySelectorAll('[data-context]')) {
+            item.hidden = market.value !== '' && item.dataset.context !== market.value;
+            if (item.hidden && item.open) item.open = false;
+        }
+        for (const headline of root.querySelectorAll('.v2-intro')) {
+            headline.hidden = headline.dataset.scope !== market.value;
+        }
+    }
+    market.addEventListener('change', showMarket);
+    showMarket();
+    if (!root.querySelector('.v2-tools')) return;
     const rows = Array.from(root.querySelectorAll('.v2-item'));
     const filters = root.querySelector('.v2-filters');
     const search = root.querySelector('input[type="search"]');
-    const market = root.querySelector('select');
     const more = root.querySelector('[data-more]');
     const less = root.querySelector('[data-less]');
     const count = root.querySelector('[aria-live]');

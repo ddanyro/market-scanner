@@ -17,7 +17,13 @@
 
 SWING_V2_EVENTS acceptă calea către un JSON cu înregistrări ca în registrul public. Câmpurile known și date sunt date ISO distincte, iar until poate închide o alertă. SWING_V2_INTRADAY acceptă calea către un CSV cu symbol, timestamp UTC și Volume pe intervale uniforme.
 
-SWING_V2_POLICY este un obiect JSON furnizat privat prin mediu sau prin secretul GitHub omonim. Nu introduce date de cont în Git. as_of trebuie să corespundă zilei din București pentru valorile zilnice. realized este rezultatul realizat lunar consolidat în EUR. unrealized_change este variația lunară a rezultatului nerealizat. pending_risk acoperă riscul ordinelor neexecutate, în EUR. Soldurile și ordinele vin din snapshotul protejat. Nu am presupus că variația NAV reprezintă profit. Alimentările pot distorsiona suma.
+P&L lunar se calculează în EUR pentru ultima zi din luna curentă prezentă în istoricul IBKR și în istoricul fiecărui cont Tradeville. Panoul arată data și contribuția fiecărui cont. Un istoric marcat vechi permite afișarea rezultatului istoric, dar blochează dimensionarea. Soldul curent și istoricul lunar se verifică separat.
+
+- Tradeville folosește variația valorii ajustate pentru aporturi și retrageri față de ultima observație din luna precedentă. Conversia folosește cursul din raportul Tradeville.
+- IBKR folosește raportul lunar Flex în EUR, cu transferuri nete explicite. În PortfolioAnalyst verificăm zilnic dacă valoarea contului corespunde randamentului cumulat aplicat valorii inițiale, cu o toleranță de doi cenți. Dacă seriile diferă, folosim numai datele confirmate anterior sau raportul Flex pentru perioada acoperită.
+- Pentru un BUY cu stop de protecție legat de ordin, riscul este diferența dintre prețul de intrare și stop înmulțită cu volumul și cursul în EUR. Un prag BUY STOP declanșează intrarea. Doar un ordin SELL asociat care acoperă întreaga cantitate confirmă protecția. Stopul propus din watchlist oferă doar o simulare și nu deblochează cantitățile.
+
+SWING_V2_POLICY este un obiect JSON opțional furnizat privat prin mediu sau prin secretul GitHub omonim. Nu introduce date de cont în Git. as_of trebuie să corespundă zilei din București pentru valorile zilnice. Când sunt introduse împreună, realized (rezultatul realizat lunar) și unrealized_change (variația lunară a rezultatului nerealizat) înlocuiesc totalul automat în EUR. pending_risk poate furniza rezerva totală a ordinelor neexecutate, cel puțin cât riscul confirmat. Obiectivul target este opțional.
 
 Exemplu fictiv pentru configurare, fără date de cont
 

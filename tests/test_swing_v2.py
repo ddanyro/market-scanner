@@ -324,6 +324,7 @@ def test_v2_panel_preserves_scenarios_chart_data_and_order(prices):
     assert not soup.select("script")
     assert "O intrare imediată · O intrare condiționată" in soup.get_text()
     assert soup.select_one('button[aria-pressed="true"]')["data-filter"] == "buy"
+    assert soup.select_one('button[data-filter="buy"]').get_text(" ", strip=True) == "Semnale de cumpărare 2"
     rows = soup.select(".v2-item")
     assert [item["data-group"] for item in rows] == ["buy", "buy", "watch", "blocked", "avoid"]
     assert "Blocat · De evitat" in rows[3].get_text() and "Piață slabă" in rows[3].get_text()
@@ -358,3 +359,53 @@ def test_v2_empty_and_romanian_display(prices):
     assert "Tradeville · stop fix manual" in soup.get_text()
     assert "Cont <test>" in soup.get_text() and "12,00 €" in soup.get_text()
     assert soup.select_one(".v2-chart")["data-currency"] == "RON"
+    assert "Față de TVBETETF" in soup.get_text()
+    assert "S&P 500" not in soup.get_text() and "Finviz Groups" not in soup.get_text()
+
+
+def test_panel_separates_market_context_and_counts(prices):
+    from bs4 import BeautifulSoup
+
+    features = v.features(prices["AMT"], prices["^GSPC"])
+    us = dict(Ticker="AMT", History_Ticker="AMT", Currency="USD", Swing_V2=features)
+    ro = dict(Ticker="TEST.RO", History_Ticker="TEST.RO", Currency="RON", Swing_V2=features)
+    state = dict(watchlist=[us, ro, dict(ro, Swing_V2={}), dict(us, Data_Refresh_Status="stale_cache")])
+    market = dict(day=DAY, regime="DEFENSIVE", reason="Test SUA", vix=dict(level=21))
+    bvb = dict(regime="FAVORABLE", reason="Test BVB", tvbetetf=dict(
+        price=61.2, sma10=60, sma50=58, sma200=54, rsi=63, observed_at=DAY))
+    plans, stats = dashboard.collect(state, market, bvb, NOW)
+    assert stats["by_market"] == {
+        "SUA": dict(scanned=1, missing=0, stale=1),
+        "BVB": dict(scanned=1, missing=1, stale=0),
+    }
+    assert {p["currency"]: p["regime"] for p in plans} == {"USD": "DEFENSIVE", "RON": "FAVORABLE"}
+    html, changed = dashboard.generate(state, market, bvb, NOW, [], {}, {}, lambda row: {})
+    assert not changed
+    soup = BeautifulSoup(html, "html.parser")
+    assert soup.select_one('.v2-top [data-context="BVB"] b').text == "Favorabilă"
+    assert soup.select_one('.v2-top [data-context="SUA"] b').text == "Defensivă"
+    local = soup.select_one('details[data-context="BVB"]').get_text()
+    assert all(word in local for word in ("TVBETETF", "61,2", "SMA200", "RSI14", "1 fără istoric", "18.12.2026"))
+    assert all(word not in local for word in ("VIX", "SUA", "S&P"))
+    international = soup.select_one('details[data-context="SUA"]').get_text()
+    assert "VIX" in international and "1 cu date vechi" in international and "TVBETETF" not in international
+    ctx = dashboard.risk_context({}, {}, {}, {"TEST.RO": ro}, NOW.date())
+    cases = [dict(plans[0], currency="USD", symbol="AMT", blocked=False, verdict="BUY NOW"),
+             dict(plans[0], currency="RON", symbol="TEST.RO", blocked=False, verdict="BUY ON RETEST")]
+    html = dashboard.panel(cases, stats, market, ctx, lambda row: {}, bvb=bvb)
+    soup = BeautifulSoup(html, "html.parser")
+    assert "2 scenarii · 2 simboluri" in soup.select_one('[data-scope=""]').text
+    assert "Nicio intrare imediată · O intrare condiționată" in soup.select_one('[data-scope="BVB"]').text
+    assert "O intrare imediată" in soup.select_one('[data-scope="SUA"]').text
+    assert len(soup.select('.v2-intro:not([hidden])')) == 1
+
+
+def test_empty_bvb_keeps_selector_and_never_inherits_us_regime():
+    from bs4 import BeautifulSoup
+
+    html, _ = dashboard.generate({}, dict(regime="FAVORABLE"), {}, NOW, [], {}, {}, None)
+    soup = BeautifulSoup(html, "html.parser")
+    assert soup.select_one("select")
+    assert "Date insuficiente" in soup.select_one('.v2-top [data-context="BVB"]').text
+    assert "Niciun scenariu" in soup.select_one('[data-scope="BVB"]').text
+    assert "Date insuficiente pentru TVBETETF" in soup.select_one('details[data-context="BVB"]').text

@@ -113,7 +113,7 @@ TWS_ACTIVE_ORDERS_CACHE_KEY = 'tws_active_orders_snapshot_enc'
 TWS_ACTIVE_ORDER_COLUMNS = [
     'Symbol', 'OrderType', 'Action', 'Total_Qty', 'Aux_Price',
     'Limit_Price', 'Stop_Price', 'Trail_Pct', 'Calculated_Stop',
-    'Currency',
+    'Currency', 'Protective_Stop',
 ]
 _YAHOO_HISTORY_MEMORY_CACHE = {}
 _INSTRUMENT_PAYLOAD_MEMORY_CACHE = {}
@@ -6441,9 +6441,10 @@ def _generate_bvb_market_overview_html(
     above_sma50 = bool(sma50 is not None and price >= sma50)
     above_sma10 = bool(sma10 is not None and price >= sma10)
     above_sma200 = bool(sma200 is not None and price >= sma200)
+    observed_at = _bvb_proxy_observed_at(item)
     swing_signal = evaluate_bvb(
         price, sma10, sma50, sma200, rsi,
-        observed_at=_bvb_proxy_observed_at(item),
+        observed_at=observed_at,
     )
     bvb_verdict = swing_signal['legacy_verdict']
     verdict_color = {
@@ -6622,6 +6623,10 @@ def _generate_bvb_market_overview_html(
         'key': 'romania_bvb',
         'label': 'Piața românească BVB',
         'verdict': bvb_verdict,
+        'tvbetetf': {
+            'observed_at': observed_at, 'price': price or None,
+            'sma10': sma10, 'sma50': sma50, 'sma200': sma200, 'rsi': rsi,
+        },
         'score': bvb_score if score_display != 'N/D' else None,
         'confidence': confidence,
     }
@@ -10155,6 +10160,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             full_state, market_v2, bvb_market_signal, today_v2,
             analysis._load_calendar_cache(analysis._utc_now_naive()), sizing_snapshot,
             dashboard_rates, _bvb_liquidity_assessment,
+            account_data=tws_account_data,
             persist=run_mode in {'all','international','watchlist','portfolio','ro'},
         )
         if changed_v2 or enriched_v2:

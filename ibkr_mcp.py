@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
+from portfolio_identity import link_buy_protection
 
 
 MCP_URL = os.environ.get(
@@ -2061,12 +2062,16 @@ def _normalise_orders(payload: dict[str, Any]) -> list[dict[str, Any]]:
             r"(?:STP|STOP)\s+([\d.]+)", details, re.IGNORECASE
         )
         trail_pct = _number(trail_match.group(1)) if trail_match else 0.0
-        stop_price = 0.0
-        if trail_match and trail_match.group(2):
+        stop_price = _number(item.get("stop_price")) if order_type in {"STP", "STP LMT", "TRAIL"} else 0.0
+        if not stop_price and trail_match and trail_match.group(2):
             stop_price = _number(trail_match.group(2))
-        elif stop_match:
+        elif not stop_price and stop_match:
             stop_price = _number(stop_match.group(1))
         rows.append({
+            "_owner": item.get("account_id"),
+            "_client": item.get("client_id"),
+            "_id": item.get("order_id"),
+            "_parent": item.get("parent_order_id") or item.get("parent_id"),
             "Symbol": symbol,
             "Currency": str(
                 item.get("currency") or item.get("currency_code") or ""
@@ -2080,7 +2085,7 @@ def _normalise_orders(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "Trail_Pct": trail_pct,
             "Calculated_Stop": stop_price,
         })
-    return rows
+    return link_buy_protection(rows)
 
 
 def _normalise_nav_history(
@@ -2344,6 +2349,7 @@ async def build_account_snapshot(*, interactive: bool = False) -> dict[str, Any]
         ).isoformat(),
         "source": "IBKR MCP (read-only)",
         "accounts": [{
+            **(ibkr_flex_history.monthly_report(previous, account_id) if previous else {}),
             "account_id": account_id,
             "label": "IBKR",
             "source": "IBKR MCP (read-only)",
@@ -2386,7 +2392,7 @@ def sync_account_snapshot(
         columns=[
             "Symbol", "OrderType", "Action", "Total_Qty", "Aux_Price",
             "Limit_Price", "Stop_Price", "Trail_Pct", "Calculated_Stop",
-            "Currency",
+            "Currency", "Protective_Stop",
         ],
     ).to_csv("tws_orders.csv", index=False)
     ibkr_web_api.persist_account_snapshot(payload, password=password)

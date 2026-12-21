@@ -5,6 +5,7 @@ import math
 import os
 import pandas as pd
 import sys
+from portfolio_identity import link_buy_protection
 
 
 def _install_event_loop():
@@ -65,7 +66,7 @@ RESEARCH_INSTRUMENTS = {
 TWS_ORDER_COLUMNS = [
     'Symbol', 'OrderType', 'Action', 'Total_Qty', 'Aux_Price',
     'Limit_Price', 'Stop_Price', 'Trail_Pct', 'Calculated_Stop',
-    'Currency',
+    'Currency', 'Protective_Stop',
 ]
 TWS_POSITION_COLUMNS = [
     'Symbol', 'Shares', 'Buy_Price', 'Current_Price', 'Currency',
@@ -682,12 +683,9 @@ def fetch_active_orders(
             contract = t.contract
             order = t.order
             
-            # Filtrare doar ordine interesante (Stop, Trail)
-            if order.orderType in ['TRAIL', 'STP', 'STP LMT', 'LMT']:
+            # Keep every pending purchase, including MIDPRICE, for exposure checks.
+            if order.orderType in ['TRAIL', 'STP', 'STP LMT', 'LMT'] or order.action == 'BUY':
                 sym = contract.symbol
-                if contract.currency != 'USD':
-                    # Poate un sufix?
-                    pass
                 
                 def clean_val(v):
                     if v is None or v > 1e20:
@@ -701,6 +699,10 @@ def fetch_active_orders(
 
                 # Extragere date
                 data = {
+                    '_owner': getattr(order, 'account', None),
+                    '_client': getattr(order, 'clientId', None),
+                    '_id': getattr(order, 'orderId', None),
+                    '_parent': getattr(order, 'parentId', None),
                     'Symbol': sym,
                     'Currency': str(contract.currency or '').upper(),
                     'OrderType': order.orderType,
@@ -727,7 +729,7 @@ def fetch_active_orders(
                 orders_data.append(data)
                 print(f"  -> {sym}: {order.orderType} (Stop: {calc_stop})")
 
-        _write_active_orders_snapshot(orders_data, output_file)
+        _write_active_orders_snapshot(link_buy_protection(orders_data), output_file)
         if orders_data:
             print(f"Salvat tws_orders.csv cu {len(orders_data)} înregistrări.")
         else:
@@ -888,6 +890,8 @@ def fetch_active_orders(
                 previous_account_payload = (
                     ibkr_flex_history.load_existing_snapshot()
                 )
+                for account in accounts:
+                    account.update(ibkr_flex_history.monthly_report(previous_account_payload, account['account_id']))
             except Exception:
                 previous_account_payload = {}
 
@@ -895,6 +899,7 @@ def fetch_active_orders(
                 'fetched_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 'source': 'TWS / IBKR API',
                 'accounts': accounts,
+                'account_performance': previous_account_payload.get('account_performance') or {},
                 'nav_history': list(
                     previous_account_payload.get('nav_history', [])
                 )[-366:],

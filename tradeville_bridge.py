@@ -476,8 +476,13 @@ def _account_history(
             continue
         if point_date >= start:
             normalized.append({**item, "data": point_date.isoformat()})
-    # One immutable end-of-day observation per date.
-    by_date = {item["data"]: item for item in normalized}
+    # Retain the closing valuation and every distinct intraday transfer.
+    by_date = {}
+    for item in normalized:
+        day = item["data"]
+        if reconstructed and day in by_date:
+            item["aport"] = (by_date[day].get("aport") or 0.0) + (item.get("aport") or 0.0)
+        by_date[day] = item
     normalized = [by_date[key] for key in sorted(by_date)]
     adjusted = [dict(item) for item in normalized]
     future_contributions = 0.0

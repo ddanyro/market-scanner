@@ -94,6 +94,7 @@ def _extract_statement(statement):
     cash_by_currency = {}
     ending_nav = None
     ending_cash = None
+    change = None
 
     for element in statement.iter():
         tag = _tag(element)
@@ -121,6 +122,14 @@ def _extract_statement(statement):
             )
             if nav_value is not None:
                 ending_nav = nav_value
+                start = _number(_attribute(element, 'startingValue', 'startingNAV'))
+                flows = _number(_attribute(element, 'depositsWithdrawals', 'depositsAndWithdrawals'))
+                if start is not None and flows is not None:
+                    change = {
+                        'start': _normalise_date(_attribute(statement, 'fromDate')),
+                        'end': report_date,
+                        'pnl_eur': round(nav_value - start - flows, 2),
+                    }
                 if report_date:
                     nav_by_date[report_date] = nav_value
             continue
@@ -185,6 +194,7 @@ def _extract_statement(statement):
         'base_currency': base_currency,
         'ending_nav': ending_nav,
         'ending_cash': ending_cash,
+        'change': change,
         'cash_by_currency': cash_by_currency,
         'nav_by_date': nav_by_date,
         'cash_by_date': cash_by_date,
@@ -197,6 +207,14 @@ def _existing_account(existing, account_id):
         if str(account.get('account_id', '')).strip() == account_id:
             return account
     return accounts[0] if len(accounts) == 1 else {}
+
+
+def monthly_report(existing, account_id):
+    """Carry an explicit Flex report through quote refreshes only for its owner."""
+    for account in existing.get('accounts', []):
+        if account_id and account.get('account_id') == account_id and account.get('flex_monthly'):
+            return {'flex_monthly': account['flex_monthly']}
+    return {}
 
 
 def build_flex_account_snapshot(root, existing=None, observed_at=None):
@@ -225,6 +243,8 @@ def build_flex_account_snapshot(root, existing=None, observed_at=None):
         previous = dict(
             _existing_account(existing, item['account_id']) or {}
         )
+        if previous.get('account_id') != item['account_id']:
+            previous.pop('flex_monthly', None)
         base_currency = (
             item['base_currency']
             or str(previous.get('base_currency', '')).strip().upper()
@@ -242,6 +262,10 @@ def build_flex_account_snapshot(root, existing=None, observed_at=None):
             key: round(value, 2)
             for key, value in item['cash_by_currency'].items()
         })
+        change = item['change']
+        if (base_currency == 'EUR' and change and change['start'].endswith('-01')
+                and change['end'] >= (previous.get('flex_monthly') or {}).get('end', '')):
+            previous['flex_monthly'] = change
         accounts.append({
             **previous,
             'account_id': item['account_id']

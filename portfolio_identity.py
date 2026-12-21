@@ -43,3 +43,33 @@ def same_owner(position, order):
     if left['Account'] and right['Account']:
         return left['Account'] == right['Account']
     return not (left['Account_ID'] or left['Account'] or right['Account_ID'] or right['Account'])
+
+
+def link_buy_protection(rows):
+    """Attach a single matching full-size IBKR SELL stop. IDs stay in memory."""
+    from volatility_metrics import positive_number
+
+    def key(row, field):
+        return (text(row.get('_owner')), text(row.get('_client')),
+                text(row.get('Symbol')), text(row.get(field)))
+
+    parents, stops = {}, {}
+    for row in rows:
+        if row['Action'] == 'BUY' and text(row.get('_id')) not in ('', '0'):
+            parents.setdefault(key(row, '_id'), []).append(row)
+        if row['Action'] == 'SELL' and row['OrderType'] in ('STP', 'STP LMT', 'TRAIL'):
+            stops.setdefault(key(row, '_parent'), []).append(row)
+    for identity, buys in parents.items():
+        matches = stops.get(identity, [])
+        if len(buys) != 1 or len(matches) != 1:
+            continue
+        buy, sell = buys[0], matches[0]
+        qty = positive_number(buy['Total_Qty'])
+        stop = positive_number(sell.get('Stop_Price'))
+        if (qty and qty == positive_number(sell['Total_Qty']) and stop
+                and buy.get('Currency') == sell.get('Currency')):
+            buy['Protective_Stop'] = stop
+    for row in rows:
+        for field in ('_owner', '_client', '_id', '_parent'):
+            row.pop(field, None)
+    return rows

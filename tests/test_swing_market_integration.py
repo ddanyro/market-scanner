@@ -88,6 +88,11 @@ def _overview(row):
 
 def test_bvb_separates_market_regime_from_proxy_entry_and_stock_setup():
     rendered, signal = _overview(_proxy(rsi=75))
+    proxy = signal['tvbetetf']
+    assert proxy['price'] == 60 and proxy['rsi'] == 75
+    assert proxy['observed_at']
+    for n in (10, 50, 200):
+        assert proxy[f'sma{n}'] == pytest.approx(np.linspace(40, 60, 220)[-n:].mean())
     assert signal['regime'] == 'FAVORABLE'
     assert signal['research_allowed'] is True
     assert signal['entry_status'] == 'WAIT'
