@@ -9,6 +9,7 @@ const requests = [];
 const notices = [];
 let token = 'expired';
 let denied = false;
+let testFailure = '';
 
 vm.runInNewContext(script, {
     URL, AbortSignal,
@@ -41,6 +42,9 @@ vm.runInNewContext(script, {
         const action = url.split('/').pop();
         const body = JSON.parse(init.body);
         requests.push([action, body.token, body.previous]);
+        if (action === 'test' && testFailure) {
+            return {ok: false, json: async () => ({code: testFailure})};
+        }
         const code = denied ? 'AUTH' : body.token === 'expired' ? 'UNREGISTERED' :
             {register: 'ACTIVE', test: 'ACCEPTED', unregister: 'DISABLED'}[action];
         return {ok: !denied && body.token !== 'expired', json: async () => ({code})};
@@ -59,6 +63,11 @@ async function check() {
     await test.click();
     assert.equal(requests.at(-1)[0], 'test');
     assert.match(notices.pop(), /acceptat/);
+    testFailure = 'TEST_FAILED';
+    await test.click();
+    assert.match(notices.pop(), /testul către Firebase/);
+    assert.equal(button.dataset.active, 'true');
+    testFailure = '';
     denied = true;
     events.visibilitychange();
     await settle();

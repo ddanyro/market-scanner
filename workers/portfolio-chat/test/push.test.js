@@ -78,6 +78,7 @@ test("test push is fixed, device-specific and only retires confirmed UNREGISTERE
   });
   const responses = [
     Response.json({name: "accepted"}),
+    Response.redirect("https://other.example/", 307),
     new Response("Not Found", {status: 404}),
     Response.json({error: {details: [{
       "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError",
@@ -85,8 +86,14 @@ test("test push is fixed, device-specific and only retires confirmed UNREGISTERE
     }]}}, {status: 404}),
   ];
   const sent = [];
+  let authMode = "ok";
   t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(init.redirect, "manual");
+    assert.equal(init.method, "POST");
     if (url === "https://oauth2.googleapis.com/token") {
+      if (authMode === "redirect") return Response.redirect("https://other.example/", 307);
+      if (authMode === "timeout") throw new DOMException("test", "TimeoutError");
+      if (authMode === "failure") throw new TypeError("private details");
       await jwtVerify(init.body.get("assertion"), keys.publicKey, {
         issuer: "test@example.invalid", audience: url,
       });
@@ -97,11 +104,19 @@ test("test push is fixed, device-specific and only retires confirmed UNREGISTERE
   });
   await request("register");
   await request("register", {token: nextToken});
+  for (const [mode, code] of [["redirect", "AUTH_ERROR"], ["timeout", "TEST_TIMEOUT"], ["failure", "TEST_FAILED"]]) {
+    authMode = mode;
+    assert.deepEqual(await (await request("test")).json(), {code});
+    assert.equal(sent.length, 0);
+  }
+  authMode = "ok";
   assert.deepEqual(await (await request("test", {message: "custom"})).json(), {code: "ACCEPTED"});
   assert.equal(sent[0].url, "https://fcm.googleapis.com/v1/projects/test-app/messages:send");
   assert.equal(sent[0].message.token, token);
   assert.equal(sent[0].message.data.kind, "test");
   assert.doesNotMatch(JSON.stringify(sent[0].message), /custom/);
+  assert.deepEqual(await (await request("test")).json(), {code: "FCM_HTTP_307"});
+  assert.equal(records.get(key(token)).status, "active");
   assert.equal((await request("test")).status, 502);
   assert.equal(records.get(key(token)).status, "active");
   assert.equal((await request("test")).status, 410);

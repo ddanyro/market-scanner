@@ -14,20 +14,26 @@ async function subscriptionKey(project, token) {
   return `market-scanner-push/v1/${project}/${hex}.json`;
 }
 
+// The deployed workerd rejects redirect: "error". Never forward credentials
+// on redirects. Both callers require a successful response before continuing.
+function postToGoogle(url, options) {
+  return fetch(url, {
+    ...options, method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
+  });
+}
+
 async function sendTest(account, token) {
   const signingKey = await importPKCS8(account.private_key, "RS256");
   const assertion = await new SignJWT({scope: "https://www.googleapis.com/auth/firebase.messaging"})
     .setProtectedHeader({alg: "RS256", typ: "JWT"})
     .setIssuer(account.client_email).setAudience(OAUTH)
     .setIssuedAt().setExpirationTime("5m").sign(signingKey);
-  const auth = await fetch(OAUTH, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+  const auth = await postToGoogle(OAUTH, {
     body: new URLSearchParams({grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion}),
   });
   const access = auth.ok && (await auth.json()).access_token;
   if (!access) return "AUTH_ERROR";
-  const response = await fetch(`https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+  const response = await postToGoogle(`https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`, {
     headers: {Authorization: `Bearer ${access}`, "Content-Type": "application/json"},
     body: JSON.stringify({message: {
       token,
@@ -100,7 +106,14 @@ export async function pushResponse(request, env, path, cors) {
       return reply("ACTIVE");
     }
     if (current?.status !== "active" || current.token !== input.token) return reply("INACTIVE", 409);
-    const result = await sendTest(account, current.token);
+    let result;
+    try {
+      result = await sendTest(account, current.token);
+    } catch (error) {
+      const code = error?.name === "TimeoutError" ? "TEST_TIMEOUT" : "TEST_FAILED";
+      console.warn(JSON.stringify({event: "firebase_test_failed", code}));
+      return reply(code, 502);
+    }
     if (result === "UNREGISTERED") {
       await store.put(key, JSON.stringify({status: "invalid"}));
       return reply(result, 410);

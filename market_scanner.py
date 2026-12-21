@@ -350,7 +350,8 @@ def _firebase_web_push_html(
                         }},
                         body: JSON.stringify({{project: firebaseProjectId, token, ...options}})
                     }});
-                    const result = await response.json();
+                    const result = await response.json().catch(() => ({{}}));
+                    if (typeof result?.code !== 'string') throw new Error('HTTP_' + response.status);
                     if (!response.ok) throw new Error(result.code || 'UNAVAILABLE');
                     return result.code;
                 }}
@@ -411,11 +412,21 @@ def _firebase_web_push_html(
                                     PERMISSION: 'Permite notificările în setările browserului.',
                                     PROJECT: 'Proiectul Firebase nu corespunde dashboardului.',
                                     UNREGISTERED: 'Firebase a respins abonamentul. Reîncarcă pagina.',
+                                    INACTIVE: 'Abonamentul nu mai este activ. Reîncarcă pagina pentru reînregistrare.',
+                                    DISABLED: 'Alertele sunt dezactivate pe acest dispozitiv. Apasă pe activare.',
+                                    CONFIG: 'Serviciul de notificări nu este configurat pe server.',
+                                    UNAVAILABLE: 'Serverul nu a putut verifica abonamentul. Reîncearcă mai târziu.',
+                                    TEST_TIMEOUT: 'Firebase nu a răspuns la timp. Verifică notificările înainte să repeți testul.',
+                                    TEST_FAILED: 'Serverul nu a putut trimite testul către Firebase. Abonamentul a fost păstrat.',
+                                    TOKEN: 'Browserul nu a furnizat un abonament Firebase valid. Reîncarcă pagina.',
                                     AUTH_ERROR: 'Autentificarea serverului la Firebase a eșuat.'
                                 }};
                                 const http = /^FCM_HTTP_([0-9]{{3}})$/.exec(error.message);
+                                const server = /^HTTP_([0-9]{{3}})$/.exec(error.message);
                                 alert(http ? 'Firebase a răspuns cu HTTP ' + http[1] + '. Abonamentul a fost păstrat.' :
-                                    messages[error.message] || 'Cererea nu a putut fi confirmată. Reîncearcă.');
+                                    server ? 'Serviciul de notificări a returnat un răspuns neașteptat (HTTP ' + server[1] + ').' :
+                                    error.name === 'TimeoutError' ? 'Serviciul de notificări nu a răspuns la timp.' :
+                                    messages[error.message] || 'Nu am putut verifica notificările. Verifică conexiunea și reîncarcă pagina.');
                             }}
                         }} finally {{
                             const active = Boolean(currentToken && Notification.permission === 'granted');
