@@ -1,0 +1,299 @@
+"""Yahoo adjusted OHLCV, 260 sessions through 2026-12-18. No network access."""
+
+from datetime import date, datetime
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import market_utils
+import swing_v2 as v
+import swing_v2_dashboard as dashboard
+import swing_v2_research as research
+from market_scanner_analysis import swing_v2_groups
+
+FIXTURE = Path(__file__).with_name("data") / "swing_v2_20261218.csv.gz"
+DAY = "2026-12-18"
+NOW = datetime.fromisoformat("2026-12-21T10:00:00+02:00")
+
+
+@pytest.fixture(scope="module")
+def prices():
+    frame = pd.read_csv(FIXTURE, parse_dates=["Date"], index_col="Date")
+    return dict(tuple(frame.groupby("Symbol")))
+
+
+@pytest.mark.parametrize("symbol", "AMT GSAT CCI VZ CVNA DRS ATI VST".split())
+def test_regression(prices, symbol):
+    f = v.features(prices[symbol], prices["^GSPC"])
+    assert f["session"] == DAY and "breakout" in f["rules"]
+    assert all(k in f["highs"] for k in ("20", "60", "120", "252", "52w"))
+    assert f["rs"] and f["peaks"] and f["nodes"]
+    ev = v.event_context(json.loads(dashboard.EVENT_FILE.read_text()), symbol, DAY, "USD")
+    plans = v.evaluate(f, dict(regime="FAVORABLE", reason="ok"), "Tech", ev)
+    assert len(plans) == len(f["rules"])
+    for plan in plans:
+        assert 0 <= plan["score"] <= 100 and 0 < plan["coverage"] <= 100
+        assert plan["distance"] >= plan["noise"] - 1e-6 and len(plan["alternatives"]) == 6
+        assert plan["stop"] < plan["entry"]
+        for t in filter(None, plan["targets"]):
+            assert t["rr"] == pytest.approx((t["price"] - plan["entry"]) / plan["distance"])
+            assert t["atr"] == pytest.approx((t["price"] - plan["entry"]) / f["atr"])
+    if symbol == "GSAT":
+        assert f["measured"] > 90 and ev["cap"] == 90
+        assert all(p["verdict"] == "AVOID" for p in plans)
+        assert max(t["price"] for p in plans for t in p["targets"] if t) <= 90
+
+
+def test_unknown_takeover_and_publication_time():
+    event = dict(symbol="TEST", kind="merger", known=DAY, date=DAY, cap=10)
+    assert not v.event_context([event], "TEST", "2026-12-17", "USD")["blocked"]
+    ctx = v.event_context([event], "TEST", DAY, "USD")
+    assert ctx["blocked"] and ctx["cap"] is None
+
+
+def test_short_and_intermediate_priority():
+    e = dict(
+        type="DIVERGENCE",
+        timeframe="SHORT_TERM",
+        confirmation_status="CONFIRMED",
+        age_sessions=1,
+        direction="BEARISH",
+        timestamp=DAY,
+    )
+    data = dict(
+        data_as_of=DAY,
+        available=True,
+        events=[
+            e,
+            dict(e, timeframe="INTERMEDIATE_TERM"),
+            dict(e, direction="BULLISH", timeframe="LONG_TERM"),
+            dict(e, type="VOLUME_CONFIRMATION", direction="BULLISH"),
+        ],
+    )
+    t = v.technical(data, DAY)
+    assert len(t["recent"]) == 3 and t["score"] < 0.5
+    assert not v.technical(data, "2026-12-17")
+
+
+def test_intraday_comparable_hours():
+    index = pd.DatetimeIndex(
+        [
+            f"2026-12-{d} {hour}:00"
+            for d in (10, 11, 14, 15, 16, 17, 18)
+            for hour in ("08", "10", "11", "17")
+        ],
+        tz="America/New_York",
+    )
+    b = pd.DataFrame({"Volume": [100] * 24 + [12, 300, 100, 13]}, index=index)
+    p = v.volume_profile(b, DAY)
+    assert p == dict(pre=12, regular=400, post=13, same_time=2)
+    assert v.event_context([], "ZZ", DAY, "USD")["distorted"]
+
+
+def test_regime_without_breadth_does_not_invent_recovery():
+    m = dict(
+        above50=-0.1,
+        above200=-0.1,
+        above20=-0.01,
+        vol20=0.02,
+        slope50=-0.01,
+        r1=0.01,
+        r3=0.01,
+        r5=0.02,
+        r20=-0.1,
+    )
+    indices = {k: m for k in v.INDICES}
+    vix = dict(level=22, r5=-0.1)
+    assert v.regime(indices, vix, {}, {}, {})[0] == "DEFENSIVE"
+    assert v.regime(indices, vix, {"ad": 0.6}, {"ad": 0.3}, {})[0] == "RECOVERY"
+    assert v.regime({}, vix, {}, {}, {})[0] == "UNKNOWN"
+
+
+def test_wait_avoid_ledger_privacy_and_idempotence(prices):
+    f = v.features(prices["AMT"], prices["^GSPC"])
+    row = dict(
+        Ticker="AMT",
+        History_Ticker="AMT",
+        Currency="USD",
+        Swing_V2=f,
+        Decision="AVOID",
+        Company_Name="<script>",
+        Sector="Technology",
+        Chart_EUR_Per_Native=1,
+    )
+    state = dict(watchlist=[row])
+    market = dict(regime="DEFENSIVE", reason="Trend slab", day=DAY)
+    html, changed = dashboard.generate(state, market, {}, NOW, [], {}, {}, None, True)
+    assert changed and "AVOID" in html and "Trend slab" in html and "<script>" not in html
+    assert "Swing_V2" not in market_utils._lightweight_export_item(row)
+    assert "swing_trial_history" not in state
+    assert not dashboard.generate(state, market, {}, NOW, [], {}, {}, None, True)[1]
+    assert "accounts" not in json.dumps(state["swing_v2_history"])
+    assert research.forward(state)["signals"] > 0
+
+
+def test_sizing_and_monthly_guard():
+    policy = dict(realized=-1800, unrealized_change=-170)
+    account = dict(
+        label="IBKR",
+        base_currency="EUR",
+        stale=False,
+        summary=dict(TotalCashValue=2000, AvailableFunds=2000, NetLiquidation=50000),
+    )
+    snap = dict(account_liquidity=dict(privacy_mode="exact", accounts=[account]))
+    p = dict(
+        symbol="X",
+        sector="A",
+        verdict="BUY NOW",
+        exposure=1,
+        currency="USD",
+        entry=100,
+        maximum=100,
+        stop=95,
+        realistic={"price": 120},
+    )
+
+    def size(config):
+        ctx = dashboard.risk_context(
+            snap, {"USD": 1}, config, {"X": dict(Sector="A", Chart_EUR_Per_Native=1)}, NOW.date()
+        )
+        return dashboard.sizes(p, ctx)
+
+    result = size(policy)
+    assert result and result[0]["risk"] <= 30
+    assert size(dict(policy, target=500000)) == result
+    assert not size(dict(policy, realized=-2000)) and not size({})
+    snap["active_buy_orders"] = [
+        dict(symbol="X", currency="USD", broker="IBKR", quantity=2, effective_order_price=100)
+    ]
+    assert not size(policy)
+
+
+def test_stop_first_and_gap_costs():
+    p = dict(
+        entry=100,
+        stop=95,
+        strategy="breakout",
+        realistic={"price": 110},
+        targets=[{"price": 105}, {"price": 110}],
+        noise=2,
+    )
+    b = [(100, 101, 99, 100), (100, 112, 92, 110), (110, 111, 109, 110)]
+    assert research.simulate(p, b, 3)["r"] < -1
+    b[1] = (90, 112, 89, 110)
+    assert research.simulate(p, b, 3)["r"] < -2
+    assert research.simulate(p, b[:2], 3) is None
+
+
+def test_benchmark_ohlcv_and_forward_pair_agree():
+    value = research.benchmark_return([[100, 110, 90, 100, 999999], [102, 110, 99, 105, 999999]], 0, 1)
+    assert 0 < value < 0.05 and value == research.benchmark_return([[100, 100], [102, 105]], 0, 1)
+
+
+def test_finviz_groups():
+    cells = "1|Technology|2%|3%|4%|5%|6%|7%|12M|1.4|1%|15M"
+    payload = "<table><tr>" + "".join(f"<td>{x}</td>" for x in cells.split("|")) + "</tr></table>"
+    assert swing_v2_groups(payload)["Technology"] == dict(week=0.02, month=0.03, rvol=1.4)
+    assert not swing_v2_groups("Forbidden")
+
+
+def test_tradeville_alternatives_do_not_pool_cash():
+    policy = dict(realized=0, unrealized_change=0)
+    accounts = [
+        dict(
+            label="Tradeville " + name,
+            base_currency="EUR",
+            stale=False,
+            summary=dict(TotalCashValue=cash, AvailableFunds=cash, NetLiquidation=50000),
+        )
+        for name, cash in [("personal", 90), ("company", 200)]
+    ]
+    snap = dict(account_liquidity=dict(privacy_mode="exact", accounts=accounts))
+    ctx = dashboard.risk_context(snap, {"RON": 0.2}, policy, {"X.RO": dict(Sector="A")}, NOW.date())
+    p = dict(
+        symbol="X.RO",
+        sector="A",
+        verdict="BUY ON BREAKOUT",
+        exposure=1,
+        currency="RON",
+        entry=100,
+        maximum=100,
+        stop=95,
+        realistic={"price": 120},
+    )
+    result = dashboard.sizes(p, ctx, {"eligible": True, "position_cap_eur": 1000})
+    assert [a["qty"] for a in result] == [4, 9]
+    assert dashboard.sizes(p, ctx, {"eligible": False}) == []
+
+
+def test_no_future_bar_changes_a_confirmed_setup(prices):
+    stock = prices["DRS"].copy()
+    session = stock.index[-3]
+    before = v.features(stock.loc[:session], prices["^GSPC"])
+    stock.iloc[-1, stock.columns.get_loc("Close")] = 1e4
+    assert v.features(stock.loc[:session], prices["^GSPC"].loc[:session]) == before
+    assert not v.features(stock, prices["^GSPC"])
+
+
+def test_early_resistance_is_not_automatic_veto(prices):
+    f = v.features(prices["VZ"], prices["^GSPC"])
+    f.update(
+        rules=["breakout"],
+        peaks=[100.5, 112],
+        rejects=[],
+        highs={},
+        measured=120,
+        rs=dict(r5=0.05, r20=0.10),
+        price=99,
+        high=100,
+        low=99,
+        ceiling=98,
+        atr=1,
+        rvol=2,
+        vol=0.01,
+        median_range=1,
+    )
+    f["trend"].update(r3=0.02, r5=0.05)
+    ev = v.event_context([], "X", "2026-12-17", "USD")
+    plan = v.evaluate(f, dict(regime="FAVORABLE"), "A", ev)[0]
+    assert plan["targets"][0]["rr"] < 1 and plan["realistic"]["rr"] > 2
+    assert plan["verdict"] == "BUY ON BREAKOUT" and "rezistență apropiată" in str(plan["cautions"])
+    f["rs"]["r5"] = -0.05
+    assert v.evaluate(f, dict(regime="RECOVERY", reason="RS"), "A", ev)[0]["blocked"]
+
+
+def test_tighter_trailing_only_from_next_session():
+    p = dict(
+        entry=100,
+        stop=95,
+        strategy="breakout",
+        realistic={"price": 120},
+        targets=[{"price": 110}, {"price": 120}],
+        noise=2,
+    )
+    bars = [(100, 101, 99, 100), (100, 106, 98, 105), (103, 104, 100, 101)]
+    assert research.simulate(p, bars, 3, trail="1R")["reason"] == "stop"
+    assert research.simulate(p, bars, 3, trail="1.5R")["reason"] == "time"
+
+
+def test_incomplete_forward_universe_is_counted():
+    p = dict(
+        symbol="REMOVED",
+        verdict="BUY ON BREAKOUT",
+        currency="USD",
+        blocked=False,
+        first_seen="2026-12-17T20:00:00",
+        session="2026-12-16",
+        realistic={"price": 150},
+    )
+    report = research.forward(dict(swing_v2_history=[p]))
+    assert report["counts"]["missing_or_unaligned"] == 1
+    assert report["results"] == {}
+
+
+def test_earnings_date_only_available_after_publication():
+    events = research.earnings_records(pd.DataFrame([{"Earnings Date": DAY, "Reported EPS": 1.0}]), "X")
+    assert not v.event_context(events, "X", DAY, "USD")["earnings"]
+    assert v.event_context(events, "X", "2026-12-21", "USD")["earnings"]

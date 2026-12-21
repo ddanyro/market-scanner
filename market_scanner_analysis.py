@@ -297,19 +297,104 @@ def fetch_tvbetetf_holdings(cached=None, request_session=requests):
     return cached if isinstance(cached, dict) else None
 
 
-def fetch_us_sector_rotation(cached=None, ticker_factory=yf.Ticker):
+def swing_v2_groups(content):
+    """Separate sector snapshot; never assume Finviz week/month means 5/20 sessions."""
+    groups = {}
+    for row in BeautifulSoup(content, "html.parser").select("tr"):
+        cells = [c.get_text(strip=True) for c in row.find_all("td", recursive=False)]
+        if len(cells) == 12 and cells[1] == "Financial":
+            cells[1] = "Financial Services"
+        if len(cells) != 12 or cells[1] not in US_SECTOR_ETFS:
+            continue
+        try:
+            groups[cells[1]] = dict(
+                week=float(cells[2].rstrip("%")) / 100,
+                month=float(cells[3].rstrip("%")) / 100,
+                rvol=float(cells[9]),
+            )
+        except ValueError:
+            continue
+    return groups
+
+
+def swing_v2_market(frames, data, previous, now):
+    import swing_v2 as v2
+
+    # Exclude partial sessions independently of time zone of the host.
+    cut = now.date() - datetime.timedelta(days=int(now.hour < 16))
+    clean = {}
+    for symbol, frame in frames.items():
+        if not isinstance(frame.index, pd.DatetimeIndex) or "Close" not in frame:
+            continue
+        rows = frame.loc[frame.index.date <= cut].dropna(subset=["Close"])
+        if not rows.empty:
+            clean[symbol] = rows
+    if "^GSPC" not in clean:
+        return {}
+    day = clean["^GSPC"].index[-1].date()
+    aligned = {k: f for k, f in clean.items() if f.index[-1].date() == day}
+    series = {k: f.Close.to_numpy(float) for k, f in aligned.items()}
+    sectors = {
+        s: (series[k], aligned[k].Volume.to_numpy(float) if "Volume" in aligned[k] else [])
+        for s, k in US_SECTOR_ETFS.items()
+        if k in aligned
+    }
+    breadth = {}
+    if str(data.get("Breadth_Observed_At"))[:10] == str(day):
+        breadth["breadth"] = v2.num(data.get("Breadth_Pct"))
+    tide = data.get("Market_Tide") or {}
+    if str(tide.get("observed_at") or tide.get("fetched_at"))[:10] in (str(day), str(now.date())):
+        for k, a, b in [
+            ("ad", "Advancing", "Declining"),
+            ("highs", "NewHighs", "NewLows"),
+            ("sma50", "SMA50_Above", "SMA50_Below"),
+            ("sma200", "SMA200_Above", "SMA200_Below"),
+        ]:
+            x, y = v2.num(tide.get(a)), v2.num(tide.get(b))
+            if x is not None and y is not None and x + y > 0:
+                breadth[k] = x / (x + y)
+    prior = previous.get("prior", {}) if previous.get("day") == str(day) else previous.get("breadth", {})
+    market = v2.tape(series, sectors, breadth, prior)
+    market.update(
+        day=str(day),
+        prior=prior,
+        observed=str(now),
+        benchmarks={
+            k: {
+                str(d.date()): [float(row.Open), float(row.Close)]
+                for d, row in aligned[k].tail(30).iterrows()
+            }
+            for k in ("SPY", "QQQ")
+            if k in aligned and "Open" in aligned[k]
+        },
+    )
+    try:
+        response = requests.get("https://finviz.com/groups.ashx?g=sector&v=140", timeout=5)
+        if response.status_code == 200:
+            for sector, item in swing_v2_groups(response.text).items():
+                if sector in market["sectors"]:
+                    market["sectors"][sector]["finviz"] = item
+    except requests.RequestException:
+        pass
+    return market
+
+
+def fetch_us_sector_rotation(cached=None, ticker_factory=yf.Ticker, *, research_frames=None):
     """Măsoară rotația SUA față de SPY; păstrează cache-ul dacă datele lipsesc."""
     try:
         histories = {}
         required_tickers = ['SPY'] + list(US_SECTOR_ETFS.values())
-        for ticker in required_tickers + ['QQQ', '^IRX']:
+        extra = ['^GSPC','^NDX','^DJI','^RUT','^VIX'] if research_frames is not None else []
+        for ticker in required_tickers + ['QQQ', '^IRX'] + extra:
             try:
                 history = ticker_factory(ticker).history(
-                    period='6mo', interval='1d', auto_adjust=True
+                    period='1y' if ticker in extra else '6mo', interval='1d', auto_adjust=True
                 )
                 if history is None or history.empty or 'Close' not in history:
                     raise ValueError(f'Istoric indisponibil pentru {ticker}')
                 histories[ticker] = history['Close'].dropna().astype(float)
+                if research_frames is not None:
+                    research_frames[ticker] = history
             except Exception:
                 if ticker in required_tickers:
                     raise

@@ -56,6 +56,8 @@ import instrument_metadata
 import watchlist_delistings
 import shadow_validation
 import swing_trials
+import swing_v2
+import swing_v2_dashboard
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -5417,6 +5419,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'Ticker': ticker,
             'Plan_Version': 2,
             'Swing_Closed_Through': str(completed.index[-1].date()) if not completed.empty else None,
+            'Swing_V2': swing_v2.features(completed, spx_df),
             'Swing_Setups': swing_trials.setups(completed, spx_df, ticker.endswith('.RO')),
             'History_Ticker': ticker,
             'Currency': currency,
@@ -8326,6 +8329,8 @@ def generate_html_dashboard(
                 if (portfolioAi) {
                     portfolioAi.innerHTML = data.portfolio_ai_html || '';
                 }
+                const swingV2 = document.getElementById('swing-v2-container');
+                if (swingV2) swingV2.innerHTML = data.swing_v2_html || '';
                 const buyRecommendations = document.getElementById('buy-recommendations-container');
                 if (buyRecommendations) {
                     buyRecommendations.innerHTML = data.buy_recommendations_html || '';
@@ -9808,8 +9813,9 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
     )
     if tvbetetf_holdings:
         full_state['tvbetetf_holdings'] = tvbetetf_holdings
+    research_frames = {}
     us_sector_rotation = analysis.fetch_us_sector_rotation(
-        cached=(full_state or {}).get('us_sector_rotation')
+        cached=(full_state or {}).get('us_sector_rotation'), research_frames=research_frames
     )
     if us_sector_rotation:
         full_state['us_sector_rotation'] = us_sector_rotation
@@ -10040,6 +10046,33 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         sector_rotation=us_sector_rotation,
         us_market_regime=us_market_regime,
     )
+    v2_html = '<h3>Oportunități Swing V2</h3><p>Date indisponibile.</p>'
+    try:
+        now_v2 = datetime.datetime.now(ZoneInfo('America/New_York'))
+        previous_v2 = full_state.get('swing_v2_market', {})
+        market_v2 = analysis.swing_v2_market(
+            research_frames, swing_data, previous_v2, now_v2
+        ) if research_frames else {}
+        if not market_v2:
+            market_v2 = previous_v2 or {'regime': 'UNKNOWN', 'reason': 'Lipsesc indicii.'}
+        if market_v2.get('day') and (now_v2.date() - datetime.date.fromisoformat(market_v2['day'])).days > 4:
+            market_v2 = {'regime': 'UNKNOWN', 'reason': 'Datele indicilor au expirat.'}
+        today_v2 = now_v2.astimezone(ZoneInfo('Europe/Bucharest'))
+        enriched_v2 = 0
+        if run_mode in ('all','international','watchlist') and not os.environ.get('PYTEST_CURRENT_TEST'):
+            enriched_v2 = swing_v2_dashboard.enrich(full_state, today_v2, yf.Ticker)
+        v2_html, changed_v2 = swing_v2_dashboard.generate(
+            full_state, market_v2, bvb_market_signal, today_v2,
+            analysis._load_calendar_cache(analysis._utc_now_naive()), sizing_snapshot,
+            dashboard_rates, _bvb_liquidity_assessment,
+            persist=run_mode in {'all','international','watchlist','portfolio','ro'},
+        )
+        if changed_v2 or enriched_v2:
+            market_utils.save_state(full_state)
+    except Exception as exc:
+        # Research failures must never prevent the production dashboard from running.
+        print(f"  ⚠ Swing V2 indisponibil ({type(exc).__name__}).")
+
     trial_html = ''
     try:
         trial_signals = {'SUA': international_market_signal, 'România / BVB': bvb_market_signal}
@@ -10470,6 +10503,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         "buying_orders_html": buying_rows_html,
         "selling_orders_html": selling_rows_html,
         "portfolio_ai_html": portfolio_ai_html + swing_trials.portfolio_risk_html(sizing_snapshot),
+        "swing_v2_html": v2_html,
         "buy_recommendations_html": buy_recommendations_html,
         "sparklines": sparkline_data,
         "chart_details": portfolio_detail_data,
@@ -10560,6 +10594,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             </table>
             </div> <!-- End table-container -->
 
+            <div id="swing-v2-container"></div>
             <div id="buy-recommendations-container"></div>
 
             <aside id="portfolio-chat-panel" class="portfolio-chat-panel" aria-hidden="true" aria-label="Asistent AI pentru portofoliu">
@@ -12131,11 +12166,11 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     openMarketDetailWindow({
                         ...detail, status: source,
                         levels: [
-                            {label: 'Intrare STOP', value: entry, color: '#2563eb'},
+                            {label: plan.entryLabel || 'Intrare STOP', value: entry, color: '#2563eb'},
                             {label: 'Stop loss', value: stop, color: '#dc2626'},
                             {label: 'Țintă tehnică', value: Number(plan.target), color: '#15803d'}
-                        ],
-                        riskCalculator: {...detail.riskCalculator, entry, stop, source,
+                        ].filter(level => level.value > 0),
+                        riskCalculator: plan.chartOnly ? null : {...detail.riskCalculator, entry, stop, source,
                                          exposure: Number(plan.exposure)}
                     }, plan.symbol, popup);
                 } catch (error) {

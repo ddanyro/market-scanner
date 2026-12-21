@@ -23,6 +23,7 @@ SYNC_GENERATED_FILES=(
     "analysis/technical_events_validation/technical_events_validation_report.md"
     "analysis/technical_events_validation/timeframe_agreement.csv"
     "analysis/shadow_forward_validation/collection_coverage.json"
+    "analysis/swing_v2/integrity_report.json"
     "analysis/shadow_forward_validation/component_analysis.csv"
     "analysis/shadow_forward_validation/coverage.csv"
     "analysis/shadow_forward_validation/decision_disagreements.csv"
@@ -373,7 +374,7 @@ git_sync_research_finish() {
     for path in "${SYNC_GENERATED_FILES[@]}"; do
         case "$path" in
             */labelled_predictions*|*/event_observations*) continue ;;
-            analysis/shadow_forward_validation/*|analysis/technical_events_validation/*)
+            analysis/shadow_forward_validation/*|analysis/technical_events_validation/*|analysis/swing_v2/*)
                 if git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
                     if [ -e "$path" ]; then
                         git add -- "$path" || return 1

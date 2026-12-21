@@ -36,6 +36,12 @@ HEARTBEAT_SECONDS = float(
 TIMEOUT_SECONDS = float(os.environ.get('SHADOW_MAINTENANCE_TIMEOUT_SECONDS', '3600'))
 
 TASKS = {
+    "swing-v2": {
+        "interval_hours": 24,
+        "command": "swing_v2_research.py",
+        "report": Path("analysis/swing_v2/integrity_report.json"),
+        "label": "Simulare forward Swing V2",
+    },
     "enhanced": {
         "interval_hours": float(
             os.environ.get("SHADOW_FORWARD_INTERVAL_HOURS", "24")
