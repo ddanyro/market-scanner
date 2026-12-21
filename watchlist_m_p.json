@@ -32492,10 +32492,10 @@
     "ATR_14": 57.36,
     "ATR_Native": 61.304993,
     "Analysts": 45,
-    "Ask": 816.0,
-    "Avg_90D_USD_Volume": 27195470940.0,
+    "Ask": 818.0,
+    "Avg_90D_USD_Volume": 27292240915.0,
     "Avg_Volume": 33359485,
-    "Bid": 814.5,
+    "Bid": 817.2,
     "Chart_Dates": [
       "2026-08-13",
       "2026-08-14",
@@ -33322,7 +33322,7 @@
     "Currency": "USD",
     "Daily_Change": -50.0039,
     "Data_Broker": "IBKR",
-    "Date": "2026-12-21 10:19",
+    "Date": "2026-12-21 12:13",
     "Days_To_Earnings": 93,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -33352,9 +33352,6 @@
       "open_52w": 251.5050048828125
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -33374,6 +33371,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "IV_Percentile": 0.15199999511241913,
@@ -33415,8 +33415,8 @@
       }
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-21T08:19:30.185798+00:00",
-    "Market_Data_Observed_At": "2026-12-21T08:18:33+00:00",
+    "Market_Data_Fetched_At": "2026-12-21T10:13:20.627538+00:00",
+    "Market_Data_Observed_At": "2026-12-21T10:12:58+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
@@ -33433,10 +33433,10 @@
     "Options_Eligibility_Reason": "decision_not_buy_or_wait",
     "Options_Score": null,
     "Options_Supported": true,
-    "Pct_To_Target": 59.16,
+    "Pct_To_Target": 58.97,
     "Plan_Version": 2,
-    "Price": 763.5,
-    "Price_Native": 815.01,
+    "Price": 764.41,
+    "Price_Native": 817.9,
     "Quote_Status": "REALTIME",
     "RR_Ratio": 4.02,
     "RSI": 54.7,
@@ -33452,7 +33452,7 @@
     "Smart_Entry_EUR": null,
     "Smart_Reason": null,
     "Smart_Type": null,
-    "Spread_Pct": 0.18399264029438822,
+    "Spread_Pct": 0.09784735812132517,
     "Stop_Loss": 639.7943,
     "Strategy": "Pullback",
     "Target": 1215.1832,
@@ -33464,7 +33464,7 @@
     "Vol_M": null,
     "Vol_W": null,
     "Volume": 69951600,
-    "YTD_Change_IBKR": 529.7759912109375,
+    "YTD_Change_IBKR": 532.6659912109375,
     "_cached_at": 1797829192.3670764,
     "current_decision": "AVOID",
     "enhanced_decision": "AVOID",
