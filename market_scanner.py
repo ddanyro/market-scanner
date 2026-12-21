@@ -8417,7 +8417,10 @@ def generate_html_dashboard(
                     portfolioAi.innerHTML = data.portfolio_ai_html || '';
                 }
                 const swingV2 = document.getElementById('swing-v2-container');
-                if (swingV2) swingV2.innerHTML = data.swing_v2_html || '';
+                if (swingV2) {
+                    swingV2.innerHTML = data.swing_v2_html || '';
+                    initSwingV2(swingV2.querySelector('.swing-v2'));
+                }
                 const buyRecommendations = document.getElementById('buy-recommendations-container');
                 if (buyRecommendations) {
                     buyRecommendations.innerHTML = data.buy_recommendations_html || '';
@@ -12145,6 +12148,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             const watchlistDetailEndpoint = {watchlist_detail_endpoint_json};
     """
 
+    with open(os.path.join(os.path.dirname(__file__), 'swing_v2_ui.js'), encoding='utf-8') as js:
+        html_footer += js.read()
     with open(os.path.join(os.path.dirname(__file__), 'risk_calculator.js'), encoding='utf-8') as js:
         html_footer += js.read()
     html_footer += """

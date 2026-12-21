@@ -1,6 +1,6 @@
 """Swing V2 research panel. Account-dependent outputs only enter the protected portfolio."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from html import escape
 import json
 import math
@@ -325,104 +325,238 @@ def text(x):
     return escape(str(x or "—"))
 
 
-def card(p, allocations):
-    f = p["features"]
-    r = p["rotation"]
-    te = p["technical"]
-    label = model.LABELS[p["strategy"]]
-    score = p["score"]
-    status = p["verdict"]
+GROUPS = {
+    "buy": "Intrări",
+    "watch": "De urmărit",
+    "blocked": "Blocate",
+    "avoid": "De evitat",
+}
+VERDICTS = {
+    "BUY NOW": "Intrare acum",
+    "BUY ON BREAKOUT": "La depășire",
+    "BUY ON RETEST": "La retestare",
+    "BUY ON PULLBACK": "La retragere",
+    "WATCH": "De urmărit",
+    "AVOID": "De evitat",
+}
+REGIME_LABELS = {
+    "FAVORABLE": "Favorabilă", "SELECTIVE": "Selectivă", "DEFENSIVE": "Defensivă",
+    "PANIC": "Panică", "RECOVERY": "În revenire", "OVEREXTENDED": "Supraîncălzită",
+    "UNKNOWN": "Date insuficiente",
+}
+SCORE_LABELS = {
+    "setup": "Configurație", "relative": "Forță relativă", "reward": "Câștig / risc",
+    "events": "Semnale tehnice", "volume": "Volum", "sector": "Sector",
+    "regime": "Piață", "catalyst": "Catalizatori", "execution": "Execuție",
+}
+
+
+def _group(p):
+    if p["blocked"]:
+        return "blocked"
+    return {"WATCH": "watch", "AVOID": "avoid"}.get(p["verdict"], "buy")
+
+
+def _price(value):
+    return fmt(value, 4).rstrip("0").rstrip(",") if not num_is_missing(value) else "—"
+
+
+def _quote_time(raw):
+    try:
+        stamp = datetime.fromisoformat(str(raw))
+    except ValueError:
+        return str(raw or "—")
+    if len(str(raw)) == 10:
+        return stamp.strftime("%d.%m.%Y")
+    return stamp.strftime("%d.%m.%Y, %H:%M %Z").strip()
+
+
+def _metrics(items):
+    return '<dl class="v2-metrics">' + "".join(
+        f"<div><dt>{text(key)}</dt><dd>{text(value)}</dd></div>" for key, value in items
+    ) + "</dl>"
+
+
+def _explanation(p):
+    # Describe existing verdicts. Never infer a new verdict from the score.
+    if p["blocked"]:
+        return {
+            "RECOVERY": "Forță relativă insuficientă în revenire",
+            "UNKNOWN": "Date de piață insuficiente",
+            "DEFENSIVE": "Piață defensivă",
+            "PANIC": "Panică în piață",
+        }.get(p["regime"], "Filtrul pieței blochează intrarea")
+    if p["verdict"] == "AVOID":
+        if "Distanța structurală la stop depășește 10%" in p["cautions"]:
+            return "Stop la peste 10% de intrare"
+        return "Eveniment corporativ cu risc"
+    if p["verdict"] == "WATCH":
+        if "Ținta realistă nu confirmă 2R" in p["cautions"]:
+            return "Câștig sub dublul riscului" if p["realistic"] else "Lipsește o țintă realistă"
+        if "Lipsește reperul de forță relativă" in p["cautions"]:
+            return "Forță relativă neconfirmată"
+        if p["strategy"] == "breakout" and "Volum potențial distorsionat" in p["cautions"]:
+            return "Volumul nu confirmă depășirea"
+        return "Confirmare insuficientă"
+    return {
+        "BUY NOW": "Condiții de intrare îndeplinite",
+        "BUY ON BREAKOUT": "Așteaptă depășirea nivelului de intrare",
+        "BUY ON RETEST": "Așteaptă retestarea nivelului depășit",
+        "BUY ON PULLBACK": "Așteaptă retragerea prețului",
+    }.get(p["verdict"], "")
+
+
+def _technical_details(p):
+    f, rotation, te = p["features"], p["rotation"], p["technical"]
+    profile = p["profile"]
+    sector = _metrics([
+        ("Sector", p["sector"]), ("Rotație", rotation.get("phase")),
+        ("Față de indice · 20 ședințe", pct((f.get("rs") or {}).get("r20"))),
+        ("Față de sector · 20 ședințe", pct(p["stock_sector"])),
+        ("Sector vs. S&P 500", pct(rotation.get("relative"))),
+        ("Sector · 1 / 5 / 20 ședințe", " / ".join(pct(rotation.get(k)) for k in ("r1", "r5", "r20"))),
+        ("Accelerare sector", pct(rotation.get("acceleration"))),
+        ("Volum sector", fmt(rotation.get("rvol"))),
+        ("Volum Finviz Groups", fmt(rotation.get("finviz", {}).get("rvol"))),
+        ("Volum vs. mediana pe 20 ședințe", fmt(f["rvol"]) + "×"),
+        ("Volum la aceeași oră", fmt(profile.get("same_time"))),
+        ("Înainte / în sesiune / după", " / ".join(fmt(profile.get(k), 0) for k in ("pre", "regular", "post"))),
+    ])
+    levels = _metrics([
+        *[(f"Maxim {k} ședințe", _price(f["highs"].get(k))) for k in ("20", "60", "120", "252")],
+        ("Maxim 52 săptămâni", _price(f["highs"].get("52w"))),
+        ("Proiecție brută, fără plafon contractual", _price(f["measured"])),
+        ("Minime locale", " · ".join(map(_price, f["lows"][-5:]))),
+        ("Maxime locale", " · ".join(map(_price, f["peaks"]))),
+        ("Respingeri", " · ".join(map(_price, f["rejects"]))),
+        ("Zone de volum estimate", " · ".join(map(_price, f["nodes"]))),
+    ])
+    stops = {"structural": "Structural", "buffered": "Cu marjă"}
+    alternatives = _metrics([(stops.get(k, k.replace("ATR", " ATR")), _price(v))
+                             for k, v in p["alternatives"].items()])
+    components = _metrics([(SCORE_LABELS.get(k, k), pct(v)) for k, v in p["parts"].items()])
+    return f"""
+    <details class="v2-fold"><summary>Semnale tehnice, sector și volum</summary>
+      <p><b>Technical Events</b> · {text(' · '.join(te.get('horizons', [])))}</p>
+      <p>{text(' · '.join(te.get('recent', [])))}</p>{sector}</details>
+    <details class="v2-fold"><summary>Niveluri tehnice și stopuri alternative</summary>
+      {levels}<h5>Stopuri simulate în {text(p['currency'])}</h5>{alternatives}</details>
+    <details class="v2-fold"><summary>Componentele scorului</summary>
+      <p>Fiecare componentă este afișată înainte de ponderare. Linia indică date indisponibile.</p>
+      {components}</details>"""
+
+
+def card(p, allocations, sizing_note=""):
+    f, te = p["features"], p["technical"]
+    label, status = model.LABELS[p["strategy"]], p["verdict"]
+    symbol, currency = text(p["symbol"]), text(p["currency"])
+    group = _group(p)
+    badge = "Blocat" if p["blocked"] else VERDICTS.get(status, status)
+    if p["blocked"] and status == "AVOID":
+        badge = "Blocat · De evitat"
     confidence = (
         "scăzută" if p["coverage"] < 70 or not te or p["blocked"] or not p["profile"] else "medie"
     )
-    target = p["realistic"] or next((t for t in p["targets"] if t), None)
-    targets = "".join(
-        (
-            f'<tr><td>TP{i}</td><td>{fmt(t["price"],4)}</td><td>{fmt(t["rr"])}</td>'
-            f'<td>{fmt(t["atr"])}</td><td>{text(t["basis"])}</td></tr>'
-            if t
-            else f'<tr><td>TP{i}</td><td colspan="4">Fără nivel distinct confirmat</td></tr>'
-        )
-        for i, t in enumerate(p["targets"], 1)
-    )
+    realistic = p["realistic"]
+    target = realistic or next((t for t in p["targets"] if t), None)
+
+    def brief(value):
+        return fmt(value) if currency == "USD" and value >= 10 else _price(value)
+
+    price = brief(realistic["price"]) if realistic else "—"
+    rr = fmt(realistic["rr"]) if realistic else "—"
     chart_only = not status.startswith("BUY")
     caption = "Grafic scenariu" if chart_only else "Grafic și calculator"
-    button = (
-        f'<button data-entry-label="Intrare simulată" data-chart-only="{1 if chart_only else ""}" type="button" data-symbol="{text(p["symbol"])}" data-currency="{text(p["currency"])}" '
+    chart = (
+        f'<button class="v2-chart" title="{caption}" aria-label="{caption} pentru {symbol}" '
+        f'data-entry-label="Intrare simulată" data-chart-only="{1 if chart_only else ""}" type="button" '
+        f'data-symbol="{symbol}" data-currency="{currency}" '
         f'data-entry="{p["entry"]:.8f}" data-stop="{p["stop"]:.8f}" data-target="{target["price"] if target else ""}" '
-        f'data-exposure="{p["exposure"]}" data-status="{status}" data-strategy="{label}" '
-        f'onclick="openSwingDetail(this)">{caption}</button>'
+        f'data-exposure="{p["exposure"]}" data-status="{text(status)}" data-strategy="{text(label)}" '
+        f'onclick="event.preventDefault(); openSwingDetail(this)">{symbol} <span aria-hidden="true">↗</span></button>'
     )
+    targets = []
+    for i, t in enumerate(p["targets"], 1):
+        if not t:
+            targets.append(f'<tr><td>TP{i}</td><td colspan="4">Fără nivel distinct confirmat</td></tr>')
+            continue
+        selected = t == realistic
+        targets.append(
+            f'<tr class="{"v2-selected" if selected else ""}"><td>TP{i}</td>'
+            f'<td>{_price(t["price"])}</td><td>{fmt(t["rr"])}</td><td>{fmt(t["atr"])}</td>'
+            f'<td>{text(t["basis"])}{" · realistă" if selected else ""}</td></tr>'
+        )
     cash = "".join(
-        f'<p>{text(a["account"])} · {a["qty"]} acț. · capital {fmt(a["capital"])} € · '
-        f'risc {fmt(a["risk"])} € · profit potențial {fmt(a["profit"])} €</p>'
-        for a in allocations
+        f'<h5>{text(a["account"])}</h5>' + _metrics([
+            ("Acțiuni", str(a["qty"])), ("Capital", fmt(a["capital"]) + " €"),
+            ("Risc", fmt(a["risk"]) + " €"), ("Profit potențial", fmt(a["profit"]) + " €"),
+        ]) for a in allocations
     )
     if not cash:
-        cash = "<p>Fără cantitate propusă. Verifică verdictul, datele contului, corelația și limitele de risc.</p>"
+        reason = "Scenariul nu are verdict de cumpărare." if chart_only else (
+            sizing_note or "Verifică soldul, limitele, corelația și datele disponibile."
+        )
+        cash = f'<p>Fără cantitate propusă. {text(reason)}</p>'
     rs = f.get("rs") or {}
-    profile = p["profile"]
-    events = " · ".join(te.get("recent", []))
-    highs = " · ".join(f'{k} = {fmt(f["highs"].get(k))}' for k in ("20", "60", "120", "252", "52w"))
-    reasons = [
-        label,
-        "RS pozitivă pe 5 și 20 ședințe" if min(rs.get("r5", 0), rs.get("r20", 0)) > 0 else "",
-        "volum peste mediană" if f["rvol"] > 1 else "",
-        r.get("phase", ""),
-    ]
+    reasons = [label]
+    if min(rs.get("r5", 0), rs.get("r20", 0)) > 0:
+        reasons.append("Forță relativă pozitivă la 5 și 20 de ședințe")
+    if f["rvol"] > 1:
+        reasons.append("Volum peste mediană")
+    if p["rotation"].get("phase"):
+        reasons.append("Sector · " + p["rotation"]["phase"])
     risk_text = (
-        f'Tradeville · stop fix manual {fmt(p["stop"],4)}'
-        if p["currency"] == "RON"
-        else f'IBKR · trailing inițial {fmt(p["stop_pct"])}%'
+        f'Tradeville · stop fix manual la {_price(p["stop"])}'
+        if currency == "RON" else f'IBKR · trailing inițial de {fmt(p["stop_pct"])}%'
     )
     viewed_max = (
-        fmt(p["maximum"], 4) if p["maximum"] and p["maximum"] >= p["entry"] else "fără spațiu la 2R"
+        _price(p["maximum"]) if p["maximum"] and p["maximum"] >= p["entry"] else "Fără spațiu la 2R"
     )
-    return f"""<details class="v2-item"><summary><strong>{text(p['symbol'])}</strong> · {text(p['company'])}
-    · {label} · <b>{status}</b> · {fmt(score,1)}/100 · {p['regime']}</summary>
-    <p>{text(' · '.join(filter(None,reasons)))} · V1 scanner {text(p['decision'])}</p>
-    <p>{text(' · '.join(p['cautions']))}</p>
-    <p>Acoperire scor {p['coverage']}% · încredere {confidence} · cotație {text(p['timestamp'])}
-    · {fmt(p['current'],4)} {p['currency']} · ședință analizată {p['session']}</p>
-    <p>Intrare simulată <b>{fmt(p['entry'],4)}</b> · maxim la 2R {viewed_max}
-    · stop <b>{fmt(p['stop'],4)}</b> ({fmt(p['stop_pct'])}% / {fmt(p['stop_atr'])} ATR)
-    · ATR14 {fmt(f['atr'],4)}</p>
-    <p>{risk_text} · invalidare sub {fmt(p['invalid'],4)} · teste de strângere de la
-    {fmt(p['tighten'][0],4)} (1R) sau {fmt(p['tighten'][1],4)} (1,5R), din ședința următoare.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Țintă</th><th>{p['currency']}</th>
-    <th>R/R</th><th>ATR</th><th>Bază</th></tr></thead><tbody>{targets}</tbody></table></div>
-    {cash}{button}
-    <p>{text(p['sector'])} · acțiune vs. reper 20 ș. {pct(rs.get('r20'))} · vs. sector {pct(p['stock_sector'])}
-    · sector vs. SPX {pct(r.get('relative'))} · 1/5/20 ș. {pct(r.get('r1'))} / {pct(r.get('r5'))} / {pct(r.get('r20'))}
-    · accelerare {pct(r.get('acceleration'))} · volum sector {fmt(r.get('rvol'))} · Finviz Groups {fmt(r.get('finviz',{}).get('rvol'))}</p>
-    <p>Volum / mediană 20 ș. {fmt(f['rvol'])} · la aceeași oră {fmt(profile.get('same_time'))}
-    · pre / regular / post {fmt(profile.get('pre'),0)} / {fmt(profile.get('regular'),0)} / {fmt(profile.get('post'),0)}</p>
-    <p>Technical Events · semnal / structură · {text(' · '.join(te.get('horizons',[])))}<br>{text(events)}</p>
-    <details><summary>Niveluri și componentele scorului</summary>
-    <p>Maxime · {highs} · proiecție brută fără ajustări contractuale {fmt(f['measured'])}</p>
-    <p>Minime locale · {', '.join(map(fmt,f['lows'][-5:]))}<br>Maxime locale · {', '.join(map(fmt,f['peaks']))}<br>Respingeri · {', '.join(map(fmt,f['rejects']))}
-    <br>Zone de volum estimate din prețul tipic zilnic · {', '.join(map(fmt,f['nodes']))}</p>
-    <p>{' · '.join(k+' '+fmt(v,4) for k,v in p['alternatives'].items())}</p>
-    <p>{' · '.join(k+' '+pct(v) for k,v in p['parts'].items())}</p></details></details>"""
+    meta = _metrics([
+        ("Preț curent", _price(p["current"]) + " " + currency),
+        ("Intrare simulată", _price(p["entry"])),
+        ("Stop inițial", _price(p["stop"])),
+        ("Intrare maximă la 2R", viewed_max),
+        ("Invalidare sub", _price(p["invalid"])),
+        ("Distanță până la stop", f'{fmt(p["stop_pct"])}% · {fmt(p["stop_atr"])} ATR'),
+        ("ATR (14)", _price(f["atr"])),
+        ("Piață", REGIME_LABELS.get(p["regime"], p["regime"])),
+        ("Acoperire scor", str(p["coverage"]) + "%"), ("Încredere", confidence),
+        ("Cotație", _quote_time(p["timestamp"])), ("Ședință analizată", _quote_time(p["session"])),
+    ])
+    def bullets(items):
+        return "".join(f"<li>{text(item)}</li>" for item in items)
+
+    return f"""<details class="v2-item" data-group="{group}" data-market="{'BVB' if currency == 'RON' else 'SUA'}"
+        data-search="{symbol} {text(p['company'])} {text(label)}">
+      <summary class="v2-row">
+        <span class="v2-company">{chart}<small>{text(p['company'])}</small></span>
+        <span class="v2-status"><b class="v2-badge">{text(badge)}</b><small>{text(_explanation(p))}</small></span>
+        <span class="v2-strategy">{text(label)}<small>{currency}</small></span>
+        <span data-label="Intrare">{brief(p['entry'])}</span>
+        <span data-label="Stop">{brief(p['stop'])}</span>
+        <span data-label="Țintă">{price}</span>
+        <span data-label="R/R">{rr}</span>
+        <span class="v2-score" data-label="Scor">{fmt(p['score'],1)}</span>
+        <span class="v2-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="v2-body">
+        <p><b>{symbol} · V2 {text(status)}</b> &nbsp; · &nbsp; Scanner principal {text(p['decision'])}</p>
+        <div class="v2-reasons"><div><h5>De ce apare</h5><ul>{bullets(reasons)}</ul></div>
+        <div><h5>Riscuri și avertismente</h5><ul>{bullets(p['cautions'] or ['Fără avertismente suplimentare'])}</ul></div></div>
+        {meta}
+        <h5>Ținte în {currency}</h5>
+        <table><thead><tr><th>Nivel</th><th>Preț</th><th>R/R</th><th>ATR</th><th>Bază</th></tr></thead>
+        <tbody>{''.join(targets)}</tbody></table>
+        <p>1R este distanța dintre intrare și stop. R/R arată cât poți câștiga pentru fiecare unitate riscată.</p>
+        <h5>{risk_text}</h5>
+        <p>Simulăm un stop mai strâns din ședința următoare atingerii nivelului
+        {_price(p['tighten'][0])} (1R) sau {_price(p['tighten'][1])} (1,5R).</p>
+        {cash}{_technical_details(p)}
+      </div></details>"""
 
 
-def panel(plans, stats, market, ctx, assess):
-    sections = []
-    for blocked in (False, True):
-        items = [p for p in plans if p["blocked"] == blocked]
-        if not items:
-            continue
-        title = "Blocate de piață sau date insuficiente" if blocked else "Evaluări independente"
-        sections.append(f"<h4>{title} · {len(items)}</h4>")
-        for i, p in enumerate(items):
-            if i == 5:
-                sections.append("<details><summary>Restul scenariilor</summary>")
-            liquidity = assess(ctx["rows"][p["symbol"]]) if p["currency"] == "RON" else None
-            sections.append(card(p, sizes(p, ctx, liquidity)))
-        if len(items) > 5:
-            sections.append("</details>")
-    if not plans:
-        sections.append("<p>Niciun scenariu evaluabil în datele curente.</p>")
+def _market_details(market, stats):
     indicators = []
     for name, t in market.get("indices", {}).items():
         changes = " / ".join(pct(t.get("r" + str(n))) for n in (1, 3, 5, 20))
@@ -433,35 +567,93 @@ def panel(plans, stats, market, ctx, assess):
         )
     vix = market.get("vix", {})
     breadth = market.get("breadth", {})
-    return f"""<section class="swing-v2"><style>
-    .swing-v2{{margin:20px 0;padding:18px;border:1px solid #cbd5e1;border-radius:15px}}
-    .swing-v2 table{{width:100%;font-variant-numeric:tabular-nums}}
-    .swing-v2 summary{{cursor:pointer;padding:10px 0;line-height:1.55}}
-    .swing-v2 .v2-item{{border-top:1px solid #cbd5e1}}
-    .swing-v2 p{{line-height:1.55;overflow-wrap:anywhere}}
-    .swing-v2 button{{background:#5140b6;color:white;padding:9px 14px;border:0;border-radius:9px;cursor:pointer}}
-    </style><h3>Oportunități Swing V2</h3>
-    <p>Exclusiv simulare · scorul nu exprimă probabilitatea de câștig. Nicio comandă către broker.</p>
-    <p>SUA · <b>{text(market.get('regime'))}</b> · {text(market.get('reason'))}
-    · indici {len(market.get('indices',{}))}/4 · indicatori de participare {sum(x is not None for x in market.get('breadth',{}).values())}/5</p>
-    <details><summary>Indicii și participarea pieței · {text(market.get('day'))}</summary>
-    <div style="overflow-x:auto"><table><thead><tr><th>Indice</th><th>1 / 3 / 5 / 20 ș.</th>
-    <th>Față de SMA20 / 50 / 200</th><th>Pantă pe 5 ș.</th></tr></thead>
-    <tbody>{''.join(indicators)}</tbody></table></div>
-    <p>VIX {fmt(vix.get('level'))} · schimbare la 5 ședințe {pct(vix.get('r5'))}
-    · participare {fmt(breadth.get('breadth'))}% · în creștere {pct(breadth.get('ad'))}
-    · maxime din totalul extremelor {pct(breadth.get('highs'))}
-    · peste SMA50 / SMA200 {pct(breadth.get('sma50'))} / {pct(breadth.get('sma200'))}</p></details>
-    <p>{len(plans)} scenarii pe {len({p['symbol'] for p in plans})} simboluri.
-    {stats['scanned']} simboluri evaluate · {stats['missing']} fără istoric V2 · {stats['stale']} vechi.
-    Reper SUA S&amp;P 500, BVB TVBETETF. Sursele de evenimente pot fi incomplete.</p>
-    <details><summary>Buget lunar și dimensionare</summary>
-    <p>P&amp;L lunar {fmt(ctx['pnl'])} € · obiectiv {fmt(ctx['target'])} € · limită {fmt(ctx['limit'])} €
-    · toleranță suplimentară {fmt(ctx['tolerance'])} € exclusă din buget · risc disponibil {fmt(ctx['room'])} €.
-    Fiecare dimensionare este o alternativă independentă, la prețul maxim, cu stres valutar {pct(ctx['fx_shock'])}.</p>
-    <p>Risc la stopuri {fmt(ctx['risk'])} € · ordine în așteptare {fmt(ctx['reserved'])} €
-    · buget de bază {fmt(ctx['budget'])} € · conturi cu sold verificat {len(ctx['accounts'])}</p>
-    <p>{text(' · '.join(ctx['errors']))}</p></details>{''.join(sections)}</section>"""
+    metrics = _metrics([
+        ("VIX", fmt(vix.get("level"))), ("VIX · 5 ședințe", pct(vix.get("r5"))),
+        ("Participare", fmt(breadth.get("breadth")) + "%" if breadth.get("breadth") is not None else "—"),
+        ("În creștere", pct(breadth.get("ad"))), ("Maxime din totalul extremelor", pct(breadth.get("highs"))),
+        ("Peste SMA50 / SMA200", pct(breadth.get("sma50")) + " / " + pct(breadth.get("sma200"))),
+    ])
+    return f"""<details class="v2-fold"><summary>Piața SUA și calitatea datelor</summary>
+    <p>{text(market.get('day'))} · {text(market.get('regime'))} · {text(market.get('reason'))}</p>
+    <p>Indici disponibili {len(indicators)}/4 · Indicatori de participare {sum(x is not None for x in breadth.values())}/5</p>
+    <div class="v2-scroll"><table><thead><tr><th>Indice</th><th>1 / 3 / 5 / 20 ședințe</th>
+    <th>Față de SMA20 / 50 / 200</th><th>Pantă pe 5 ședințe</th></tr></thead>
+    <tbody>{''.join(indicators)}</tbody></table></div>{metrics}
+    <p>{stats['scanned']} simboluri evaluate · {stats['missing']} fără istoric V2 · {stats['stale']} cu date vechi.</p>
+    <p>Reperele sunt S&amp;P 500 pentru SUA și TVBETETF pentru BVB. Sursele de evenimente pot fi incomplete.</p></details>"""
+
+
+def _budget_details(ctx):
+    metrics = _metrics([
+        ("P&L lunar", fmt(ctx["pnl"]) + " €" if ctx["pnl"] is not None else "—"),
+        ("Obiectiv", fmt(ctx["target"]) + " €" if ctx["target"] is not None else "—"),
+        ("Limită lunară", fmt(ctx["limit"]) + " €"),
+        ("Toleranță exclusă din buget", fmt(ctx["tolerance"]) + " €"),
+        ("Risc la stopuri", fmt(ctx["risk"]) + " €"),
+        ("Risc ordine în așteptare", fmt(ctx["reserved"]) + " €" if ctx["reserved"] is not None else "—"),
+        ("Buget de bază", fmt(ctx["budget"]) + " €"),
+        ("Risc disponibil", fmt(ctx["room"]) + " €"),
+    ])
+    errors = f"<p>{text(' · '.join(ctx['errors']))}</p>" if ctx["errors"] else ""
+    return f"""<details class="v2-fold"><summary>Buget lunar și cantități</summary>{errors}{metrics}
+    <p>Conturi cu sold verificat · {len(ctx['accounts'])}. Fiecare cantitate este simulată separat,
+    la prețul maxim de intrare, cu o variație valutară adversă de {pct(ctx['fx_shock'])}.</p></details>"""
+
+
+def panel(plans, stats, market, ctx, assess):
+    counts = {key: 0 for key in GROUPS}
+    cards = []
+    note = " · ".join(ctx["errors"])
+    if not note and not ctx["room"]:
+        note = "Bugetul de risc disponibil este zero."
+    elif not note and not ctx["accounts"]:
+        note = "Lipsește un sold verificat."
+    for p in plans:
+        counts[_group(p)] += 1
+        liquidity = assess(ctx["rows"][p["symbol"]]) if p["currency"] == "RON" else None
+        cards.append(card(p, sizes(p, ctx, liquidity), note))
+    immediate = sum(p["verdict"] == "BUY NOW" for p in plans)
+    conditional = counts["buy"] - immediate
+    headline = ("Nicio intrare imediată" if not immediate else
+                "O intrare imediată" if immediate == 1 else f"{immediate} intrări imediate")
+    if conditional:
+        headline += (" · O intrare condiționată" if conditional == 1
+                     else f" · {conditional} intrări condiționate")
+    if not plans:
+        headline = "Niciun scenariu evaluabil în datele curente"
+    regime = market.get("regime", "UNKNOWN")
+    default = next((key for key in GROUPS if counts[key]), "all")
+    filters = "".join(
+        f'<button type="button" data-filter="{key}" aria-pressed="{str(key == default).lower()}">'
+        f'{label} <span>{counts.get(key, len(plans))}</span></button>'
+        for key, label in {**GROUPS, "all": "Toate"}.items()
+    )
+    tools = f"""<div class="v2-tools">
+      <div class="v2-filters" role="group" aria-label="Filtrează scenariile">{filters}</div>
+      <div class="v2-search">
+        <input type="search" aria-label="Caută în scenarii" placeholder="Simbol, companie sau strategie">
+        <select aria-label="Filtrează piața"><option value="">Toate piețele</option>
+          <option>SUA</option><option>BVB</option></select>
+      </div></div>
+      <div class="v2-row v2-head" aria-hidden="true"><span>Acțiune</span><span>Verdict și motiv</span>
+        <span>Strategie</span><span>Intrare</span><span>Stop</span><span>Țintă</span><span>R/R</span><span>Scor</span></div>
+      <p class="v2-empty" hidden>Niciun scenariu pentru selecția curentă.</p>
+      {''.join(cards)}
+      <div class="v2-foot"><span aria-live="polite"></span>
+      <button type="button" data-less hidden>Restrânge</button>
+      <button type="button" data-more hidden>Arată mai multe</button></div>
+      <p class="v2-help">Apasă simbolul pentru grafic sau rândul pentru detalii.
+      Fiecare strategie are propria țintă realistă și propriul raport câștig/risc (R/R).</p>""" if plans else ""
+    css = Path(__file__).with_name("swing_v2.css").read_text(encoding="utf-8")
+    return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
+    <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
+      <span>Piața SUA · <b>{text(REGIME_LABELS.get(regime, regime))}</b></span></div>
+    <div class="v2-intro"><strong>{headline}</strong>
+      <span>{len(plans)} scenarii · {len({p['symbol'] for p in plans})} simboluri</span></div>
+    {tools}
+    <div class="v2-info">{_market_details(market, stats)}{_budget_details(ctx)}</div>
+    <p class="v2-help">Scorul din 100 măsoară calitatea scenariului. Nu reprezintă șansa de câștig.
+    Simularea este independentă de recomandări și nu trimite ordine.</p></section>"""
 
 
 def enrich(state, now, factory, budget=8):

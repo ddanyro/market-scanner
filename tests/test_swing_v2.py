@@ -297,3 +297,64 @@ def test_earnings_date_only_available_after_publication():
     events = research.earnings_records(pd.DataFrame([{"Earnings Date": DAY, "Reported EPS": 1.0}]), "X")
     assert not v.event_context(events, "X", DAY, "USD")["earnings"]
     assert v.event_context(events, "X", "2026-12-21", "USD")["earnings"]
+
+
+def test_v2_panel_preserves_scenarios_chart_data_and_order(prices):
+    from copy import deepcopy
+    from bs4 import BeautifulSoup
+
+    row = dict(Ticker="AMT", History_Ticker="AMT", Currency="USD",
+               Company_Name='A & B "Corp" <script>', Decision="WAIT", Sector="Tech",
+               Swing_V2=v.features(prices["AMT"], prices["^GSPC"]))
+    market = dict(day=DAY, regime="FAVORABLE", reason="Test")
+    plans, stats = dashboard.collect(dict(watchlist=[row]), market, {}, NOW)
+    sample = plans[0]
+    cases = [
+        dict(sample, verdict="BUY NOW", blocked=False),
+        dict(sample, verdict="BUY ON RETEST", blocked=False),
+        dict(sample, verdict="WATCH", blocked=False, realistic=None),
+        dict(sample, verdict="AVOID", blocked=True, regime="DEFENSIVE", cautions=["Piață slabă"]),
+        dict(sample, verdict="AVOID", blocked=False),
+    ]
+    before = deepcopy(cases)
+    ctx = dashboard.risk_context({}, {}, {}, {"AMT": row}, NOW.date())
+    html = dashboard.panel(cases, stats, market, ctx, None)
+    assert cases == before
+    soup = BeautifulSoup(html, "html.parser")
+    assert not soup.select("script")
+    assert "O intrare imediată · O intrare condiționată" in soup.get_text()
+    assert soup.select_one('button[aria-pressed="true"]')["data-filter"] == "buy"
+    rows = soup.select(".v2-item")
+    assert [item["data-group"] for item in rows] == ["buy", "buy", "watch", "blocked", "avoid"]
+    assert "Blocat · De evitat" in rows[3].get_text() and "Piață slabă" in rows[3].get_text()
+    assert rows[2].select_one('[data-label="Țintă"]').text == "—"
+    assert rows[2].select_one('[data-label="R/R"]').text == "—"
+    for plan, item in zip(cases, rows):
+        button = item.select_one("button.v2-chart")
+        assert button["data-status"] == plan["verdict"]
+        assert button["data-symbol"] == "AMT"
+        assert bool(button["data-chart-only"]) == (not plan["verdict"].startswith("BUY"))
+        assert float(button["data-entry"]) == pytest.approx(plan["entry"])
+        assert float(button["data-stop"]) == pytest.approx(plan["stop"])
+        assert len(item.select("tbody tr")) == 3
+        assert len(item.select(".v2-fold")) == 3
+    assert "P&L lunar incomplet" in soup.get_text()
+
+
+def test_v2_empty_and_romanian_display(prices):
+    from bs4 import BeautifulSoup
+
+    ctx = dashboard.risk_context({}, {}, {}, {}, NOW.date())
+    html = dashboard.panel([], dict(scanned=0, missing=10, stale=2), {}, ctx, None)
+    assert "Niciun scenariu evaluabil" in html and "10 fără istoric" in html
+    assert 'class="v2-tools"' not in html
+    row = dict(Ticker="TEST.RO", History_Ticker="TEST.RO", Currency="RON", Sector="Tech",
+               Swing_V2=v.features(prices["AMT"], prices["^GSPC"]))
+    plans, _ = dashboard.collect(dict(watchlist=[row]), {}, dict(regime="SELECTIVE", reason="Test"), NOW)
+    plan = dict(plans[0], verdict="BUY ON BREAKOUT", blocked=False)
+    account = dict(account="Cont <test>", qty=3, capital=50, risk=5, profit=12)
+    soup = BeautifulSoup(dashboard.card(plan, [account]), "html.parser")
+    assert soup.select_one(".v2-item")["data-market"] == "BVB"
+    assert "Tradeville · stop fix manual" in soup.get_text()
+    assert "Cont <test>" in soup.get_text() and "12,00 €" in soup.get_text()
+    assert soup.select_one(".v2-chart")["data-currency"] == "RON"
