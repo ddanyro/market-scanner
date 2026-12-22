@@ -214,12 +214,14 @@ jobs:
       if: ${{ github.event_name != 'workflow_dispatch' || inputs.push_test_symbol == '' }}
       uses: actions/configure-pages@v6
 
-    - name: Exclude private shadow data from Pages source
+    - name: Prepare public files for GitHub Pages
+      id: pages-source
       if: ${{ github.event_name != 'workflow_dispatch' || inputs.push_test_symbol == '' }}
       run: |
         # dashboard_state is private runtime state served through the
         # authenticated R2/Worker path; it must not enter the Pages artifact.
-        rm -f dashboard_state.json
+        # The delisting ledger was committed above. Only the scanner needs it.
+        rm -f dashboard_state.json watchlist_delistings.json
         find . -type f \( \
           -name 'shadow_predictions.jsonl' -o \
           -name 'technical_events_predictions*.jsonl.gz' -o \
@@ -229,7 +231,8 @@ jobs:
         # Public files written atomically must be readable by the Pages upload
         # action, which runs outside the scanner process/container.
         chmod 0644 index.html
-        for public_file in watchlist_compact.json watchlist_details.json; do
+        for public_file in watchlist_compact.json watchlist_details.json \
+                           watchlist.csv watchlist.json watchlist.txt; do
           if [ -f "$public_file" ]; then chmod 0644 "$public_file"; fi
         done
 

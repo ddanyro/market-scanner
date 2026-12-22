@@ -53,6 +53,38 @@ def test_pages_artifact_revision_is_exported_after_market_commit():
     assert publish['if'] == "${{ steps.pages-current.outputs.deploy == 'true' }}"
 
 
+def test_pages_preparation_after_atomic_delisting_writes(tmp_path):
+    import watchlist_delistings as checks
+
+    steps = workflow('update_dashboard.yml')['jobs']['build']['steps']
+    prepare = next(i for i, step in enumerate(steps) if step.get('id') == 'pages-source')
+    commit = next(i for i, step in enumerate(steps) if step.get('name') == 'Commit and Push changes')
+    build = next(i for i, step in enumerate(steps) if step.get('name') == 'Build GitHub Pages artifact')
+    assert commit < prepare < build
+
+    # Reproduce both a counter update and the third confirmation removing a listing.
+    ledger = tmp_path / checks.LEDGER
+    checks._replace(ledger, '{"pending": {}, "removed": {}}')
+    watchlist = tmp_path / 'watchlist.csv'
+    watchlist.write_text('symbol\nOLD\nKEEP\n')
+    watchlist.with_suffix('.txt').write_text('OLD\nKEEP\n')
+    checks._remove(watchlist, {'OLD'})
+    assert not ledger.stat().st_mode & 0o004
+    for name in ('index.html', 'watchlist_compact.json', 'watchlist_details.json', 'dashboard_state.json'):
+        checks._replace(tmp_path / name, 'test')
+    private = tmp_path / '.private'
+    checks._replace(private, 'test')
+    subprocess.run(['bash', '-eo', 'pipefail', '-c', steps[prepare]['run']], cwd=tmp_path, check=True)
+    assert not ledger.exists()
+    assert not (tmp_path / 'dashboard_state.json').exists()
+    assert private.stat().st_mode & 0o077 == 0
+    for name in ('index.html', 'watchlist_compact.json', 'watchlist_details.json',
+                 'watchlist.csv', 'watchlist.json', 'watchlist.txt'):
+        path = tmp_path / name
+        assert path.stat().st_mode & 0o004, name
+        assert 'OLD' not in path.read_text()
+
+
 def test_romanian_refresh_schedules_publication_without_another_scan():
     ro = workflow('update_ro.yml')['jobs']['update-ro']
     dispatch = next((s for s in ro['steps'] if s.get('name') == 'Schedule Pages publication'), None)
