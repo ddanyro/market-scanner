@@ -151169,6 +151169,9 @@
       "open_52w": 276.8810119628906
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -151188,9 +151191,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "IV_Percentile": 0.1155378520488739,
