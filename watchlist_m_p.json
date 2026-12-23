@@ -94494,8 +94494,8 @@
     "Country": "US",
     "Currency": "USD",
     "Daily_Change": -24.3686,
-    "Data_Broker": null,
-    "Date": "2026-12-23 02:21",
+    "Data_Broker": "IBKR",
+    "Date": "2026-12-23 09:50",
     "Days_To_Earnings": null,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -94513,7 +94513,31 @@
     "Finviz_Status": "paused_403",
     "History_Ticker": "MU",
     "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
+    "IBKR_Snapshot_Groups": {
+      "quote": [
+        "last",
+        "bid_ask",
+        "top_status",
+        "prior_close",
+        "volume",
+        "open",
+        "low",
+        "high"
+      ],
+      "ranking": [
+        "avg_90d_usd_volume",
+        "year_to_date_change"
+      ],
+      "risk": [
+        "implied_volatility_percentile",
+        "implied_vol_underlying",
+        "historical_vol",
+        "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
+      ]
+    },
     "Industry": "-",
     "Instrument_Metadata": {
       "contract_id": 9939,
@@ -94551,10 +94575,10 @@
       }
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-23T00:21:57+00:00",
-    "Market_Data_Observed_At": "2026-12-22T00:00:00+00:00",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Data_Fetched_At": "2026-12-23T07:50:17.882339+00:00",
+    "Market_Data_Observed_At": "2026-12-23T07:41:21+00:00",
+    "Market_Data_Source": "IBKR MCP",
+    "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
     "Next_Earnings_Date": null,
     "Options_Cohort": "OPTIONS_NOT_ELIGIBLE",
@@ -94571,8 +94595,8 @@
     "Options_Supported": true,
     "Pct_To_Target": null,
     "Plan_Version": 2,
-    "Price": 722.9914,
-    "Price_Native": 773.915,
+    "Price": 728.13,
+    "Price_Native": 778.0,
     "RR_Ratio": 0,
     "RSI": 51.41,
     "RSI_Status": "Neutral",
@@ -94620,7 +94644,26 @@
     "score_version": "ibkr-enhanced-v1-shadow",
     "technical_score": 25.0,
     "volatility_regime": "elevated",
-    "volatility_score": 51.33
+    "volatility_score": 51.33,
+    "Bid": 776.58,
+    "Ask": 779.5,
+    "Spread_Pct": 0.3753020410261631,
+    "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 26107308828.0,
+    "Historical_Vol": 1.0565151714411298,
+    "Implied_Volatility": 0.532150668609095,
+    "IV_Percentile": 0.11952191591262817,
+    "YTD_Change_IBKR": 492.7659912109375,
+    "Dividend_Yield_IBKR": 0.07,
+    "IBKR_Misc_Statistics": {
+      "high_13w": 1108.719970703125,
+      "high_26w": 1254.8199462890625,
+      "high_52w": 1254.8199462890625,
+      "low_13w": 548.1300048828125,
+      "low_26w": 548.1300048828125,
+      "low_52w": 276.9630126953125,
+      "open_52w": 275.6520080566406
+    }
   },
   {
     "ATR_14": 0.28,
