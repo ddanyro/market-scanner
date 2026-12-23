@@ -1,19 +1,19 @@
 # Enhanced shadow forward-validation readiness
 
-Generated: 2026-12-22T03:30:44+00:00
+Generated: 2026-12-23T00:37:23+00:00
 
 - Official activation: **2026-09-09T10:45:48+00:00**
 - Frozen model hash: **91f171a9459497f42ddd59cf597b3d23ac0f856095110a7ba6ea18f8b3b02d0b**
 
 ## Coverage
 
-- Official snapshots: **893**
+- Official snapshots: **894**
 - Pre-official/legacy snapshots excluded: **27**
-- Predictions: **6582**
-- Execution-eligible predictions: **6065** (92.1%)
+- Predictions: **6595**
+- Execution-eligible predictions: **6078** (92.2%)
 - Options observed: **0** (0.0%)
-- Options quality: **{"contracts_only": 7, "partial": 84, "quote_only": 107, "unavailable": 6384}**
-- Portfolio Fit observed: **5002** (76.0%)
+- Options quality: **{"contracts_only": 7, "partial": 84, "quote_only": 107, "unavailable": 6397}**
+- Portfolio Fit observed: **5015** (76.0%)
 - Locked-holdout snapshots: **0**
 - Integrity errors: **0**
 - Matured 1D/5D/10D/20D/60D outcomes: **not evaluated in the collection job**
