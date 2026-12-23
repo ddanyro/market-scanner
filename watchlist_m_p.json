@@ -93668,10 +93668,10 @@
     "ATR_14": 55.92,
     "ATR_Native": 59.862858,
     "Analysts": 0,
-    "Ask": 779.5,
-    "Avg_90D_USD_Volume": 26114697212.0,
+    "Ask": 774.0,
+    "Avg_90D_USD_Volume": 25971611855.0,
     "Avg_Volume": 33573999,
-    "Bid": 776.58,
+    "Bid": 771.0,
     "Chart_Dates": [
       "2026-08-17",
       "2026-08-18",
@@ -94498,7 +94498,7 @@
     "Currency": "USD",
     "Daily_Change": -24.3686,
     "Data_Broker": "IBKR",
-    "Date": "2026-12-23 09:56",
+    "Date": "2026-12-23 10:46",
     "Days_To_Earnings": null,
     "Decision": "AVOID",
     "Decision_Color": "#f44336",
@@ -94528,9 +94528,6 @@
       "open_52w": 275.6520080566406
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -94550,6 +94547,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "IV_Percentile": 0.11952191591262817,
@@ -94591,8 +94591,8 @@
       }
     },
     "Market": "SUA",
-    "Market_Data_Fetched_At": "2026-12-23T07:56:12.515014+00:00",
-    "Market_Data_Observed_At": "2026-12-23T07:56:04+00:00",
+    "Market_Data_Fetched_At": "2026-12-23T08:46:01.499777+00:00",
+    "Market_Data_Observed_At": "2026-12-23T08:40:14+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
@@ -94611,8 +94611,8 @@
     "Options_Supported": true,
     "Pct_To_Target": null,
     "Plan_Version": 2,
-    "Price": 727.65,
-    "Price_Native": 777.65,
+    "Price": 722.36,
+    "Price_Native": 771.75,
     "Quote_Status": "REALTIME",
     "RR_Ratio": 0,
     "RSI": 51.41,
@@ -94628,7 +94628,7 @@
     "Smart_Entry_EUR": null,
     "Smart_Reason": null,
     "Smart_Type": null,
-    "Spread_Pct": 0.3753020410261631,
+    "Spread_Pct": 0.3883495145631068,
     "Stop_Loss": 611.1436,
     "Strategy": "Normal",
     "Target": null,
@@ -94639,7 +94639,7 @@
     "Vol_M": null,
     "Vol_W": null,
     "Volume": 28900572,
-    "YTD_Change_IBKR": 492.4159912109375,
+    "YTD_Change_IBKR": 486.5159912109375,
     "_cached_at": 1797985318.398768,
     "current_decision": "AVOID",
     "enhanced_decision": "AVOID",
