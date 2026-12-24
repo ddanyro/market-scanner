@@ -13299,6 +13299,8 @@ def update_watchlist_data(
             if (
                 'Strategy' not in cached_data
                 or 'Volume' not in cached_data
+                # An empty valuation is valid when the provider has no ratios.
+                or 'Valuation' not in cached_data
             ):
                 missing_fields = True
             if not cached_data.get('Company_Name'):

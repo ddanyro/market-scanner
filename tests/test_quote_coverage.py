@@ -108,3 +108,22 @@ def test_watchlist_reports_legacy_target_and_missing_symbol(monkeypatch, capsys,
     log = capsys.readouterr().out
     assert 'Finviz: http_403' in log and 'Istoric: Yahoo Finance' in log
     assert '3 procesate · 0 complete · 1 parțiale · 1 cache expirat · 1 fără date' in log
+
+
+def test_mu_legacy_cache_refreshes_once_then_uses_five_hour_ttl(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(scanner, 'load_watchlist', lambda: ['MU'])
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', Mock())
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    monkeypatch.setattr(ibkr_mcp, 'get_cached_contract_metadata_map', lambda symbols: {})
+    now = scanner.time.time()
+    old = dict(Ticker='MU', Company_Name='Micron', Currency='USD', Strategy='Swing',
+               Plan_Version=2, Volume=5000, Decision='WAIT', _cached_at=now - 60)
+    refresh = Mock(side_effect=lambda *args: dict(old, Valuation={}))
+    monkeypatch.setattr(scanner, 'process_watchlist_ticker', refresh)
+    state = {'watchlist': [old]}
+    for age, calls in [(60, 1), (4 * 3600 + 59 * 60, 1), (5 * 3600 + 1, 2)]:
+        state['watchlist'][0]['_cached_at'] = now - age
+        scanner.update_watchlist_data(state, {}, 15, sync_remote=False)
+        assert refresh.call_count == calls
+        assert state['watchlist'][0]['Valuation'] == {}
