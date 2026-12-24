@@ -49,7 +49,7 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
     realized = model.num(policy.get("realized"))
     floating = model.num(policy.get("unrealized_change"))
     pending = snapshot.get("active_buy_orders") or []
-    errors = []
+    errors, warnings = [], []
     if not limit or not budget or tolerance is None or tolerance < 0:
         raise ValueError("Politică de risc invalidă")
     if uncovered:
@@ -59,7 +59,7 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
         pnl, pnl_day = realized + floating, today
         notes = ["P&L consolidat introdus manual pentru azi."]
     else:
-        pnl, pnl_day, notes, missing = monthly_result(liquidity, account_data, today)
+        pnl, pnl_day, notes, missing = monthly_result(liquidity, account_data, today, warnings=warnings)
         errors.extend(missing)
     sectors, held = {}, set()
     for pos in snapshot.get("positions", []):
@@ -70,7 +70,7 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
         value = (pos.get("shares") or 0) * (pos.get("current_price_eur") or 0)
         sectors[sector] = sectors.get(sector, 0) + value
     costs, reserved, estimate, order_notes, order_errors = pending_exposure(
-        pending, rows, rates, policy, today, held, sectors
+        pending, rows, rates, policy, today, held, sectors, warnings=warnings
     )
     errors.extend(order_errors)
     notes.extend(order_notes)
@@ -92,9 +92,18 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
             accounts.append(
                 (broker, name, max(0, min(cash, available) * fx - costs.get(broker, 0)), nav * fx)
             )
-    room = max(0, limit + min(0, pnl or 0) - risk - (reserved or 0)) if not errors else 0
+    # Keep the validated budget unavailable whenever we depend on an estimate.
+    room, simulation_room = 0, None
+    pending_risk = reserved if reserved is not None else estimate
+    if not errors and pnl is not None and pending_risk is not None:
+        remaining = max(0, limit + min(0, pnl) - risk - pending_risk)
+        if warnings:
+            simulation_room = remaining
+        else:
+            room = remaining
     return dict(
-        errors=list(dict.fromkeys(errors)),
+        errors=list(dict.fromkeys(errors + warnings)),
+        simulation_room=simulation_room,
         accounts=accounts,
         rates=rates,
         sectors=sectors,
@@ -116,8 +125,9 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
     )
 
 
-def sizes(plan, ctx, liquidity=None):
-    if not plan["verdict"].startswith("BUY") or not ctx["room"]:
+def sizes(plan, ctx, liquidity=None, *, simulate=False):
+    room = ctx.get("simulation_room") if simulate else ctx["room"]
+    if not plan["verdict"].startswith("BUY") or not room:
         return []
     code = plan["symbol"]
     row = ctx["rows"][code]
@@ -151,7 +161,7 @@ def sizes(plan, ctx, liquidity=None):
         cap = min(cash, remaining, nav)
         if broker == "Tradeville":
             cap = min(cap, liquidity["position_cap_eur"])
-        budget = min(ctx["room"], min(ctx["budget"], nav * rules.risk_pct / 100) * plan["exposure"])
+        budget = min(room, min(ctx["budget"], nav * rules.risk_pct / 100) * plan["exposure"])
         qty = math.floor(min((cap - fees) / unit, (budget - fees) / loss))
         if qty > 0:
             reward = plan["realistic"]["price"] * fx * (1 - rules.friction) - unit
@@ -462,7 +472,7 @@ def _technical_details(p):
       {components}</details>"""
 
 
-def card(p, allocations, sizing_note="", *, retail=None):
+def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
     f, te = p["features"], p["technical"]
     label, status = model.LABELS[p["strategy"]], p["verdict"]
     symbol, currency = text(p["symbol"]), text(p["currency"])
@@ -515,6 +525,8 @@ def card(p, allocations, sizing_note="", *, retail=None):
             ("Risc", fmt(a["risk"]) + " €"), ("Profit potențial", fmt(a["profit"]) + " €"),
         ]) for a in allocations
     )
+    if cash and simulated:
+        cash = '<p><b>Cantități estimate · doar simulare</b> · Bugetul nu este confirmat. Verifică avertismentele din bugetul lunar.</p>' + cash
     if not cash:
         reason = "Scenariul nu are verdict de cumpărare." if chart_only else (
             sizing_note or "Verifică soldul, limitele, corelația și datele disponibile."
@@ -628,6 +640,7 @@ def _market_details(market, stats):
 
 
 def _budget_details(ctx):
+    simulation = ctx.get("simulation_room")
     pnl_label = f"P&L lunar până la {ctx['pnl_day']:%d.%m.%Y}" if ctx.get("pnl_day") else "P&L lunar"
     reserved = "Neconfirmat"
     if ctx["reserved"] is not None:
@@ -642,11 +655,14 @@ def _budget_details(ctx):
         ("Risc la stopuri", fmt(ctx["risk"]) + " €"),
         ("Risc ordine în așteptare", reserved),
         ("Buget de bază", fmt(ctx["budget"]) + " €"),
+        ("Risc disponibil estimat", fmt(simulation) + " €") if simulation is not None else
         ("Risc disponibil", "Calcul blocat" if ctx["errors"] else fmt(ctx["room"]) + " €"),
     ])
     errors = "".join(f"<li>{text(issue)}</li>" for issue in ctx["errors"])
     if errors:
-        errors = f"<p><b>Nu putem calcula încă o cantitate.</b></p><ul>{errors}</ul>"
+        title = ("Doar simulare · bugetul și cantitățile sunt estimări." if simulation is not None
+                 else "Nu putem calcula încă o cantitate.")
+        errors = f"<p><b>{title}</b></p><ul>{errors}</ul>"
     notes = "".join(f"<p>{text(note)}</p>" for note in ctx.get("budget_notes", []))
     return f"""<details class="v2-fold"><summary>Buget lunar și cantități</summary>{errors}{metrics}{notes}
     <p>Conturi cu sold verificat · {len(ctx['accounts'])}. Fiecare cantitate este simulată separat,
@@ -810,15 +826,16 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
     coverage = stats.get("by_market", {})
     counts = {key: 0 for key in GROUPS}
     cards = []
-    note = " · ".join(ctx["errors"])
-    if not note and not ctx["room"]:
+    simulated = ctx.get("simulation_room") is not None
+    note = "" if simulated else " · ".join(ctx["errors"])
+    if not note and not (ctx["simulation_room"] if simulated else ctx["room"]):
         note = "Bugetul de risc disponibil este zero."
     elif not note and not ctx["accounts"]:
         note = "Lipsește un sold verificat."
     for p in plans:
         counts[_group(p)] += 1
         liquidity = assess(ctx["rows"][p["symbol"]]) if p["currency"] == "RON" else None
-        cards.append(card(p, sizes(p, ctx, liquidity), note))
+        cards.append(card(p, sizes(p, ctx, liquidity, simulate=simulated), note, simulated=simulated))
     headlines = _headline(plans, "") + "".join(
         _headline([p for p in plans if p["currency"] == currency], name)
         for name, currency in (("SUA", "USD"), ("BVB", "RON"))

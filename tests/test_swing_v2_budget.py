@@ -222,3 +222,40 @@ def test_private_local_target_only_affects_display(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.delenv("SWING_V2_POLICY")
     assert dash.private_policy(TODAY) == {}
+
+
+def test_same_day_graph_and_pending_buy_are_simulation_only(monkeypatch):
+    data = accounts()
+    firm = data["accounts"][2]
+    firm.update(history_metadata={"stale": True}, summary_source="current_portfolio")
+    buy = dict(symbol="MU", broker="IBKR", quantity=2, limit_price=100)
+    ctx = context(data, [buy])
+    assert ctx["room"] == 0 and ctx["reserved"] is None
+    assert ctx["simulation_room"] == 1972
+    html = dash._budget_details(ctx)
+    assert "Calcul blocat" not in html and "Nu putem calcula" not in html
+    assert "Risc disponibil estimat" in html and "1972,00 €" in html
+    assert "istoric din cache" in html and "BUY MU" in html
+    assert context(data, [buy], policy={"target": 3000})["simulation_room"] == 1972
+    monkeypatch.setitem(ROWS["MU"], "Stop_Loss", None)
+    assert context(data, [buy])["simulation_room"] is None
+    assert context(data)["simulation_room"] == 1990
+    firm["summary_source"] = "portfolio_graph"
+    assert context(data)["simulation_room"] is None
+    firm["summary_source"] = "current_portfolio"
+    firm["adjusted_nav_history"].pop()
+    assert context(data)["simulation_room"] is None
+
+
+def test_simulated_sizes_require_opt_in_and_respect_risk_cap(monkeypatch):
+    data = accounts()
+    data["accounts"][2].update(history_metadata={"stale": True}, summary_source="current_portfolio")
+    monkeypatch.setitem(ROWS, "TEST", dict(Sector="Test"))
+    ctx = context(data)
+    plan = dict(symbol="TEST", verdict="BUY NOW", currency="USD", exposure=1, maximum=100,
+                entry=100, stop=95, realistic={"price":120})
+    assert dash.sizes(plan, ctx) == []
+    simulated = dash.sizes(plan, ctx, simulate=True)
+    assert simulated and 0 < simulated[0]["risk"] <= ctx["budget"]
+    ctx["simulation_room"] = 0
+    assert dash.sizes(plan, ctx, simulate=True) == []

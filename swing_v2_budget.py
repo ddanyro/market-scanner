@@ -58,8 +58,8 @@ def _ibkr_results(account, performance, first, today):
     return results, ""
 
 
-def monthly_result(liquidity, data, today):
-    """Reconcile accounts on a common day. Cached results are for display only."""
+def monthly_result(liquidity, data, today, *, warnings=None):
+    """Reconcile accounts on a common day. Same-day cached graphs can support a separate simulation."""
     if not data or liquidity.get("privacy_mode") != "exact":
         return None, None, [], ["P&L lunar incomplet · lipsesc istoricele conturilor"]
     accounts = data.get("accounts") or []
@@ -89,8 +89,14 @@ def monthly_result(liquidity, data, today):
                     errors.append(f"{label} · {problem}")
             if not series:
                 raise ValueError(problem)
-            if status.get("stale", True) or (account.get("history_metadata") or {}).get("stale"):
-                errors.append(f"{label} · istoric neactualizat, ultima zi {max(series):%d.%m.%Y}")
+            if status.get("stale", True):
+                errors.append(f"{label} · sold neactualizat")
+            elif (account.get("history_metadata") or {}).get("stale"):
+                if (warnings is not None and kind == "tradeville" and max(series) == today
+                        and account.get("summary_source") == "current_portfolio"):
+                    warnings.append(f"{label} · sold actual, istoric din cache pentru {today:%d.%m.%Y}")
+                else:
+                    errors.append(f"{label} · istoric neactualizat, ultima zi {max(series):%d.%m.%Y}")
             histories.append((label, series))
         except ValueError as exc:
             errors.append(f"P&L lunar incomplet · {label} · {exc}")
@@ -133,7 +139,7 @@ def instrument(item, rows):
     return code, row, sector, currency or text(row.get("Currency")).upper()
 
 
-def pending_exposure(orders, rows, rates, policy, today, held, sectors):
+def pending_exposure(orders, rows, rates, policy, today, held, sectors, *, warnings=None):
     costs, errors, notes = {}, [], []
     total, simulated = 0.0, 0.0
     unknown, missing_stop = False, []
@@ -177,7 +183,8 @@ def pending_exposure(orders, rows, rates, policy, today, held, sectors):
         reserved = max(manual, total)
     else:
         if missing_stop:
-            errors.append("Fără stop de protecție confirmat pentru BUY " + ", ".join(sorted(set(missing_stop))))
+            issues = warnings if warnings is not None and not unknown else errors
+            issues.append("Fără stop de protecție confirmat pentru BUY " + ", ".join(sorted(set(missing_stop))))
         reserved = None if missing_stop or unknown else round(total, 2)
     estimate = round(total + simulated, 2) if reserved is None and not unknown else None
     return costs, reserved, estimate, notes, errors
