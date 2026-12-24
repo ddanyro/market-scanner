@@ -21,6 +21,7 @@ function initSwingV2(root) {
     const more = root.querySelector('[data-more]');
     const less = root.querySelector('[data-less]');
     const count = root.querySelector('[aria-live]');
+    const retail = root.classList.contains('v2-etfs');
     const pageSize = 5;
     let limit = pageSize;
     const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -48,7 +49,8 @@ function initSwingV2(root) {
         }
         root.querySelector('.v2-head').hidden = total === 0;
         root.querySelector('.v2-empty').hidden = total !== 0;
-        count.textContent = total === 1 ? 'Un scenariu' : total ? Math.min(limit, total) + ' din ' + total + ' scenarii' : '';
+        count.textContent = total === 1 ? (retail ? 'Un instrument' : 'Un scenariu')
+            : total ? Math.min(limit, total) + ' din ' + total + (retail ? ' instrumente' : ' scenarii') : '';
         less.hidden = limit <= pageSize;
         more.hidden = limit >= total;
         if (!more.hidden) more.textContent = 'Arată încă ' + Math.min(pageSize, total - limit);

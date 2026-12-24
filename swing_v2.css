@@ -123,3 +123,6 @@
     .v2-body :is(th,td):nth-child(2) { width: 26%; }
     .v2-body :is(th,td):nth-child(3), .v2-body :is(th,td):nth-child(4) { width: 14%; }
 }
+.v2-etfs .v2-company { overflow-wrap: anywhere; }
+.v2-etfs .v2-chevron { grid-column: -2; }
+.v2-etfs .v2-item:is([data-group=none],[data-group=missing]) .v2-badge { color: var(--v2-muted); background: transparent; padding-left: 0; }

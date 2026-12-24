@@ -451,7 +451,7 @@ def _technical_details(p):
       {components}</details>"""
 
 
-def card(p, allocations, sizing_note=""):
+def card(p, allocations, sizing_note="", *, retail=None):
     f, te = p["features"], p["technical"]
     label, status = model.LABELS[p["strategy"]], p["verdict"]
     symbol, currency = text(p["symbol"]), text(p["currency"])
@@ -470,16 +470,23 @@ def card(p, allocations, sizing_note=""):
 
     price = brief(realistic["price"]) if realistic else "—"
     rr = fmt(realistic["rr"]) if realistic else "—"
-    chart_only = not status.startswith("BUY")
+    chart_only = bool(retail) or not status.startswith("BUY")
     caption = "Grafic scenariu" if chart_only else "Grafic și calculator"
     chart = (
-        f'<button class="v2-chart" title="{caption}" aria-label="{caption} pentru {symbol}" '
+        f'<button class="v2-chart" {retail["attr"] if retail else ""} title="{caption}" aria-label="{caption} pentru {symbol}" '
         f'data-entry-label="Intrare simulată" data-chart-only="{1 if chart_only else ""}" type="button" '
         f'data-symbol="{symbol}" data-currency="{currency}" '
         f'data-entry="{p["entry"]:.8f}" data-stop="{p["stop"]:.8f}" data-target="{target["price"] if target else ""}" '
         f'data-exposure="{p["exposure"]}" data-status="{text(status)}" data-strategy="{text(label)}" '
         f'onclick="event.preventDefault(); openSwingDetail(this)">{symbol} <span aria-hidden="true">↗</span></button>'
     )
+    market = "BVB" if currency == "RON" else "SUA"
+    description = f'<p><b>{symbol} · V2 {text(status)}</b> · Scanner principal {text(p["decision"])}</p>'
+    search = f"{symbol} {text(p['company'])} {text(label)}"
+    if retail:
+        market, search, description = retail["market"], retail["search"] + " " + text(label), retail["details"]
+        if not retail["graph"]:
+            chart = f"<b>{symbol}</b>"
     targets = []
     for i, t in enumerate(p["targets"], 1):
         if not t:
@@ -532,8 +539,8 @@ def card(p, allocations, sizing_note=""):
     def bullets(items):
         return "".join(f"<li>{text(item)}</li>" for item in items)
 
-    return f"""<details class="v2-item" data-group="{group}" data-market="{'BVB' if currency == 'RON' else 'SUA'}"
-        data-search="{symbol} {text(p['company'])} {text(label)}">
+    return f"""<details class="v2-item" data-group="{group}" data-market="{market}"
+        data-search="{search}">
       <summary class="v2-row">
         <span class="v2-company">{chart}<small>{text(p['company'])}</small></span>
         <span class="v2-status"><b class="v2-badge">{text(badge)}</b><small>{text(_explanation(p))}</small></span>
@@ -546,7 +553,7 @@ def card(p, allocations, sizing_note=""):
         <span class="v2-chevron" aria-hidden="true"></span>
       </summary>
       <div class="v2-body">
-        <p><b>{symbol} · V2 {text(status)}</b> &nbsp; · &nbsp; Scanner principal {text(p['decision'])}</p>
+        {description}
         <div class="v2-reasons"><div><h5>De ce apare</h5><ul>{bullets(reasons)}</ul></div>
         <div><h5>Riscuri și avertismente</h5><ul>{bullets(p['cautions'] or ['Fără avertismente suplimentare'])}</ul></div></div>
         {meta}
@@ -557,7 +564,7 @@ def card(p, allocations, sizing_note=""):
         <h5>{risk_text}</h5>
         <p>Simulăm un stop mai strâns din ședința următoare atingerii nivelului
         {_price(p['tighten'][0])} (1R) sau {_price(p['tighten'][1])} (1,5R).</p>
-        {cash}{_technical_details(p)}
+        {"" if retail else cash}{_technical_details(p)}
       </div></details>"""
 
 
@@ -658,6 +665,126 @@ def _headline(plans, scope):
       <strong>{headline}</strong><span>{scenarios} · {instruments}</span></div>"""
 
 
+def _list_tools(cards, counts, groups, retail=False):
+    default = "all" if retail else next((key for key in GROUPS if counts[key]), "all")
+    filters = "".join(
+        f'<button type="button" data-filter="{key}" aria-pressed="{str(key == default).lower()}">'
+        f'{label} <span>{counts.get(key, len(cards))}</span></button>'
+        for key, label in {**groups, "all": "Toate"}.items()
+    )
+    selector = f"""<select aria-label="Filtrează piața"><option value="">Toate piețele</option>
+          <option>{"Internațional" if retail else "SUA"}</option><option>BVB</option></select>"""
+    return f"""<div class="v2-tools">
+      <div class="v2-filters" role="group" aria-label="Filtrează scenariile">{filters}</div>
+      <div class="v2-search">
+        <input type="search" aria-label="Caută în scenarii" placeholder="{"Simbol, fond sau ISIN" if retail else "Simbol, companie sau strategie"}">
+        {selector}
+      </div></div>
+      <div class="v2-row v2-head" aria-hidden="true"><span>{"ETF / ETP" if retail else "Acțiune"}</span><span>Verdict și motiv</span>
+        <span>Strategie</span><span>Intrare</span><span>Stop</span><span>Țintă</span><span>R/R</span><span>Scor</span></div>
+      <p class="v2-empty" hidden>Niciun scenariu pentru selecția curentă.</p>
+      {''.join(cards)}
+      <div class="v2-foot"><span aria-live="polite"></span>
+      <button type="button" data-less hidden>Restrânge</button>
+      <button type="button" data-more hidden>Arată mai multe</button></div>
+      <p class="v2-help">Apasă simbolul cu ↗ pentru grafic sau rândul pentru detalii.
+      Fiecare strategie are propria țintă realistă și propriul raport câștig/risc (R/R).</p>""" if cards else (
+        f'<div class="v2-search">{selector}</div>'
+    )
+
+
+def _retail_info(item, info, url, row):
+    symbol = text(info.get("symbol") or item["ticker"])
+    currency = text(info.get("currency"))
+    market = ("BVB" if currency == "RON" else "Internațional") if info else ""
+    ranks = [(label, f"#{rank[0]} · {rank[1]:+.2f}%")
+             for key, label in etf_rankings.PERIODS.items() if (rank := item["ranks"].get(key))]
+    details = (f'<p><a href="{escape(url)}" target="_blank" rel="noopener noreferrer">Fișa pe etf-uri.ro ↗</a>'
+               f' · {text(info.get("sector"))} · ISIN {text(info.get("isin"))}</p>' + _metrics(ranks))
+    stats = (row.get("Swing_V2") or {}).get("etf_history") or {}
+    candles = stats.get("candles") or []
+    attr = ""
+    if stats:
+        details += f'<p>Istoric · {text(stats["source"])} · {stats["sessions"]} ședințe'
+        if stats["adjusted"]:
+            details += f' · {stats["adjusted"]} intervale extinse pentru a include închiderea'
+        details += '</p>'
+    if len(candles) >= 2:
+        prices = [bar["close"] for bar in candles]
+        chart = dict(kind="etf", name=item["name"], ticker=info["symbol"], currency=info["currency"],
+                     value=prices[-1], change=prices[-1] - prices[-2], ohlc=candles,
+                     ohlcAsOf=candles[-1]["date"], series=prices, seriesDates=[b["date"] for b in candles],
+                     rangeDescription=f'{candles[0]["date"]} – {candles[-1]["date"]}',
+                     explanation=f'Istoric zilnic în moneda listării · {stats["source"]}.')
+        attr = f'data-etf-chart="{escape(json.dumps(chart, separators=(",", ":")))}"'
+    search = " ".join(map(text, (info.get("symbol") or item["ticker"], item["name"], info.get("isin"), info.get("sector"))))
+    return dict(market=market, search=search, attr=attr, graph=bool(attr or row.get("Chart_OHLC")),
+                details=details, symbol=symbol, currency=currency)
+
+
+def _retail_unrated(item, view, result, group, diagnostic):
+    symbol, currency = view["symbol"], view["currency"]
+    chart = f"<b>{symbol}</b>"
+    if view["graph"]:
+        chart = (f'<button type="button" class="v2-chart" {view["attr"]} data-symbol="{symbol}" '
+                 f'data-currency="{currency}" data-chart-only="1" data-strategy="ETF" data-status="{text(result)}" '
+                 f'onclick="event.preventDefault(); openSwingDetail(this)">{symbol} ↗</button>')
+    reasons = {
+        "Fără configurație": "Nicio strategie Swing V2 nu a generat un scenariu.",
+        "Istoric insuficient sau invalid": "Analiza cere minimum 65 de ședințe valide cu preț și volum.",
+        "Doar arhivă": "Instrumentul apare numai în clasamente neactualizate.",
+        "Listare neconfirmată": "Bursa sau moneda instrumentului nu a putut fi verificată.",
+        "Istoric vechi": "Ultima ședință disponibilă este prea veche pentru evaluare.",
+    }
+    if diagnostic and result == "Istoric insuficient sau invalid":
+        reasons[result] = f'{text(diagnostic["source"])} · {int(diagnostic["sessions"])} din minimum 65 de ședințe.'
+    return f"""<details class="v2-item" data-group="{group}" data-market="{view['market']}" data-search="{view['search']}">
+    <summary class="v2-row"><span class="v2-company">{chart}<small>{text(item['name'])}</small></span>
+    <span class="v2-status"><b class="v2-badge">{text(result)}</b><small>{reasons.get(result, "Verifică datele la următoarea actualizare.")}</small></span>
+    <span class="v2-strategy">{currency}</span><span class="v2-chevron" aria-hidden="true"></span></summary>
+    <div class="v2-body">{view['details']}</div></details>"""
+
+
+def retail_panel(state, today, evaluate):
+    data = state.get(etf_rankings.KEY)
+    if not data:
+        return ""
+    groups = {**GROUPS, "none": "Fără configurație", "missing": "Date insuficiente"}
+    counts = dict.fromkeys(groups, 0)
+    cards = []
+    for item, info, url, row, result in etf_rankings.instruments(state, today, evaluate):
+        view = _retail_info(item, info, url, row)
+        if isinstance(result, dict):
+            group, score = _group(result), result["score"]
+            view["details"] += f'<p>Scor Swing · {score}/100</p>'
+            html = card(dict(result, company=item["name"]), [], retail=view)
+        else:
+            group, score = ("none" if result == "Fără configurație" else "missing"), 0
+            diagnostic = data.get("diagnostics", {}).get(info.get("symbol"))
+            html = _retail_unrated(item, view, result, group, diagnostic)
+        counts[group] += 1
+        cards.append((list(groups).index(group), -score, html))
+    cards.sort(key=lambda c: c[:2])
+    tools = _list_tools([c[2] for c in cards], counts, groups, retail=True) if cards else "<p>Clasamente indisponibile.</p>"
+    dates = []
+    for key, label in etf_rankings.PERIODS.items():
+        period = data["periods"].get(key, {})
+        day = period.get("day", "")
+        status = day or "indisponibil"
+        if day and (period.get("failed") or not str(today - timedelta(days=4)) <= day <= str(today)):
+            status += " (arhivă)"
+        dates.append(f"{label} · {escape(status)}")
+    return f"""<section class="swing-v2 v2-etfs" aria-label="ETF-uri retail">
+    <div class="v2-top"><div><h3>ETF-uri și ETP-uri · Swing V2</h3><span class="v2-tag">Simulare</span></div></div>
+    <p>Top 10 pe perioadă de pe etf-uri.ro · {len(cards)} instrumente distincte.
+    Deschide un rând pentru clasamente și randamente.</p>
+    <p class="v2-help">{' &nbsp; | &nbsp; '.join(dates)}</p>
+    <p data-context="Internațional" class="v2-help">Pentru listările internaționale, piața SUA este un reper aproximativ.</p>
+    <p data-context="BVB" class="v2-help">Pentru listările BVB folosim contextul pieței românești.</p>
+    {tools}<p class="v2-help">Afișăm primul scenariu pe instrument. Scorul din 100 măsoară calitatea scenariului.
+    Simularea nu trimite ordine.</p></section>"""
+
+
 def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
     bvb = bvb or {}
     coverage = stats.get("by_market", {})
@@ -676,41 +803,17 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
         _headline([p for p in plans if p["currency"] == currency], name)
         for name, currency in (("SUA", "USD"), ("BVB", "RON"))
     )
-    default = next((key for key in GROUPS if counts[key]), "all")
-    filters = "".join(
-        f'<button type="button" data-filter="{key}" aria-pressed="{str(key == default).lower()}">'
-        f'{label} <span>{counts.get(key, len(plans))}</span></button>'
-        for key, label in {**GROUPS, "all": "Toate"}.items()
-    )
-    selector = """<select aria-label="Filtrează piața"><option value="">Toate piețele</option>
-          <option>SUA</option><option>BVB</option></select>"""
-    tools = f"""<div class="v2-tools">
-      <div class="v2-filters" role="group" aria-label="Filtrează scenariile">{filters}</div>
-      <div class="v2-search">
-        <input type="search" aria-label="Caută în scenarii" placeholder="Simbol, companie sau strategie">
-        {selector}
-      </div></div>
-      <div class="v2-row v2-head" aria-hidden="true"><span>Acțiune</span><span>Verdict și motiv</span>
-        <span>Strategie</span><span>Intrare</span><span>Stop</span><span>Țintă</span><span>R/R</span><span>Scor</span></div>
-      <p class="v2-empty" hidden>Niciun scenariu pentru selecția curentă.</p>
-      {''.join(cards)}
-      <div class="v2-foot"><span aria-live="polite"></span>
-      <button type="button" data-less hidden>Restrânge</button>
-      <button type="button" data-more hidden>Arată mai multe</button></div>
-      <p class="v2-help">Apasă simbolul pentru grafic sau rândul pentru detalii.
-      Fiecare strategie are propria țintă realistă și propriul raport câștig/risc (R/R).</p>""" if plans else (
-        f'<div class="v2-search">{selector}</div>'
-    )
+    tools = _list_tools(cards, counts, GROUPS)
     css = Path(__file__).with_name("swing_v2.css").read_text(encoding="utf-8")
     return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
     <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
       <div class="v2-regimes">{_market_label("SUA", market)}{_market_label("BVB", bvb)}</div></div>
-    {headlines}{tools}{retail_html}
+    {headlines}{tools}
     <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
       {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
     {'' if coverage else _coverage(stats)}
     <p class="v2-help">Scorul din 100 măsoară calitatea scenariului. Nu reprezintă șansa de câștig.
-    Sursele de evenimente pot fi incomplete. Simularea este independentă de recomandări și nu trimite ordine.</p></section>"""
+    Sursele de evenimente pot fi incomplete. Simularea este independentă de recomandări și nu trimite ordine.</p></section>{retail_html}"""
 
 
 def enrich(state, now, factory, budget=8):
@@ -819,11 +922,9 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
             return "Istoric vechi"
         if not candidates:
             return "Fără configurație"
-        plan = candidates[0]
-        verdict = "Blocat de piață" if plan["blocked"] else VERDICTS[plan["verdict"]]
-        return f'{verdict} · {model.LABELS[plan["strategy"]]} · {plan["score"]}/100'
+        return candidates[0]
 
-    retail_html = etf_rankings.render(state, now.date(), evaluate_etf)
+    retail_html = retail_panel(state, now.date(), evaluate_etf)
     html = panel(plans, stats, market, ctx, assess, bvb=bvb, retail_html=retail_html)
     changed = False
     if persist:

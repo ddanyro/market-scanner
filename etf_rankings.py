@@ -1,7 +1,7 @@
 """Retail ETF discovery for Swing V2 only. Never edit the user's watchlist."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from html import escape
+import json
 import os
 import re
 
@@ -79,7 +79,21 @@ def metadata(page, ticker):
     if (country == "RO") != (currency == "RON"):
         raise ValueError("Monedă incompatibilă")
     symbol = ticker + ("." + suffix[country] if suffix[country] else "")
-    return dict(symbol=symbol, currency=currency, sector=fields.get("Sector:") or fields.get("Categorie:"))
+    isin = None
+    for script in page.select('script[type="application/ld+json"]'):
+        try:
+            fund = json.loads(script.get_text(), strict=False)
+        except ValueError:
+            continue
+        if not isinstance(fund, dict) or str(fund.get("tickerSymbol", "")).strip() != ticker:
+            continue
+        identifier = fund.get("identifier")
+        if isinstance(identifier, dict) and identifier.get("propertyID") == "ISIN":
+            value = str(identifier.get("value", "")).strip().upper()
+            if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
+                isin = value
+    return dict(symbol=symbol, currency=currency, isin=isin,
+                sector=fields.get("Sector:") or fields.get("Categorie:"))
 
 
 def merged(periods, today):
@@ -95,7 +109,7 @@ def merged(periods, today):
     return items
 
 
-def refresh(state, today, features, read=fetch):
+def refresh(state, today, features, read=fetch, *, broker_features=None):
     old = state.get(KEY, {})
     timeout = request_timeout()
     print(f"[ETF] Timeout etf-uri.ro · conectare {timeout[0]}s, citire {timeout[1]}s", flush=True)
@@ -111,13 +125,13 @@ def refresh(state, today, features, read=fetch):
     def identify(pair):
         path, item = pair
         info = old.get("listings", {}).get(path, {})
-        if not item["current"] or (str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today)):
+        if not item["current"] or ("isin" in info and str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today)):
             return info
         try:
             return dict(metadata(read(path), item["ticker"]), checked=str(today))
         except (requests.RequestException, ValueError) as error:
             print(f"[ETF] {item['ticker']} · {error}")
-            return {}
+            return info if "isin" not in info and str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today) else {}
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         periods = dict(zip(PERIODS, pool.map(load, PERIODS)))
@@ -125,6 +139,13 @@ def refresh(state, today, features, read=fetch):
         print(f"[ETF] {len(items)} instrumente distincte. Verificăm listările.")
         listings = dict(zip(items, pool.map(identify, items.items())))
     rows = {}
+    international = {info["symbol"]: info for path, info in listings.items()
+                     if info and items[path]["current"] and not info["symbol"].endswith(".RO")}
+    if broker_features and international:
+        try:
+            rows.update(broker_features(international))
+        except Exception as error:
+            print(f"[ETF] IBKR indisponibil ({type(error).__name__}). Continuăm cu Yahoo.")
     existing = {r["Ticker"]: r for r in state.get("watchlist", [])}
     for path, item in items.items():
         info = listings[path]
@@ -133,7 +154,8 @@ def refresh(state, today, features, read=fetch):
             continue
         row = existing.get(symbol, {})
         if (row.get("History_Ticker") == symbol and row.get("Currency") == info["currency"]
-                and row.get("Swing_V2") and row.get("Data_Refresh_Status") != "stale_cache"):
+                and row.get("Swing_V2") and row.get("Data_Refresh_Status") != "stale_cache"
+                and str(today - timedelta(days=4)) <= row["Swing_V2"].get("session", "") <= str(today)):
             continue
         try:
             rows[symbol] = features(symbol)
@@ -145,28 +167,16 @@ def refresh(state, today, features, read=fetch):
     state[KEY] = dict(periods=periods, listings=listings, features=rows)
 
 
-def render(state, today, evaluate):
-    data = state.get(KEY)
-    if not data:
-        return ""
-    periods = data["periods"]
-    items = merged(periods, today)
+def instruments(state, today, evaluate):
+    data = state[KEY]
+    items = merged(data["periods"], today)
     existing = {r["Ticker"]: r for r in state.get("watchlist", [])}
-    headers = []
-    for key, label in PERIODS.items():
-        period = periods.get(key, {})
-        day = period.get("day", "")
-        status = "indisponibil" if not day else day
-        if day and (period.get("failed") or not str(today - timedelta(days=4)) <= day <= str(today)):
-            status += " · arhivă"
-        headers.append(f'<th>{label}<br><small>{escape(status)}</small></th>')
-
-    lines = []
     for path, item in items.items():
         if not PATH.fullmatch(path):
             continue
         info = data["listings"].get(path, {})
         symbol = info.get("symbol")
+        row = {}
         result = "Listare neconfirmată"
         if not item["current"]:
             result = "Doar arhivă"
@@ -182,17 +192,6 @@ def render(state, today, evaluate):
                     result = evaluate(row)
                 except (KeyError, TypeError, ValueError, ArithmeticError):
                     result = "Evaluare indisponibilă"
-        cells = []
-        for key in PERIODS:
-            rank = item["ranks"].get(key)
-            cells.append(f"<td>#{rank[0]} · {rank[1]:+.2f}%</td>" if rank else "<td>—</td>")
-        lines.append(f'<tr><td><a href="{BASE}{escape(path)}" target="_blank" rel="noopener noreferrer">'
-                     f'{escape(symbol or item["ticker"])}</a><br>{escape(item["name"])}</td>'
-                     f'<td>{escape(info.get("sector") or "—")}</td>{"".join(cells)}'
-                     f'<td>{escape(result)}</td></tr>')
-    return f"""<details class="v2-fold v2-etfs"><summary>ETF-uri retail · Top 10 pe perioadă · {len(lines)} instrumente distincte</summary>
-    <p>Clasament separat de pe etf-uri.ro, inclusiv ETP-uri. Liniuța indică absența din topul perioadei.
-    Pentru BVB folosim contextul local, iar pentru celelalte listări folosim piața SUA ca reper.
-    Afișăm primul scenariu Swing V2 în simulare. Filtrele acțiunilor nu se aplică aici.</p>
-    <div class="v2-scroll"><table><thead><tr><th>Instrument</th><th>Sector</th>
-    {''.join(headers)}<th>Simulare Swing V2</th></tr></thead><tbody>{''.join(lines)}</tbody></table></div></details>"""
+            else:
+                row = {}
+        yield item, info, BASE + path, row, result

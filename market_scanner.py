@@ -59,6 +59,7 @@ import swing_trials
 import swing_v2
 import swing_v2_dashboard
 import etf_rankings
+import etf_history
 import company_valuation
 import bvb_valuation
 import swing_replay
@@ -4428,14 +4429,47 @@ def _ibkr_target_note(row):
     )
 
 
-def _etf_features(symbol):
+def _etf_features(symbol, instrument=None, source='Yahoo Finance', *, diagnostics=None):
     bvb = symbol.endswith('.RO')
-    history = _load_analysis_history(symbol, symbol)[0] if bvb else _download_yahoo_history(symbol)
+    if instrument is not None:
+        history = _tws_instrument_history_frame(instrument)
+    else:
+        history = _load_analysis_history(symbol, symbol)[0] if bvb else _download_yahoo_history(symbol)
     if history is None or history.empty:
         return {}
     completed = _completed_sessions(history, bvb, europe=not bvb and '.' in symbol)
-    benchmark = _download_yahoo_history('TVBETETF.RO' if bvb else '^GSPC', period='3mo')
-    return swing_v2.features(completed, benchmark)
+    if not bvb:
+        completed, adjusted = etf_history.validated(completed)
+    if diagnostics is not None and len(completed) < 65:
+        diagnostics[symbol] = dict(source='BVB' if bvb else source, sessions=len(completed))
+    try:
+        benchmark = _download_yahoo_history('TVBETETF.RO' if bvb else '^GSPC', period='3mo')
+    except Exception:
+        benchmark = None
+    result = swing_v2.features(completed, benchmark)
+    if result:
+        candles = [
+            dict(date=day.strftime('%Y-%m-%d'),
+                 **{key.lower(): float(bar[key]) for key in ('Open', 'High', 'Low', 'Close')})
+            for day, bar in swing_v2.adjusted_bars(completed.tail(252)).iterrows()
+        ]
+        result['etf_history'] = dict(source='BVB' if bvb else source, sessions=len(completed),
+                                     adjusted=0 if bvb else adjusted, candles=candles)
+    return result
+
+
+def _etf_broker_features(listings, today, use_tws):
+    def evaluate(symbol, instrument, source):
+        try:
+            result = _etf_features(symbol, instrument, source)
+            if str(today - datetime.timedelta(days=4)) <= result.get('session', '') <= str(today):
+                return result
+        except (ValueError, TypeError, KeyError, ArithmeticError) as error:
+            print(f'[ETF] {symbol} · {source} istoric invalid ({type(error).__name__})')
+        return {}
+
+    return etf_history.collect(listings, _load_mcp_market_instrument, _load_tws_instrument,
+                               evaluate, use_tws=use_tws)
 
 
 def _completed_sessions(frame, bvb=False, *, europe=False):
@@ -8443,7 +8477,7 @@ def generate_html_dashboard(
                 const swingV2 = document.getElementById('swing-v2-container');
                 if (swingV2) {
                     swingV2.innerHTML = data.swing_v2_html || '';
-                    initSwingV2(swingV2.querySelector('.swing-v2'));
+                    swingV2.querySelectorAll('.swing-v2').forEach(initSwingV2);
                 }
                 const buyRecommendations = document.getElementById('buy-recommendations-container');
                 if (buyRecommendations) {
@@ -12287,7 +12321,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 }
                 try {
                     popup.document.body.textContent = 'Se încarcă graficul…';
-                    const detail = (await ensureWatchlistDetailsLoaded())[plan.symbol];
+                    const detail = plan.etfChart ? JSON.parse(plan.etfChart) : (await ensureWatchlistDetailsLoaded())[plan.symbol];
                     if (!detail || detail.currency !== plan.currency) {
                         throw new Error('Lipsesc datele în moneda scenariului.');
                     }
@@ -12689,6 +12723,9 @@ drawIndicatorDetail(detail,initialCount);
             }
 
             function indicatorInterpretation(name, detail) {
+                if (detail && detail.kind === 'etf') {
+                    return 'Prețuri zilnice în moneda listării. Nivelurile afișate sunt scenarii Swing V2 simulate.';
+                }
                 if (detail && detail.kind === 'portfolio') {
                     return 'Lumânările arată evoluția zilnică a prețului. Compară trendul cu prețul de cumpărare, targetul, stop-ul și riscul poziției; graficul singur nu reprezintă o recomandare de tranzacționare.';
                 }
@@ -13742,7 +13779,13 @@ def main():
     if args.mode == 'all':
         try:
             print("[ETF] Top 10 retail pe 1 săptămână, 1 lună și 1 an")
-            etf_rankings.refresh(state, datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date(), _etf_features)
+            etf_today = datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date()
+            etf_diagnostics = {}
+            etf_rankings.refresh(
+                state, etf_today, lambda symbol: _etf_features(symbol, diagnostics=etf_diagnostics),
+                broker_features=lambda listings: _etf_broker_features(listings, etf_today, args.tws),
+            )
+            state[etf_rankings.KEY]['diagnostics'] = etf_diagnostics
         except Exception as exc:
             print(f"[ETF] Actualizare nereușită ({type(exc).__name__})")
             for period in state.get(etf_rankings.KEY, {}).get('periods', {}).values():

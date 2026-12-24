@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -74,6 +75,11 @@ def test_dedup_isolation_and_v2():
     assert html.count('href="https://etf-uri.ro/etf/') == 10
     assert html.count("#1 · +8.50%") == 3 and "&lt;script&gt;" in html
     assert "/100" in html and "F0.DE" in html
+    panel = page(html).select_one(".v2-etfs")
+    assert len(panel.select(".v2-item")) == 10
+    assert len(panel.select('[data-group="missing"]')) == 9
+    assert panel.select_one('[data-filter="all"][aria-pressed="true"]')
+    assert panel.select_one(".v2-score") and panel.select_one(".v2-reasons")
     assert state["watchlist"] == [watch] and "swing_v2_history" not in state
 
 
@@ -92,13 +98,14 @@ def test_period_fallback_and_expiry():
     assert periods["4w"]["failed"] and periods["4w"]["day"] == str(DAY)
     assert not periods["1w"]["failed"]
     assert len(periods["4w"]["entries"]) == 10
-    assert "Doar arhivă" in etf.render(state, DAY + timedelta(days=7), pytest.fail)
+    assert "Doar arhivă" in dashboard.retail_panel(state, DAY + timedelta(days=7), pytest.fail)
 
 
 def test_etf_history_by_market(monkeypatch):
     import market_scanner as scanner
 
-    bars = pd.DataFrame({"Close": [1]}, index=pd.to_datetime(["2020-01-01"]))
+    bars = pd.DataFrame(dict(Open=[1], High=[2], Low=[1], Close=[1], Volume=[10]),
+                        index=pd.to_datetime(["2020-01-01"]))
     monkeypatch.setattr(scanner, "_load_analysis_history", lambda s, t: (bars, None, None, None))
     calls = []
 
@@ -108,8 +115,8 @@ def test_etf_history_by_market(monkeypatch):
 
     monkeypatch.setattr(scanner, "_download_yahoo_history", history)
     monkeypatch.setattr(swing_v2, "features", lambda f, ref: {"count": len(f)})
-    assert scanner._etf_features("PTENGETF.RO") == {"count": 1}
-    assert scanner._etf_features("W1TB.DE") == {"count": 1}
+    assert scanner._etf_features("PTENGETF.RO")["etf_history"]["source"] == "BVB"
+    assert scanner._etf_features("W1TB.DE")["etf_history"]["source"] == "Yahoo Finance"
     assert calls == ["TVBETETF.RO", "W1TB.DE", "^GSPC"]
 
 
@@ -135,3 +142,28 @@ def test_site_timeout(monkeypatch, ci, seconds, expected):
     monkeypatch.setattr(etf.requests, "get", get)
     with pytest.raises(requests.Timeout):
         etf.fetch("/tip_retail")
+
+def test_retail_chart_without_watchlist():
+    candles = [dict(date=f"2026-12-{d}", open=4, close=5, high=6, low=3) for d in (17, 18)]
+    features = dict(etf_history=dict(source="IBKR MCP", sessions=80, adjusted=1, candles=candles))
+    state = {}
+    etf.refresh(state, DAY, lambda symbol: features, read)
+    panel = page(dashboard.retail_panel(state, DAY, lambda _: "Fără configurație"))
+    row = panel.select_one('[data-group="none"]')
+    assert row["data-market"] == "Internațional"
+    assert "IBKR MCP" in row.text and "80 ședințe" in row.text
+    button = row.select_one("button.v2-chart")
+    assert button["data-chart-only"] and json.loads(button["data-etf-chart"])["ohlc"] == candles
+    assert not panel.select(".v2-score")
+
+
+def test_short_history_explains_minimum_and_does_not_show_signal(monkeypatch):
+    import market_scanner as scanner
+    bars = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=100),
+                        index=pd.date_range("2025-01-01", periods=14))
+    monkeypatch.setattr(scanner, "_download_yahoo_history", lambda *a, **kw: bars)
+    state, diagnostics = {}, {}
+    etf.refresh(state, DAY, lambda s: scanner._etf_features(s, diagnostics=diagnostics), read)
+    state[etf.KEY]["diagnostics"] = diagnostics
+    html = dashboard.retail_panel(state, DAY, pytest.fail)
+    assert "14 din minimum 65 de ședințe" in html and "v2-chart" not in html

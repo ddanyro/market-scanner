@@ -12,7 +12,26 @@ se păstrează în `swing_v2_etfs`. O eroare la un clasament păstrează ultima
 copie validă a acestuia. O copie de rezervă sau mai veche de patru zile
 apare ca arhivă. Instrumentul rămâne evaluabil dacă apare în alt top actual.
 
-În Portofoliu → Oportunități Swing V2 → ETF-uri retail, tabelul arată primul
+În Portofoliu → ETF-uri și ETP-uri · Swing V2, filtrele sunt independente
+de acțiuni. Poți căuta un simbol, un fond sau un ISIN. Apasă simbolul marcat
+cu ↗ pentru grafic și rândul pentru clasamente, sursă și detaliile evaluării.
+„Fără configurație” înseamnă că analiza nu a găsit o strategie aplicabilă.
+„Date insuficiente” include listări neconfirmate, arhive și istoric prea scurt
+sau invalid. Evaluarea cere minimum 65 de ședințe valide.
+
+Pentru listările internaționale, ordinea este IBKR MCP, IBKR TWS, apoi
+datele valide din favorite sau Yahoo Finance. Fiecare sursă IBKR încearcă
+mai întâi cache-ul. Conectarea TWS este locală, cu `--tws`. Căutarea după
+ISIN păstrează bursa solicitată și respinge monedele incompatibile.
+Pentru BVB se păstrează fluxul local existent.
+
+La evaluarea internațională, dacă închiderea raportată depășește intervalul
+zilei cu cel mult jumătate din amplitudinea mediană a ultimelor 20 de
+ședințe (minimum cinci), intervalul se extinde până la închidere.
+Fișa indică numărul acestor ajustări. După o abatere mai mare, analiza
+folosește doar seria validă ulterioară. Datele sursă rămân intacte.
+
+Fiecare rând arată primul
 scenariu în ordinea Swing V2 pentru fiecare instrument. Evaluarea folosește
 contextul BVB pentru listările locale și contextul SUA pentru celelalte.
 Acesta este un reper aproximativ pentru instrumentele internaționale.
