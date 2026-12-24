@@ -21,7 +21,7 @@ def position(account, shares, buy):
         Company_Name='ETF', ATR_Native=1, Date='2026-10-05')
 
 
-def render_sections(rows):
+def render_sections(rows, watchlist=()):
     """Real renderer sections, without unrelated AI calls/network/state writes."""
     source = Path(scanner.__file__).read_text()
     tree = ast.parse(source)
@@ -30,6 +30,7 @@ def render_sections(rows):
     def assigns(n, name):
         return isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)
     scope = dict(vars(scanner), portfolio_df=pd.DataFrame(rows), watchlist_df=pd.DataFrame(),
+                 valuation_panel=scanner.company_valuation.Comparisons(watchlist),
                  orders_df=pd.DataFrame(), dashboard_rates={'RON': 0.2})
     for begin, end in [('portfolio_rows_html', 'ticker_lookup'),
                        ('portfolio_detail_data', 'portfolio_payload')]:
@@ -141,3 +142,12 @@ async function ensureWatchlistDetailsLoaded() {
 """
     result = subprocess.run([node, '-e', script], capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stderr
+
+
+def test_held_company_compares_with_public_watchlist():
+    held = position('First', 10, 11)
+    held.update(Symbol='TEST.RO', Valuation={'sector': 'Energy', 'pe': {'value': 10}})
+    peers = [dict(Ticker=f'P{i}.RO', Valuation={'sector': 'Energy', 'pe': {'value': 20}})
+             for i in range(5)]
+    details = render_sections([held], peers)['portfolio_detail_data']
+    assert details[position_key(held)]['valuation']['pe']['label'] == 'Ieftin'

@@ -76,6 +76,7 @@ def _lightweight_export_item(item):
     item_copy.pop("Technical_Events", None)
     item_copy.pop("Swing_Setups", None)
     item_copy.pop("Swing_V2", None)
+    item_copy.pop("Valuation", None)
     item_copy.pop("Swing_Closed_Through", None)
     return item_copy
 

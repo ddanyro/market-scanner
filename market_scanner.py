@@ -59,6 +59,7 @@ import swing_trials
 import swing_v2
 import swing_v2_dashboard
 import etf_rankings
+import company_valuation
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -4706,6 +4707,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 'Finviz_ATR': finviz_data.get('ATR'),
                 'Vol_W': finviz_data.get('VolW'),
                 'Vol_M': finviz_data.get('VolM'),
+                'Valuation': company_valuation.extract(info, finviz_data),
                 'Finviz_Status': finviz_data.get('Status'),
                 **valuation_fields,
             }
@@ -5169,6 +5171,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             'Trail_Stop': round(trail_stop_price, 2),
             'Suggested_Stop': round(suggested_stop_atr, 2),
             'ATR_Native': round(last_atr_native, 6) if last_atr_native else None,
+            'Valuation': company_valuation.extract(info, finviz_data),
             'Finviz_Status': finviz_data.get('Status'),
             'Finviz_ATR': finviz_data.get('ATR'),
             'Vol_W': finviz_data.get('VolW'),
@@ -5539,6 +5542,7 @@ def process_watchlist_ticker(ticker, vix_value, rates):
             'RSI_Status': rsi_status,
             'ATR_14': round(last_atr, 2),
             'ATR_Native': round(last_atr_native, 6) if last_atr_native else None,
+            'Valuation': company_valuation.extract(info, finviz_data),
             'Finviz_Status': finviz_data.get('Status'),
             'Finviz_ATR': finviz_data.get('ATR'),
             'Vol_W': finviz_data.get('VolW'),
@@ -10441,6 +10445,13 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             rates=candidate_rates,
         )
     )
+    valuation_panel = company_valuation.Comparisons(
+        full_state.get('watchlist') or watchlist_df.to_dict('records')
+    )
+    for source in list(full_state.get('external_buy_research') or []) + list(strict_buy_candidates):
+        valuation_panel.include(source)
+    for symbol, detail in buy_recommendation_detail_data.items():
+        detail['valuation'] = valuation_panel.detail(symbol)
     full_state['last_portfolio_ai_diagnostic'] = portfolio_ai_diagnostic
     if (
         cached_portfolio_ai
@@ -10570,6 +10581,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 })
         portfolio_detail_data[position_key(row)] = {
             "kind": "portfolio",
+            "valuation": valuation_panel.detail(symbol, row),
             "riskCalculator": _risk_calculator_defaults(
                 row, native_detail, dashboard_rates, portfolio=True, stops=active_stops
             ),
@@ -12126,6 +12138,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 })
             watchlist_detail_data[ticker] = {
                 'kind': 'watchlist',
+                'valuation': valuation_panel.detail(ticker, row),
                 'riskCalculator': _risk_calculator_defaults(row, native_detail, dashboard_rates),
                 'name': row.get('Company_Name', ticker),
                 'ticker': ticker,
@@ -12387,6 +12400,45 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     + "Cohorta de control este afișată separat pentru a evita această confuzie.</p></div></details>";
             }
 
+            function renderCompanyValuation(detail) {
+                if (!['watchlist', 'portfolio', 'buy_recommendation'].includes(detail.kind)) return '';
+                const data = detail.valuation || {};
+                if (data.fund) return '';
+                const format = n => n.toLocaleString('ro-RO', {
+                    minimumFractionDigits: 2, maximumFractionDigits: n < 0.01 ? 5 : 2
+                });
+                const metrics = [
+                    ['pe', 'P/E', 'Profitul ultimelor 12 luni'],
+                    ['forwardPE', 'P/E viitor', 'Profitul estimat'],
+                    ['peg', 'PEG', 'P/E raportat la creșterea profitului']
+                ];
+                const tones = {Ieftin: 'low', Echilibrat: 'mid', Scump: 'high'};
+                const cells = metrics.map(([key, label, description]) => {
+                    const item = data[key];
+                    const valid = Number.isFinite(item?.value) && item.value > 0;
+                    const value = valid ? format(item.value) : 'N/D';
+                    let comparison = 'Date indisponibile';
+                    let badge = '';
+                    if (valid && item.stale) comparison = 'Date vechi · fără clasificare';
+                    else if (valid && Number.isFinite(item.reference) && item.label) {
+                        badge = '<span class="valuation-tag ' + (tones[item.label] || '') + '">'
+                            + escapeIndicatorText(item.label) + '</span>';
+                        comparison = key === 'peg' ? 'Reper orientativ 1,00'
+                            : 'Mediană ' + escapeIndicatorText(data.sector) + ' · ' + format(item.reference)
+                                + ' (' + Number(item.count) + ' companii)';
+                    } else if (valid) comparison = 'Prea puține companii comparabile';
+                    const source = valid ? ' · ' + escapeIndicatorText(item.source) : '';
+                    return '<div><strong>' + label + '</strong><b>' + value + badge + '</b><small>'
+                        + description + source + '</small><small>' + comparison + '</small></div>';
+                });
+                return '<section class="panel company-valuation" aria-label="Evaluare fundamentală">'
+                    + cells.join('') + '<details><summary>Cum se stabilește clasificarea?</summary>'
+                    + '<p>Ieftin sub 80% din reper, echilibrat între 80% și 120% inclusiv, scump peste 120%. '
+                    + 'Pentru fiecare P/E folosim mediana a cel puțin 5 alte companii din watchlist, '
+                    + 'din aceeași piață și același sector. Pentru PEG folosim 1,00. '
+                    + 'Valorile lipsă sau nepozitive apar ca N/D. Clasificarea este orientativă și nu modifică semnalele de cumpărare.</p></details></section>';
+            }
+
             function renderTechnicalEvents(technical) {
                 if (!technical || !technical.available) return '';
                 const number = value => Number.isFinite(Number(value))
@@ -12461,6 +12513,14 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
 h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px)}.ticker{color:#7760f9;font-weight:700}.close{border:1px solid #dfe3ea;background:#fff;color:#374151;padding:10px 16px;border-radius:10px;cursor:pointer}
 .overview-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}.stat,.panel{background:#fff;border:1px solid #e1e5ec;border-radius:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
 .stat{flex:0 0 145px;padding:11px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:center}.label{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}.num{font-size:17px;font-weight:750;margin-top:3px;white-space:nowrap}
+.company-valuation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.company-valuation strong,.company-valuation small{display:block;color:#526077;font-size:13px}
+.company-valuation b{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:clamp(18px,2vw,26px);margin:5px 0;overflow-wrap:anywhere}
+.company-valuation small{font-size:12px;line-height:1.5}
+.company-valuation details{grid-column:1/-1;font-size:13px;color:#526077;line-height:1.5}
+.company-valuation summary{cursor:pointer;color:#6047cf;font-weight:600}
+.valuation-tag{border-radius:8px;padding:4px 8px;font-size:13px}.valuation-tag.low{background:#dcfce7;color:#166534}.valuation-tag.mid{background:#eef2ff;color:#3730a3}.valuation-tag.high{background:#fee2e2;color:#991b1b}
+@media(max-width:700px){.panel.company-valuation{grid-template-columns:1fr;padding:14px;gap:12px}.company-valuation>div+div{border-top:1px solid #e1e5ec;padding-top:10px}}
 .panel{padding:20px;margin-bottom:18px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .buttons{display:flex;gap:8px}.range{border:1px solid #dfe3ea;background:#fff;color:#4b5563;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:650}.range.active{background:#7760f9;color:#fff;border-color:#7760f9}
 .chart-wrap{height:min(68vh,680px);min-height:420px;position:relative}canvas{display:block;width:100%;height:100%}.chart-tooltip{position:absolute;z-index:4;display:none;pointer-events:none;min-width:178px;padding:10px 12px;border:1px solid #dfe3ea;border-radius:10px;background:rgba(17,24,39,.94);color:#fff;box-shadow:0 8px 24px rgba(15,23,42,.22);font-size:12px;line-height:1.55;white-space:pre-line;font-variant-numeric:tabular-nums}.details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -12481,6 +12541,7 @@ h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px)}.ticker{color:#7760f9;font-weig
 <div class="stat"><div class="label">Interval</div><div class="num" style="font-size:18px">${escapeIndicatorText(detail.rangeDescription || '—')}</div></div>
 ${renderTechnicalEvents(detail.technicalEvents)}
 </section>
+${renderCompanyValuation(detail)}
 ${detail.riskCalculator ? '<section class="panel" id="risk-calculator" aria-label="Calculator de risc"></section>' : ''}
 ${renderEnhancedDetail(detail.enhanced)}
 <section class="panel"><div class="toolbar"><strong id="chartTitle">Grafic zilnic${detail.currency?' · '+escapeIndicatorText(detail.currency):''}</strong><div class="buttons"><button class="range" data-count="22">1L</button><button class="range active" data-count="66">3L</button><button class="range" data-count="9999">Tot</button></div></div>

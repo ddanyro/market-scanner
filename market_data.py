@@ -68,7 +68,14 @@ def get_finviz_data(ticker):
                 
                 val_txt = cells[i+1].get_text().strip()
                 
-                if 'Target Price' in txt:
+                if txt.strip() in ('P/E', 'Forward P/E', 'PEG'):
+                    try:
+                        number = float(val_txt.replace(',', ''))
+                        if math.isfinite(number) and number > 0:
+                            data[txt.strip()] = number
+                    except ValueError:
+                        pass
+                elif 'Target Price' in txt:
                     try:
                         if val_txt and val_txt != '-':
                             data['Target'] = float(val_txt.replace('$', '').replace(',', ''))
