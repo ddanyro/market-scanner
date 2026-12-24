@@ -10,6 +10,7 @@ import re
 
 import pandas as pd
 
+import etf_rankings
 import swing_v2 as model
 from swing_v2_budget import instrument, monthly_result, pending_exposure
 from swing_trials import current_risk
@@ -175,7 +176,7 @@ def calendar_records(calendar, day):
     return result
 
 
-def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None):
+def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, retail=False):
     today = now.date()
     rows = state.get("watchlist") or []
     events = json.loads(EVENT_FILE.read_text()) + list(extra) + calendar_records(calendar, str(today))
@@ -184,7 +185,9 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None):
     for row in rows:
         symbol = row.get("Ticker", "")
         ro = symbol.endswith(".RO")
-        if row.get("Currency") != ("RON" if ro else "USD") or row.get("History_Ticker") != symbol:
+        if row.get("History_Ticker") != symbol:
+            continue
+        if not retail and row.get("Currency") != ("RON" if ro else "USD"):
             continue
         counts = by_market["BVB" if ro else "SUA"]
         f = row.get("Swing_V2") or {}
@@ -655,7 +658,7 @@ def _headline(plans, scope):
       <strong>{headline}</strong><span>{scenarios} · {instruments}</span></div>"""
 
 
-def panel(plans, stats, market, ctx, assess, bvb=None):
+def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
     bvb = bvb or {}
     coverage = stats.get("by_market", {})
     counts = {key: 0 for key in GROUPS}
@@ -702,7 +705,7 @@ def panel(plans, stats, market, ctx, assess, bvb=None):
     return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
     <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
       <div class="v2-regimes">{_market_label("SUA", market)}{_market_label("BVB", bvb)}</div></div>
-    {headlines}{tools}
+    {headlines}{tools}{retail_html}
     <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
       {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
     {'' if coverage else _coverage(stats)}
@@ -807,7 +810,21 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
         now.date(),
         account_data=account_data,
     )
-    html = panel(plans, stats, market, ctx, assess, bvb=bvb)
+    def evaluate_etf(row):
+        candidates, stats_etf = collect(
+            {"watchlist": [row], "swing_v2_sources": state.get("swing_v2_sources", {})},
+            market, bvb, now, calendar, extra, intraday, retail=True,
+        )
+        if stats_etf["stale"]:
+            return "Istoric vechi"
+        if not candidates:
+            return "Fără configurație"
+        plan = candidates[0]
+        verdict = "Blocat de piață" if plan["blocked"] else VERDICTS[plan["verdict"]]
+        return f'{verdict} · {model.LABELS[plan["strategy"]]} · {plan["score"]}/100'
+
+    retail_html = etf_rankings.render(state, now.date(), evaluate_etf)
+    html = panel(plans, stats, market, ctx, assess, bvb=bvb, retail_html=retail_html)
     changed = False
     if persist:
         changed = record(state, plans, market, now)

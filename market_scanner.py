@@ -58,6 +58,7 @@ import shadow_validation
 import swing_trials
 import swing_v2
 import swing_v2_dashboard
+import etf_rankings
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -4425,11 +4426,24 @@ def _ibkr_target_note(row):
     )
 
 
-def _completed_sessions(frame, bvb=False):
+def _etf_features(symbol):
+    bvb = symbol.endswith('.RO')
+    history = _load_analysis_history(symbol, symbol)[0] if bvb else _download_yahoo_history(symbol)
+    if history is None or history.empty:
+        return {}
+    completed = _completed_sessions(history, bvb, europe=not bvb and '.' in symbol)
+    benchmark = _download_yahoo_history('TVBETETF.RO' if bvb else '^GSPC', period='3mo')
+    return swing_v2.features(completed, benchmark)
+
+
+def _completed_sessions(frame, bvb=False, *, europe=False):
     if not isinstance(frame.index, pd.DatetimeIndex):
         return frame.iloc[:0]
     now = datetime.datetime.now(ZoneInfo('Europe/Bucharest' if bvb else 'America/New_York'))
     close = datetime.time(18, 15) if bvb else datetime.time(16)
+    if europe:
+        now = now.astimezone(ZoneInfo('Europe/Berlin'))
+        close = datetime.time(17, 45)
     dates = frame.index.tz_localize(None).normalize()
     today = pd.Timestamp(now.date())
     valid = (dates < today) | ((dates == today) & (now.time() >= close))
@@ -13635,6 +13649,14 @@ def main():
         
     if args.mode in ['all', 'watchlist']:
         state = update_watchlist_data(state, rates, vix_val)
+    if args.mode == 'all':
+        try:
+            print("[ETF] Top 10 retail pe 1 săptămână, 1 lună și 1 an")
+            etf_rankings.refresh(state, datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date(), _etf_features)
+        except Exception as exc:
+            print(f"[ETF] Actualizare nereușită ({type(exc).__name__})")
+            for period in state.get(etf_rankings.KEY, {}).get('periods', {}).values():
+                period['failed'] = True
     if args.mode == 'ro':
         state = update_watchlist_data(
             state,

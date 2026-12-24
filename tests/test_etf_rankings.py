@@ -1,0 +1,113 @@
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import requests
+from bs4 import BeautifulSoup
+
+import etf_rankings as etf
+import swing_v2
+import swing_v2_dashboard as dashboard
+
+DAY = date(2026, 12, 18)
+
+
+def page(html):
+    return BeautifulSoup(html, "html.parser")
+
+
+def board(period, n=10):
+    cards = "".join(
+        f'<a class="etf-item" href="/etf/Fund-{i}">'
+        f'<span class="etf-item__description__name">(F{i} ) Test &lt;script&gt;</span>'
+        f'<span class="etf-item__yield__no">{8-i}.50%</span></a>'
+        for i in range(n)
+    )
+    return page(f'<input id="filter-tip_retail" checked><select id="interval">'
+                f'<option selected value="{period}"></option></select>{cards}')
+
+
+def detail(code, currency="EUR"):
+    return page(f'<a class="btn-trade" href="https://app.tradeville.ro/s?{code}&amp;pcmp=x"></a>'
+                f'<p class="etf-table__label">MONEDĂ DE REFERINȚĂ</p><p>{currency}</p>'
+                '<dt>Sector:</dt><dd>Tehnologie</dd>')
+
+
+def read(path):
+    if path.startswith("/etf/"):
+        return detail("DE.F" + path.split("-")[-1])
+    return board("1y" if path == "/tip_retail" else path.split("_")[-1])
+
+
+def test_top_validates_period_order_and_completeness():
+    with pytest.raises(ValueError):
+        etf.ranking(board("1y"), "1w")
+    with pytest.raises(ValueError):
+        etf.ranking(board("1w", 9), "1w")
+    data = board("1w")
+    data.select_one(".etf-item__yield__no").string = "-10%"
+    with pytest.raises(ValueError):
+        etf.ranking(data, "1w")
+
+
+def test_listing_identity():
+    assert etf.metadata(detail("DE.W1TB"), "W1TB")["symbol"] == "W1TB.DE"
+    assert etf.metadata(detail("PTENGETF", "RON"), "PTENGETF")["symbol"] == "PTENGETF.RO"
+    with pytest.raises(ValueError):
+        etf.metadata(detail("DE.OTHER"), "W1TB")
+
+
+def test_dedup_isolation_and_v2():
+    prices = pd.read_csv(Path(__file__).parent / "data/swing_v2_20261218.csv.gz",
+                         parse_dates=["Date"], index_col="Date")
+    by_symbol = dict(tuple(prices.groupby("Symbol")))
+    features = swing_v2.features(by_symbol["AMT"], by_symbol["^GSPC"])
+    watch = dict(Ticker="F0.DE", History_Ticker="F0.DE", Currency="EUR", Swing_V2=features)
+    state = {"watchlist": [watch.copy()]}
+    requested = []
+    etf.refresh(state, DAY, requested.append, read)
+    assert len(set(requested)) == len(requested) == 9 and "F0.DE" not in requested
+    market = dict(regime="FAVORABLE", reason="ok", day=str(DAY))
+    html, _ = dashboard.generate(state, market, {}, datetime.combine(DAY, datetime.min.time()),
+                                 [], {}, {}, None)
+    assert html.count('href="https://etf-uri.ro/etf/') == 10
+    assert html.count("#1 · +8.50%") == 3 and "&lt;script&gt;" in html
+    assert "/100" in html and "F0.DE" in html
+    assert state["watchlist"] == [watch] and "swing_v2_history" not in state
+
+
+def test_period_fallback_and_expiry():
+    state = {}
+    etf.refresh(state, DAY, lambda s: {}, read)
+
+    def partial(path):
+        if path.endswith("4w"):
+            raise requests.Timeout()
+        assert not path.startswith("/etf/")
+        return read(path)
+
+    etf.refresh(state, DAY + timedelta(days=1), lambda s: {}, partial)
+    periods = state[etf.KEY]["periods"]
+    assert periods["4w"]["failed"] and periods["4w"]["day"] == str(DAY)
+    assert not periods["1w"]["failed"]
+    assert len(periods["4w"]["entries"]) == 10
+    assert "Doar arhivă" in etf.render(state, DAY + timedelta(days=7), pytest.fail)
+
+
+def test_etf_history_by_market(monkeypatch):
+    import market_scanner as scanner
+
+    bars = pd.DataFrame({"Close": [1]}, index=pd.to_datetime(["2020-01-01"]))
+    monkeypatch.setattr(scanner, "_load_analysis_history", lambda s, t: (bars, None, None, None))
+    calls = []
+
+    def history(symbol, **kwargs):
+        calls.append(symbol)
+        return bars
+
+    monkeypatch.setattr(scanner, "_download_yahoo_history", history)
+    monkeypatch.setattr(swing_v2, "features", lambda f, ref: {"count": len(f)})
+    assert scanner._etf_features("PTENGETF.RO") == {"count": 1}
+    assert scanner._etf_features("W1TB.DE") == {"count": 1}
+    assert calls == ["TVBETETF.RO", "W1TB.DE", "^GSPC"]
