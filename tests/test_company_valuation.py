@@ -51,9 +51,28 @@ def test_missing_negative_and_fallback(monkeypatch):
     assert ratios['pe']['value'] == 22
     assert ratios['forwardPE'] == dict(value=18, source='Finviz')
     assert ratios['peg']['value'] == 1.35
-    assert valuation.extract({'trailingPE': float('nan'), 'forwardPE': -1, 'pegRatio': 0}, {}) == {'sector': ''}
+    assert valuation.extract({'trailingPE': float('nan'), 'forwardPE': None, 'pegRatio': 0}, {}) == {'sector': ''}
     assert valuation.extract({'quoteType': 'ETF'}, {}) == {'fund': True}
     assert valuation.extract({'trailingPegRatio': 1.4}, {})['peg']['value'] == 1.4
+
+
+def test_rblx_losses_are_distinct_from_missing_data():
+    data = valuation.extract(dict(trailingEps=-1.38, forwardEps=-1.25657, forwardPE=-61.08),
+                             {'P/E': 15, 'Forward P/E': 10, 'PEG': 1})
+    panel = valuation.Comparisons([dict(Ticker='RBLX', Valuation=data)])
+    detail = panel.detail('RBLX')
+    for key in ('pe', 'forwardPE', 'peg'):
+        assert detail[key] == {'status': 'loss', 'source': 'Yahoo Finance'}
+    assert valuation.extract({'trailingEps': 0, 'forwardEps': float('nan')}, {}) == {'sector': ''}
+
+
+def test_current_and_estimated_losses_are_independent():
+    recovery = valuation.extract({'trailingEps': '-1', 'forwardPE': 15}, {})
+    assert recovery['pe']['status'] == 'loss'
+    assert recovery['forwardPE']['value'] == 15
+    decline = valuation.extract({'trailingPE': 12, 'forwardPE': -1}, {})
+    assert decline['pe']['value'] == 12
+    assert decline['forwardPE']['status'] == 'loss'
 
 
 @pytest.mark.skipif(not shutil.which('node'), reason='Node required for dashboard JS')
@@ -67,6 +86,11 @@ def test_company_popup():
         const html = renderCompanyValuation({kind, valuation});
         for (const key of ['12,50','Ieftin','20,00','6 companii','P/E viitor','PEG','N/D'])
             if (!html.includes(key)) throw Error(key);
+        const loss = {status:'loss', source:'Yahoo Finance'};
+        const losses = renderCompanyValuation({kind, valuation:{pe:loss,forwardPE:loss,peg:loss}});
+        for (const text of ['Companie pe pierdere','Pierdere estimată','Neevaluabil'])
+            if (!losses.includes(text) || html.includes(text)) throw Error(text);
+        if (losses.includes('Date indisponibile') || losses.includes('valuation-tag')) throw Error('loss');
     }
     if (renderCompanyValuation({kind:'indicator'}) ||
         renderCompanyValuation({kind:'portfolio',valuation:{fund:true}})) throw Error('wrong type');

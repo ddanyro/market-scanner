@@ -1,7 +1,20 @@
 """Display-only company multiples. Never feed comparative labels into trading rules."""
+import math
 from statistics import median
 
 from volatility_metrics import positive_number
+
+
+def _loss(eps, multiple):
+    # Prefer reported/estimated EPS. A missing or zero EPS alone is not a loss.
+    for raw in (eps, multiple):
+        try:
+            number = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number):
+            return number < 0
+    return False
 
 
 def extract(info, finviz):
@@ -10,11 +23,18 @@ def extract(info, finviz):
             or str(info.get('industry') or '').upper().startswith(('ETF', 'ETN', 'FUND'))):
         return {'fund': True}
     result = {'sector': info.get('sector') or ''}
+    losses = {
+        'pe': _loss(info.get('trailingEps'), info.get('trailingPE')),
+        'forwardPE': _loss(info.get('forwardEps'), info.get('forwardPE')),
+    }
     for key, yahoo_keys, fallback in (
         ('pe', ('trailingPE',), 'P/E'),
         ('forwardPE', ('forwardPE',), 'Forward P/E'),
         ('peg', ('pegRatio', 'trailingPegRatio'), 'PEG'),
     ):
+        if losses.get(key) or (key == 'peg' and any(losses.values())):
+            result[key] = {'status': 'loss', 'source': 'Yahoo Finance'}
+            continue
         for field in yahoo_keys:
             value = positive_number(info.get(field))
             if value is not None:
@@ -81,11 +101,11 @@ class Comparisons:
         sector = data.get('sector')
         for key in ('pe', 'forwardPE', 'peg'):
             item = data.get(key, {})
+            if item and row.get('Data_Refresh_Status') == 'stale_cache':
+                result[key] = dict(item, stale=True)
+                continue
             value = positive_number(item.get('value'))
             if not value:
-                continue
-            if row.get('Data_Refresh_Status') == 'stale_cache':
-                result[key] = dict(item, stale=True)
                 continue
             if key == 'peg':
                 reference, count = 1, None

@@ -12413,8 +12413,19 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     ['peg', 'PEG', 'P/E raportat la creșterea profitului']
                 ];
                 const tones = {Ieftin: 'low', Echilibrat: 'mid', Scump: 'high'};
+                const lossLabels = {
+                    pe: 'Companie pe pierdere',
+                    forwardPE: 'Pierdere estimată',
+                    peg: 'Neevaluabil'
+                };
                 const cells = metrics.map(([key, label, description]) => {
                     const item = data[key];
+                    if (item?.status === 'loss') {
+                        const note = item.stale ? 'Date vechi · ' : '';
+                        return '<div><strong>' + label + '</strong><b class="valuation-loss">'
+                            + lossLabels[key] + '</b><small>' + description + '</small><small>'
+                            + note + escapeIndicatorText(item.source) + '</small></div>';
+                    }
                     const valid = Number.isFinite(item?.value) && item.value > 0;
                     const value = valid ? format(item.value) : 'N/D';
                     let comparison = 'Date indisponibile';
@@ -12436,7 +12447,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     + '<p>Ieftin sub 80% din reper, echilibrat între 80% și 120% inclusiv, scump peste 120%. '
                     + 'Pentru fiecare P/E folosim mediana a cel puțin 5 alte companii din watchlist, '
                     + 'din aceeași piață și același sector. Pentru PEG folosim 1,00. '
-                    + 'Valorile lipsă sau nepozitive apar ca N/D. Clasificarea este orientativă și nu modifică semnalele de cumpărare.</p></details></section>';
+                    + 'Pierderile raportate sau estimate sunt afișate separat. În aceste cazuri nu clasificăm PEG. '
+                    + 'N/D indică lipsa unei valori utilizabile. Clasificarea este orientativă și nu modifică semnalele de cumpărare.</p></details></section>';
             }
 
             function renderTechnicalEvents(technical) {
@@ -12517,6 +12529,7 @@ h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px)}.ticker{color:#7760f9;font-weig
 .company-valuation strong,.company-valuation small{display:block;color:#526077;font-size:13px}
 .company-valuation b{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:clamp(18px,2vw,26px);margin:5px 0;overflow-wrap:anywhere}
 .company-valuation small{font-size:12px;line-height:1.5}
+.company-valuation b.valuation-loss{font-size:17px;color:#92400e}
 .company-valuation details{grid-column:1/-1;font-size:13px;color:#526077;line-height:1.5}
 .company-valuation summary{cursor:pointer;color:#6047cf;font-weight:600}
 .valuation-tag{border-radius:8px;padding:4px 8px;font-size:13px}.valuation-tag.low{background:#dcfce7;color:#166534}.valuation-tag.mid{background:#eef2ff;color:#3730a3}.valuation-tag.high{background:#fee2e2;color:#991b1b}
