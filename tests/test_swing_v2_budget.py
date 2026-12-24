@@ -203,3 +203,22 @@ def test_private_amounts_and_labels_do_not_enter_research_state():
     assert "Private &lt;test&gt;" in html and "-10,00 €" in html
     assert "Private" not in json.dumps(state) and "flex_monthly" not in json.dumps(state)
     assert data == before
+
+
+def test_private_local_target_only_affects_display(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv("SWING_V2_POLICY", '{"risk":75}')
+    folder = tmp_path / ".config" / "market-scanner"
+    folder.mkdir(parents=True)
+    (folder / "swing_v2_policy.json").write_text('{"target":3456,"risk":900,"pending_risk":5}')
+    policy = dash.private_policy(TODAY)
+    assert policy == {"target": 3456, "risk": 75}
+    ctx = context(accounts(), policy=policy)
+    assert "3456,00 €" in dash._budget_details(ctx)
+    assert ctx["room"] == 1990 and ctx["budget"] == 75
+    monkeypatch.setenv("SWING_V2_POLICY", '{"target":1200}')
+    assert dash.private_policy(TODAY)["target"] == 1200
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.delenv("SWING_V2_POLICY")
+    assert dash.private_policy(TODAY) == {}

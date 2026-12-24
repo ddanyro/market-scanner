@@ -23,6 +23,17 @@ EVENT_FILE = Path(__file__).with_name("swing_v2_events.json")
 def private_policy(today):
     # Never persist this input in watchlist, research ledger, exports or logs.
     policy = json.loads(os.environ.get("SWING_V2_POLICY") or "{}")
+    if "target" not in policy and os.environ.get("GITHUB_ACTIONS") != "true":
+        local = Path.home() / ".config" / "market-scanner" / "swing_v2_policy.json"
+        try:
+            target = json.loads(local.read_text(encoding="utf-8")).get("target")
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, AttributeError):
+            print("[Swing V2] Obiectivul lunar local nu a putut fi citit.")
+        else:
+            if positive_number(target):
+                policy["target"] = positive_number(target)
     if policy.get("as_of") != str(today):
         for key in ("realized", "unrealized_change", "pending_risk"):
             policy.pop(key, None)
@@ -625,7 +636,7 @@ def _budget_details(ctx):
         reserved = fmt(ctx["estimated_pending"]) + " € (simulare)"
     metrics = _metrics([
         (pnl_label, fmt(ctx["pnl"]) + " €" if ctx["pnl"] is not None else "Date incomplete"),
-        ("Obiectiv", fmt(ctx["target"]) + " €" if ctx["target"] is not None else "Nesetat (opțional)"),
+        ("Obiectiv de profit lunar", fmt(ctx["target"]) + " €" if ctx["target"] is not None else "Nesetat (opțional)"),
         ("Limită lunară", fmt(ctx["limit"]) + " €"),
         ("Toleranță exclusă din buget", fmt(ctx["tolerance"]) + " €"),
         ("Risc la stopuri", fmt(ctx["risk"]) + " €"),
