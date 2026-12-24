@@ -80,6 +80,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "TRADEVILLE_BRIDGE_PROGRESS") {
+    const jobId = encodeURIComponent(String(message.jobId || ""));
+    bridgeFetch(`/v1/jobs/${jobId}/progress`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: message.token, stage: message.stage, account: message.account, seq: message.seq
+      })
+    }).then(response => sendResponse({ok: response.ok}))
+      .catch(() => sendResponse({ok: false}));
+    return true;
+  }
+
   if (message?.type === "TRADEVILLE_BRIDGE_RESULT") {
     const jobId = encodeURIComponent(String(message.jobId || ""));
     bridgeFetch(`/v1/jobs/${jobId}/result`, {

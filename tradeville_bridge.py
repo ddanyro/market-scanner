@@ -885,7 +885,7 @@ def persist_snapshot(
                            for item in validated['accounts']
                            for error in item.get('enrichment_errors', [])]
     if validated.get('enrichment_version') != 1:
-        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.4.0 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
+        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.5.0 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
     status = _status_payload(
         True,
         fetched_at=validated["fetched_at"],
@@ -951,16 +951,51 @@ def _reuse_previous_graph(
     return result
 
 
+DEFAULT_TIMEOUT = 90.0
+STAGES = {
+    "page": "pornire client în pagina Tradeville",
+    "socket": "conectare WebSocket",
+    "login": "autentificare",
+    "persoana": "selectare cont",
+    "cursbnr": "cursuri valutare",
+    "portof": "poziții",
+    "ordineActive": "ordine active",
+    "infocont": "solduri",
+    "get_Sume_inDecontare": "sume în decontare",
+    "ordine": "detalii ordine condiționate",
+    "activit": "istoric tranzacții",
+    "graf_pers_brut": "istoric portofoliu",
+    "complete": "colectare încheiată",
+    "delivery": "trimitere rezultat către scanner",
+}
+
+
 class _BridgeState:
-    def __init__(self, timeout: float = 50.0) -> None:
+    def __init__(self, timeout: float = DEFAULT_TIMEOUT) -> None:
         self.job_id = secrets.token_urlsafe(12)
         self.token = secrets.token_urlsafe(32)
         self.history_start = _history_start().isoformat()
         self.claimed = False
+        self.stage = "aștept extensia"
+        self.sequence = 0
         self.expires_at = int(datetime.now(timezone.utc).timestamp() * 1000 + timeout * 1000)
         self.result: dict[str, Any] | None = None
         self.event = threading.Event()
         self.lock = threading.Lock()
+
+    def progress(self, payload):
+        # Called under lock. Only fixed labels and ordinal numbers reach logs.
+        seq, account = payload.get("seq"), payload.get("account", 0)
+        stage = payload.get("stage")
+        if (not isinstance(stage, str) or stage not in STAGES or type(seq) is not int
+                or type(account) is not int or not 0 <= account <= 999):
+            return False
+        if seq > self.sequence:
+            self.sequence = seq
+            prefix = f"cont {account} · " if account else ""
+            self.stage = prefix + STAGES[stage]
+            print(f"[Tradeville] {self.stage}", flush=True)
+        return True
 
 
 def _handler_factory(state: _BridgeState):
@@ -998,6 +1033,7 @@ def _handler_factory(state: _BridgeState):
                     self.end_headers()
                     return
                 state.claimed = True
+                state.stage = "cerere preluată de extensie, fără progres confirmat de pagină"
                 print("Tradeville bridge: extensia a preluat jobul; aștept rezultatul paginii Tradeville.", flush=True)
                 payload = {
                     "id": state.job_id,
@@ -1011,12 +1047,13 @@ def _handler_factory(state: _BridgeState):
             if not self._authorised():
                 self._json(403, {"error": "forbidden"})
                 return
-            expected_path = f"/v1/jobs/{state.job_id}/result"
-            if urlparse(self.path).path != expected_path:
+            path = urlparse(self.path).path
+            progress = path == f"/v1/jobs/{state.job_id}/progress"
+            if not progress and path != f"/v1/jobs/{state.job_id}/result":
                 self._json(404, {"error": "not_found"})
                 return
             length = int(self.headers.get("Content-Length", "0") or 0)
-            if length <= 0 or length > MAX_BODY_BYTES:
+            if length <= 0 or length > (2048 if progress else MAX_BODY_BYTES):
                 self._json(413, {"error": "invalid_size"})
                 return
             try:
@@ -1024,12 +1061,21 @@ def _handler_factory(state: _BridgeState):
             except (UnicodeDecodeError, ValueError):
                 self._json(400, {"error": "invalid_json"})
                 return
-            if not hmac.compare_digest(str(payload.get("token", "")), state.token):
+            if not isinstance(payload, dict) or not hmac.compare_digest(
+                str(payload.get("token", "")).encode(), state.token.encode()
+            ):
                 self._json(403, {"error": "invalid_token"})
                 return
             with state.lock:
                 if state.result is not None:
                     self._json(409, {"error": "already_completed"})
+                    return
+                if not state.claimed or time.time() * 1000 >= state.expires_at:
+                    self._json(409, {"error": "inactive_job"})
+                    return
+                if progress:
+                    valid = state.progress(payload)
+                    self._json(200 if valid else 400, {"ok": valid})
                     return
                 state.result = payload
                 state.event.set()
@@ -1038,10 +1084,43 @@ def _handler_factory(state: _BridgeState):
     return Handler
 
 
+class _TransientFailure(TimeoutError):
+    """An incomplete read can be retried before any persistence."""
+
+
 def run_sync(
-    timeout: float = 50.0, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT,
+    timeout: float = DEFAULT_TIMEOUT, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT,
     expected_accounts: int = 2,
 ) -> dict[str, Any]:
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Timeout Tradeville invalid")
+    snapshot = None
+    for attempt in range(1, 4):
+        print(f"[Tradeville] Încercarea {attempt}/3 · maximum {timeout:g}s", flush=True)
+        try:
+            snapshot = validate_snapshot(_read_attempt(timeout, host, port), expected_accounts)
+            missing = [
+                str(i) for i, account in enumerate(snapshot["accounts"], 1)
+                if not account["portfolio_graph"] and
+                account["portfolio_graph_request"].get("error") == "graf_pers_brut_timeout"
+            ]
+            if not missing:
+                break
+            raise _TransientFailure(f"istoric portofoliu · cont {', '.join(missing)} · graf_pers_brut_timeout")
+        except _TransientFailure as exc:
+            if attempt < 3:
+                print(f"[Tradeville] {exc}. Reîncerc automat.", flush=True)
+                continue
+            if snapshot is None:
+                raise TimeoutError(f"3 încercări eșuate. {exc}") from exc
+            print(f"[Tradeville] {exc}. Păstrăm ultima citire validă a conturilor. "
+                  "Pentru istoricul lipsă încercăm copia locală.", flush=True)
+
+    password = os.environ.get("PORTFOLIO_ORDER_CACHE_PASSWORD") or os.environ.get("PORTFOLIO_PASSWORD")
+    return persist_snapshot(snapshot, password=password, expected_accounts=expected_accounts)
+
+
+def _read_attempt(timeout, host, port):
     if host not in {"127.0.0.1", "::1", "localhost"}:
         raise SnapshotError("bridge-ul poate asculta numai pe loopback")
     state = _BridgeState(timeout)
@@ -1053,26 +1132,24 @@ def run_sync(
             "Tradeville bridge așteaptă extensia Chrome pe "
             f"http://{host}:{port} ({int(timeout)}s)..."
         )
-        if not state.event.wait(timeout):
-            if state.claimed:
-                raise TimeoutError(
-                    "extensia a preluat jobul, dar pagina Tradeville nu a livrat "
-                    "rezultatul la timp; reîncarcă fila portal.tradeville.ro și reîncearcă"
-                )
-            raise TimeoutError(
-                "extensia nu s-a conectat la bridge; apasă Reload în chrome://extensions "
-                "și reîncarcă fila portal.tradeville.ro; autentificarea nu a putut fi verificată"
-            )
+        start = time.monotonic()
+        while not state.event.is_set():
+            elapsed = time.monotonic() - start
+            if elapsed >= timeout:
+                if state.claimed:
+                    raise _TransientFailure(
+                        f"extensia a preluat jobul, dar rezultatul nu a sosit. Ultima etapă · {state.stage}"
+                    )
+                raise _TransientFailure("extensia nu s-a conectat la bridge")
+            if not state.event.wait(min(15, timeout - elapsed)) and timeout - elapsed > 15:
+                print(f"[Tradeville] {int(time.monotonic() - start)}s · {state.stage}", flush=True)
         result = state.result or {}
         if result.get("ok") is not True:
-            raise SnapshotError(_text(result.get("error")) or "sync Tradeville eșuat")
-        password = os.environ.get("PORTFOLIO_ORDER_CACHE_PASSWORD") or os.environ.get(
-            "PORTFOLIO_PASSWORD"
-        )
-        return persist_snapshot(
-            result.get("snapshot"), password=password,
-            expected_accounts=expected_accounts,
-        )
+            reason = _text(result.get("error")) or "sync Tradeville eșuat"
+            if reason.endswith("_timeout") or reason in {"websocket_error", "websocket_closed"}:
+                raise _TransientFailure(f"{state.stage} · {reason}")
+            raise SnapshotError(reason)
+        return result.get("snapshot")
     finally:
         server.shutdown()
         server.server_close()
@@ -1094,7 +1171,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", nargs="?", default="sync", choices=("sync",))
     parser.add_argument("--timeout", type=float, default=float(os.environ.get(
-        "TRADEVILLE_BRIDGE_TIMEOUT", "50"
+        "TRADEVILLE_BRIDGE_TIMEOUT", str(DEFAULT_TIMEOUT)
     )))
     parser.add_argument("--port", type=int, default=int(os.environ.get(
         "TRADEVILLE_BRIDGE_PORT", str(DEFAULT_PORT)

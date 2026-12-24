@@ -1,6 +1,6 @@
 # Tradeville: stopuri condiționate și data deținerii
 
-Extensia 1.4.0 citește, separat pentru fiecare persoană/cont:
+Extensia 1.5.0 citește, separat pentru fiecare persoană/cont:
 
 - `ordineActive`: ordinele curente;
 - `ordine` cu `prm.idord`: detaliile ordinelor condiționate;
@@ -19,3 +19,18 @@ Interogările suplimentare au bugete limitate (4 secunde pentru detalii și 4 pe
 După actualizarea extensiei: Reload în `chrome://extensions`, apoi reîncărcarea tuturor filelor Tradeville autentificate. Rularea normală `update_portfolio.sh` actualizează portofoliul și dashboardul. Pe GitHub sunt folosite snapshoturile deja sincronizate, fără browser local.
 
 Protocol verificat pe 2026-10-08 atât în modulele publice ale portalului (`index.CuTWZtRV.js`, `Orders.D-uebNuU.js`, `Transactions.y3H6GrV6.js`), cât și cu două conturi reale. Testele nu conțin identificatori sau tranzacții private.
+
+## Progres și reîncercări
+
+Versiunea 1.5.0 raportează operațiunea curentă și numărul contului, fără
+numele titularului sau valori financiare. La fiecare 15 secunde de așteptare,
+consola repetă ultima etapă confirmată. Ordinea mesajelor este verificată
+separat pentru fiecare încercare.
+
+La expirarea timpului sau întreruperea conexiunii WebSocket, scannerul
+reîncearcă de maximum două ori. Fiecare încercare are implicit 90 de secunde
+(`TRADEVILLE_BRIDGE_TIMEOUT` sau `--timeout`). Refuzul autentificării și
+erorile de validare nu declanșează o nouă încercare. Dacă expiră cererea de
+istoric, scannerul reîncearcă în aceeași limită de trei încercări.
+După epuizarea lor păstrează ultima citire validă a conturilor și caută
+în cache istoricul lipsă, marcat ca neactualizat.

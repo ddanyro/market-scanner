@@ -77,11 +77,11 @@ class TestTradevilleBridge(unittest.TestCase):
             content,
         )
         self.assertIn("return;", content)
-        self.assertEqual(manifest["version"], "1.4.0")
+        self.assertEqual(manifest["version"], "1.5.0")
         page_client = (
             root / "tradeville_bridge" / "page_ws_client.js"
         ).read_text(encoding="utf-8")
-        self.assertIn("const PAGE_CLIENT_VERSION = 4", page_client)
+        self.assertIn("const PAGE_CLIENT_VERSION = 5", page_client)
         self.assertIn(
             "__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION",
             page_client,
@@ -341,6 +341,47 @@ class TestTradevilleBridge(unittest.TestCase):
                 with self.assertRaisesRegex(TimeoutError, message):
                     tradeville_bridge.run_sync(timeout=0.001)
                 persist.assert_not_called()
+
+    def test_two_transient_failures_then_single_persist(self):
+        transient = tradeville_bridge._TransientFailure
+        snapshot = sample_snapshot()
+        with patch.object(tradeville_bridge, '_read_attempt', side_effect=[
+            transient('websocket_closed'), transient('portof_timeout'), snapshot
+        ]) as read, patch.object(tradeville_bridge, 'persist_snapshot') as persist:
+            tradeville_bridge.run_sync()
+            self.assertEqual([c.args[0] for c in read.call_args_list], [90, 90, 90])
+            persist.assert_called_once()
+            self.assertIs(persist.call_args.args[0], snapshot)
+
+    def test_partial_graph_timeout_recovers_or_preserves_valid_accounts(self):
+        partial = sample_snapshot()
+        partial["accounts"][1]["portfolio_graph_request"]["error"] = "graf_pers_brut_timeout"
+        recovered = sample_snapshot()
+        recovered["accounts"][1]["portfolio_graph"] = [{"nav": 10}]
+        failure = tradeville_bridge._TransientFailure("websocket_closed")
+        for last, expected in [(recovered, recovered), (failure, partial)]:
+            with patch.object(tradeville_bridge, "_read_attempt", side_effect=[partial, failure, last]), \
+                    patch.object(tradeville_bridge, "persist_snapshot") as persist:
+                tradeville_bridge.run_sync()
+                persist.assert_called_once()
+                self.assertIs(persist.call_args.args[0], expected)
+
+    def test_rejected_login_stops_without_persisting(self):
+        with patch.object(tradeville_bridge, '_read_attempt',
+                          side_effect=tradeville_bridge.SnapshotError('tradeville_login_rejected')) as read, \
+                patch.object(tradeville_bridge, 'persist_snapshot') as persist:
+            with self.assertRaises(tradeville_bridge.SnapshotError):
+                tradeville_bridge.run_sync()
+            read.assert_called_once()
+            persist.assert_not_called()
+
+    def test_only_ordered_progress_is_reported_and_does_not_complete_job(self):
+        state = tradeville_bridge._BridgeState()
+        self.assertTrue(state.progress(dict(seq=5, stage='graf_pers_brut', account=2)))
+        self.assertTrue(state.progress(dict(seq=2, stage='portof', account=1)))
+        self.assertFalse(state.progress(dict(seq=6, stage='unrecognised', account=2)))
+        self.assertEqual(state.stage, 'cont 2 · istoric portofoliu')
+        self.assertFalse(state.event.is_set())
 
     def test_job_expiry_matches_bridge_timeout(self):
         before = datetime.now(timezone.utc).timestamp() * 1000

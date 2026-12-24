@@ -72,3 +72,19 @@ test('expired jobs received late are not dispatched to Tradeville', async () => 
   await h.poll();
   assert.equal(h.posted.length, 1);
 });
+
+test('progress does not finish a job or forward raw page payloads', async () => {
+  const h = harness();
+  await settle();
+  const data = {type:'SYNC_PROGRESS',jobId:'first',stage:'portof',seq:4,account:1,snapshot:'omit'};
+  await h.result({...data,jobId:'old'});
+  await h.result(data);
+  await h.poll();
+  assert.equal(h.polls(), 1);
+  const messages = h.messages.filter(x => x.type === 'TRADEVILLE_BRIDGE_PROGRESS');
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].stage, 'portof');
+  assert.equal(messages[0].snapshot, undefined);
+  await h.result({jobId:'first',token:'one',ok:true});
+  assert.equal(h.messages.at(-1).type, 'TRADEVILLE_BRIDGE_RESULT');
+});

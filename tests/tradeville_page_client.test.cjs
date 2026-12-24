@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 
 async function collect(failDetails = false) {
-  const sent = [];
+  const sent = [], progress = [];
   let listener, finish;
   const done = new Promise(resolve => { finish = resolve; });
   const window = {
@@ -12,7 +12,7 @@ async function collect(failDetails = false) {
     localStorage: {getItem: key => JSON.stringify(key === 'usersitoken'
       ? {coduser: 'fixture', idp: 'fixture'} : {persoana: 'A'})},
     addEventListener: (_, fn) => { listener = fn; },
-    postMessage: data => finish(data),
+    postMessage: data => data.type === "SYNC_PROGRESS" ? progress.push(data) : finish(data),
   };
   class Socket {
     constructor() { this.handlers = {}; this.person = 'A'; }
@@ -41,7 +41,7 @@ async function collect(failDetails = false) {
   vm.runInContext(fs.readFileSync('tradeville_bridge/page_ws_client.js','utf8'), context);
   listener({source:window,origin:window.location.origin,data:{
     source:'market-scanner-tradeville-extension-v2',type:'SYNC',historyStart:'2025-09-16'}});
-  return {result:await done,sent};
+  return {result:await done,sent,progress};
 }
 
 test('reads order details and complete activity under the correct account', async () => {
@@ -64,4 +64,17 @@ test('optional detail failure preserves positions and reports missing enrichment
   assert.equal(result.snapshot.accounts[0].portfolio[0].sold,10);
   assert.equal(result.snapshot.accounts[0].order_details.length,0);
   assert.ok(result.snapshot.accounts[0].enrichment_errors.length > 0);
+});
+
+test('progress reports ordered stages for both accounts without financial data', async () => {
+  const {progress} = await collect();
+  assert.deepEqual(progress.map(p => p.seq), progress.map((_, i) => i + 1));
+  assert.equal(progress[0].stage, 'page');
+  assert.equal(progress.at(-1).stage, 'delivery');
+  for (const account of [1, 2]) {
+    assert.deepEqual(progress.filter(p => p.account === account).map(p => p.stage),
+      ['persoana', 'portof', 'ordineActive', 'infocont', 'get_Sume_inDecontare',
+       'ordine', 'activit', 'graf_pers_brut', 'complete']);
+  }
+  assert.ok(progress.every(p => !p.snapshot && !p.token && !p.person));
 });

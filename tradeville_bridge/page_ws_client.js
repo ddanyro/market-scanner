@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const PAGE_CLIENT_VERSION = 4;
+  const PAGE_CLIENT_VERSION = 5;
   const BRIDGE_VERSION = 2;
   if (window.__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION) return;
   window.__marketScannerTradevilleBridgeInstalled = true;
@@ -59,6 +59,7 @@
 
   function safeError(error) {
     const message = String(error?.message || error || "unknown_error");
+    if (message.endsWith("_timeout") && COMMANDS.has(message.slice(0, -8))) return message;
     return message.replace(/[A-Za-z0-9_\-]{24,}/g, "[redacted]").slice(0, 300);
   }
 
@@ -112,13 +113,15 @@
 
   function sendAndWait(connection, message, predicate = () => true, timeout = 15000) {
     if (!COMMANDS.has(message.cmd)) return Promise.reject(new Error("command_not_allowed"));
+    if (Date.now() >= connection.deadline) return Promise.reject(new Error("sync_timeout"));
+    connection.progress(message.cmd, connection.account);
     return new Promise((resolve, reject) => {
       const waiter = { command: message.cmd, predicate, resolve, reject, timer: null };
       waiter.timer = setTimeout(() => {
         const position = connection.waiters.indexOf(waiter);
         if (position >= 0) connection.waiters.splice(position, 1);
         reject(new Error(`${message.cmd}_timeout`));
-      }, timeout);
+      }, Math.min(timeout, Math.max(1, connection.deadline - Date.now())));
       connection.waiters.push(waiter);
       connection.socket.send(JSON.stringify(message));
     });
@@ -260,7 +263,8 @@
     };
   }
 
-  async function syncTradeville(historyStart) {
+  async function syncTradeville(historyStart, progress, deadline) {
+    progress("page");
     historyStart = /^\d{4}-\d{2}-\d{2}$/.test(String(historyStart || ""))
       ? String(historyStart)
       : "2025-09-16";
@@ -269,7 +273,9 @@
     const sessionToken = cookieValue("legatura");
     if (!user || !sessionToken) throw new Error("tradeville_session_missing");
 
+    progress("socket");
     const connection = await openSocket();
+    Object.assign(connection, { progress, deadline, account: 0 });
     try {
       const login = usableResponse(await sendAndWait(connection, {
         cmd: "login",
@@ -300,7 +306,9 @@
       // sequentially. Parallel requests could mix two legal portfolios.
       for (const person of people) {
         if (Number(person.subc || 0) === 1) continue;
+        connection.account = accounts.length + 1;
         accounts.push(await collectAccount(connection, person, historyStart));
+        progress("complete", connection.account);
       }
       if (!accounts.length) throw new Error("tradeville_total_accounts_missing");
 
@@ -324,7 +332,17 @@
     const request = event.data;
     if (!request || request.source !== REQUEST_SOURCE || request.type !== "SYNC") return;
     try {
-      const snapshot = await syncTradeville(request.historyStart);
+      const deadline = Number(request.expiresAt) || (Date.now() + 90000);
+      if (Date.now() >= deadline) return;
+      let seq = 0;
+      const progress = (stage, account = 0) => {
+        window.postMessage({
+          source: RESULT_SOURCE, type: "SYNC_PROGRESS", jobId: request.jobId,
+          stage, account, seq: ++seq
+        }, window.location.origin);
+      };
+      const snapshot = await syncTradeville(request.historyStart, progress, deadline);
+      progress("delivery");
       window.postMessage({
         source: RESULT_SOURCE,
         type: "SYNC_RESULT",
