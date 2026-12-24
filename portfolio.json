@@ -2417,16 +2417,16 @@
       }
     ],
     "Daily_Change": 0.0056,
-    "Date": "2026-12-24 08:06",
+    "Date": "2026-12-24 08:09",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-24T06:06:09+00:00",
+    "Earnings_Fetched_At": "2026-12-24T06:09:29+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-24T06:06:09+00:00",
+    "Market_Data_Fetched_At": "2026-12-24T06:09:29+00:00",
     "Market_Data_Observed_At": "2026-12-23T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -4880,16 +4880,16 @@
       }
     ],
     "Daily_Change": 0.0056,
-    "Date": "2026-12-24 08:06",
+    "Date": "2026-12-24 08:09",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-24T06:06:09+00:00",
+    "Earnings_Fetched_At": "2026-12-24T06:09:29+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-24T06:06:09+00:00",
+    "Market_Data_Fetched_At": "2026-12-24T06:09:29+00:00",
     "Market_Data_Observed_At": "2026-12-23T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -5831,17 +5831,17 @@
       }
     ],
     "Daily_Change": 3.3858,
-    "Date": "2026-12-24 08:06",
+    "Date": "2026-12-24 08:09",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-02",
     "Days_To_Earnings": 40,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-24T06:06:09+00:00",
+    "Earnings_Fetched_At": "2026-12-24T06:09:29+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-24T06:06:14.119070+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-23T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -5868,6 +5868,9 @@
       "open_52w": 138.99000549316406
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -5887,9 +5890,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -5924,17 +5924,17 @@
       "Analysts": {
         "value": 18,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Consensus": {
         "value": "Hold",
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Target": {
         "value": 191.61,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       }
     }
   },
@@ -6817,17 +6817,17 @@
       }
     ],
     "Daily_Change": 1.1504,
-    "Date": "2026-12-24 08:06",
+    "Date": "2026-12-24 08:09",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-04",
     "Days_To_Earnings": 42,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-24T06:06:10+00:00",
+    "Earnings_Fetched_At": "2026-12-24T06:09:30+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-24T06:06:17.059923+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-23T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -6854,6 +6854,9 @@
       "open_52w": 225.42999267578125
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -6873,9 +6876,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -6911,17 +6911,17 @@
       "Analysts": {
         "value": 30,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Consensus": {
         "value": "Buy",
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Target": {
         "value": 129.93,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       }
     }
   },
@@ -7795,17 +7795,17 @@
       }
     ],
     "Daily_Change": 0.9727,
-    "Date": "2026-12-24 08:06",
+    "Date": "2026-12-24 08:09",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-17",
     "Days_To_Earnings": 55,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-24T06:06:11+00:00",
+    "Earnings_Fetched_At": "2026-12-24T06:09:30+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2026-12-24T06:06:17.060889+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-23T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -7816,6 +7816,7 @@
     "Ask": 28.88,
     "Spread_Pct": 6.3594140764558675,
     "Quote_Status": "REALTIME",
+    "Avg_90D_USD_Volume": 92617529.0,
     "Historical_Vol": 0.5285639637223862,
     "Implied_Volatility": 0.5230131935366898,
     "IV_Percentile": 0.5059760808944702,
@@ -7831,6 +7832,9 @@
       "open_52w": 14.5
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -7850,9 +7854,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -7886,19 +7887,18 @@
       "Analysts": {
         "value": 12,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       },
       "Target": {
         "value": 29.26,
         "source": "Yahoo",
-        "at": "2026-12-24T06:06:13+00:00"
+        "at": "2026-12-24T06:09:31+00:00"
       }
-    },
-    "Avg_90D_USD_Volume": 92617529.0
+    }
   }
 ]
