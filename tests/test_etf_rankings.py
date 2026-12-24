@@ -111,3 +111,27 @@ def test_etf_history_by_market(monkeypatch):
     assert scanner._etf_features("PTENGETF.RO") == {"count": 1}
     assert scanner._etf_features("W1TB.DE") == {"count": 1}
     assert calls == ["TVBETETF.RO", "W1TB.DE", "^GSPC"]
+
+
+@pytest.mark.parametrize("ci,seconds,expected", [
+    ("false", None, (30, 300)),
+    ("false", "0", (30, 300)),
+    ("false", "600", (30, 600)),
+    ("true", None, (30, 300)),
+    ("true", "0", (30, 300)),
+    ("true", "600", (30, 300)),
+    ("true", "90", (30, 90)),
+])
+def test_site_timeout(monkeypatch, ci, seconds, expected):
+    monkeypatch.setenv("GITHUB_ACTIONS", ci)
+    monkeypatch.delenv("ETF_TIMEOUT_SECONDS", raising=False)
+    if seconds is not None:
+        monkeypatch.setenv("ETF_TIMEOUT_SECONDS", seconds)
+
+    def get(url, timeout):
+        assert timeout == expected
+        raise requests.Timeout()
+
+    monkeypatch.setattr(etf.requests, "get", get)
+    with pytest.raises(requests.Timeout):
+        etf.fetch("/tip_retail")

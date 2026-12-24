@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from html import escape
+import os
 import re
 
 from bs4 import BeautifulSoup
@@ -13,8 +14,21 @@ PATH = re.compile(r"/etf/[\w%.-]+-\d+")
 KEY = "swing_v2_etfs"
 
 
+def request_timeout():
+    # Keep time for the rest of the 120-minute dashboard job on GitHub.
+    ci = os.getenv("GITHUB_ACTIONS") == "true"
+    default = 300
+    try:
+        seconds = int(os.getenv("ETF_TIMEOUT_SECONDS", str(default)))
+    except ValueError:
+        seconds = default
+    if seconds <= 0 or (ci and seconds > default):
+        seconds = default
+    return (30, seconds)
+
+
 def fetch(path):
-    response = requests.get(BASE + path, timeout=(5, 30))
+    response = requests.get(BASE + path, timeout=request_timeout())
     response.raise_for_status()
     return BeautifulSoup(response.content, "html.parser")
 
@@ -83,6 +97,8 @@ def merged(periods, today):
 
 def refresh(state, today, features, read=fetch):
     old = state.get(KEY, {})
+    timeout = request_timeout()
+    print(f"[ETF] Timeout etf-uri.ro · conectare {timeout[0]}s, citire {timeout[1]}s", flush=True)
 
     def load(period):
         try:
