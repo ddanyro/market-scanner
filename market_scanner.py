@@ -60,6 +60,7 @@ import swing_v2
 import swing_v2_dashboard
 import etf_rankings
 import company_valuation
+import bvb_valuation
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -10446,7 +10447,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         )
     )
     valuation_panel = company_valuation.Comparisons(
-        full_state.get('watchlist') or watchlist_df.to_dict('records')
+        full_state.get('watchlist') or watchlist_df.to_dict('records'),
+        research=full_state.get('external_buy_research') or [],
+        universe=full_state.get('bvb_equity_universe') or [],
+        bvb=bvb_valuation.available(full_state, datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date()),
     )
     for source in list(full_state.get('external_buy_research') or []) + list(strict_buy_candidates):
         valuation_panel.include(source)
@@ -12420,11 +12424,21 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 };
                 const cells = metrics.map(([key, label, description]) => {
                     const item = data[key];
+                    const period = item?.period ? ' · perioada încheiată la '
+                        + escapeIndicatorText(item.period.split('-').reverse().join('.')) : '';
+                    if (Number.isFinite(item?.conflict)) {
+                        const current = item.status === 'loss' ? 'Pierdere' : format(item.value);
+                        return '<div><strong>' + label + '</strong><b class="valuation-loss">'
+                            + current + ' · ' + escapeIndicatorText(item.source) + '</b><small>BVB · '
+                            + format(item.conflict) + period + '</small><small>'
+                            + (item.stale ? 'Date vechi · ' : '')
+                            + 'Semne diferite între surse · fără clasificare</small></div>';
+                    }
                     if (item?.status === 'loss') {
                         const note = item.stale ? 'Date vechi · ' : '';
                         return '<div><strong>' + label + '</strong><b class="valuation-loss">'
                             + lossLabels[key] + '</b><small>' + description + '</small><small>'
-                            + note + escapeIndicatorText(item.source) + '</small></div>';
+                            + note + escapeIndicatorText(item.source) + period + '</small></div>';
                     }
                     const valid = Number.isFinite(item?.value) && item.value > 0;
                     const value = valid ? format(item.value) : 'N/D';
@@ -12438,15 +12452,15 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                             : 'Mediană ' + escapeIndicatorText(data.sector) + ' · ' + format(item.reference)
                                 + ' (' + Number(item.count) + ' companii)';
                     } else if (valid) comparison = 'Prea puține companii comparabile';
-                    const source = valid ? ' · ' + escapeIndicatorText(item.source) : '';
+                    const source = valid ? ' · ' + escapeIndicatorText(item.source) + period : '';
                     return '<div><strong>' + label + '</strong><b>' + value + badge + '</b><small>'
                         + description + source + '</small><small>' + comparison + '</small></div>';
                 });
                 return '<section class="panel company-valuation" aria-label="Evaluare fundamentală">'
                     + cells.join('') + '<details><summary>Cum se stabilește clasificarea?</summary>'
                     + '<p>Ieftin sub 80% din reper, echilibrat între 80% și 120% inclusiv, scump peste 120%. '
-                    + 'Pentru fiecare P/E folosim mediana a cel puțin 5 alte companii din watchlist, '
-                    + 'din aceeași piață și același sector. Pentru PEG folosim 1,00. '
+                    + 'Pentru fiecare P/E folosim mediana a cel puțin 5 alte companii din aceeași piață și același sector. '
+                    + 'La BVB includem și companiile analizate în afara watchlistului. Pentru PEG folosim 1,00. '
                     + 'Pierderile raportate sau estimate sunt afișate separat. În aceste cazuri nu clasificăm PEG. '
                     + 'N/D indică lipsa unei valori utilizabile. Clasificarea este orientativă și nu modifică semnalele de cumpărare.</p></details></section>';
             }
@@ -13771,6 +13785,9 @@ def main():
             refresh_missing=True,
             target_markets={'SUA', 'Europa / Nasdaq-100'},
         )
+
+    if args.mode in {'all', 'watchlist', 'ro'}:
+        bvb_valuation.refresh(state, datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date())
 
     # Scanările și analizele auxiliare pot dura minute. Refacem numai
     # snapshoturile pozițiilor la final, înainte ca dashboardul să fie salvat.

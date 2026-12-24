@@ -1,5 +1,6 @@
 """Display-only company multiples. Never feed comparative labels into trading rules."""
 import math
+import time
 from statistics import median
 
 from volatility_metrics import positive_number
@@ -69,34 +70,70 @@ def classify(value, reference):
 
 
 class Comparisons:
-    """Only watchlist rows contribute peers, never private holdings or order data."""
+    """Use public watchlist and BVB research peers, never holdings or orders."""
 
-    def __init__(self, rows):
+    def __init__(self, rows, *, research=(), bvb=None, universe=()):
         self.rows = {}
         self.groups = {}
+        self.bvb = bvb or {}
+        members = {r.get('symbol') for r in universe if r.get('symbol')}
         for row in rows:
             self.include(row)
+        for row in research:
+            symbol = _symbol(row.get('Ticker') or '')
+            if symbol.endswith('.RO') and (not members or symbol in members):
+                self.include(row)
         for symbol, row in self.rows.items():
-            data = _values(row)
+            data = self._data(symbol, row)
             sector = data.get('sector')
             if not sector or sector == '-' or row.get('Data_Refresh_Status') == 'stale_cache':
                 continue
             for key in ('pe', 'forwardPE'):
-                value = positive_number(data.get(key, {}).get('value'))
+                item = data.get(key, {})
+                if item.get('conflict'):
+                    continue
+                value = positive_number(item.get('value'))
                 if value:
                     group = self.groups.setdefault((_market(symbol), sector, key), {})
                     group[symbol] = value
 
     def include(self, row):
         symbol = _symbol(row.get('Ticker') or row.get('symbol') or '')
-        if symbol and _values(row):
+        if symbol and (_values(row) or symbol in self.bvb):
             self.rows.setdefault(symbol, row)
+
+    def _data(self, symbol, row):
+        data = _values(row)
+        if not symbol.endswith('.RO') or data.get('fund'):
+            return data
+        # Older batches still provide sector metadata, but not current multiples.
+        cached_at = positive_number(row.get('_cached_at'))
+        result = {} if cached_at and time.time() - cached_at > 14 * 86400 else dict(data)
+        sector = data.get('sector') or row.get('Sector')
+        if isinstance(sector, str):
+            result['sector'] = sector.strip()
+        official = self.bvb.get(symbol)
+        current = result.get('pe', {})
+        if official and current:
+            if (official['pe'] < 0) != (current.get('status') == 'loss'):
+                result['pe'] = dict(current, conflict=official['pe'], period=official['period'])
+        elif official:
+            item = dict(source='BVB', period=official['period'])
+            if official['pe'] < 0:
+                item['status'] = 'loss'
+                result['peg'] = dict(item)
+            else:
+                item['value'] = official['pe']
+            result['pe'] = item
+        return result
 
     def detail(self, ticker, row=None):
         symbol = _symbol(ticker)
-        if row is None or not _values(row):
+        if row is not None and row.get('Currency') == 'RON' and '.' not in symbol:
+            symbol += '.RO'
+        if row is None or (not _values(row) and symbol in self.rows):
             row = self.rows.get(symbol, {})
-        data = _values(row)
+        data = self._data(symbol, row if row is not None else {})
         result = dict(data)
         sector = data.get('sector')
         for key in ('pe', 'forwardPE', 'peg'):
@@ -105,7 +142,7 @@ class Comparisons:
                 result[key] = dict(item, stale=True)
                 continue
             value = positive_number(item.get('value'))
-            if not value:
+            if not value or item.get('conflict'):
                 continue
             if key == 'peg':
                 reference, count = 1, None
