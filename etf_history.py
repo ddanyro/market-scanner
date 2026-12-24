@@ -41,8 +41,51 @@ def validated(frame):
     return data.iloc[start:], int((gap.iloc[start:] > 0).sum())
 
 
-async def resolve(session, info):
-    """An ISIN may have many listings. Never substitute another venue."""
+# IBKR exchange -> Yahoo suffix, independently reported exchange code, display name.
+EUROPE = {
+    'BVME.ETF': ('MI', 'MIL', 'Milano'), 'BVME': ('MI', 'MIL', 'Milano'),
+    'SBF': ('PA', 'PAR', 'Paris'), 'AEB': ('AS', 'AMS', 'Amsterdam'),
+    'IBIS': ('DE', 'GER', 'Xetra'), 'IBIS2': ('DE', 'GER', 'Xetra'),
+    'XETRA': ('DE', 'GER', 'Xetra'), 'EBS': ('SW', 'EBS', 'Zürich'),
+    'BM': ('MC', 'MCE', 'Madrid'), 'BM.ETF': ('MC', 'MCE', 'Madrid'),
+    'LSEETF': ('L', 'LSE', 'Londra'), 'LSE': ('L', 'LSE', 'Londra'),
+    'GETTEX2': (None, None, 'gettex'),
+}
+
+
+def listing_currency(symbol, suffix, exchange):
+    import yfinance as yf
+    key = f'{symbol}.{suffix}'
+    meta = yf.Ticker(key).get_history_metadata()
+    if (meta.get('symbol') == key and meta.get('exchangeName') == exchange
+            and meta.get('instrumentType') == 'ETF'):
+        return meta.get('currency')
+    return None
+
+
+def alternate(info, contract, *, isin_search=False):
+    """Only results of an exact ISIN search or an explicitly identical ISIN."""
+    venue = contract.get('primary_exchange') or contract.get('exchange')
+    symbol = contract.get('local_symbol') or contract.get('symbol')
+    isin = info.get('isin')
+    if (not isin or not symbol or venue not in EUROPE or '.' not in info['symbol']
+            or info['symbol'].endswith('.RO') or venue in VENUES.get(info['symbol'].split('.')[-1], ())
+            or (contract.get('isin') or (isin if isin_search else None)) != isin):
+        return None
+    suffix, exchange, city = EUROPE[venue]
+    currency = contract.get('currency')
+    if not currency and isin_search and suffix:
+        try:
+            currency = listing_currency(symbol, suffix, exchange)
+        except Exception:
+            return None
+    if not currency or currency != info['currency']:
+        return None
+    return dict(symbol=symbol, venue=venue, city=city, currency=currency, isin=isin)
+
+
+async def resolve(session, info, *, allow_alternative=False):
+    """Prefer the requested venue. Only try alternatives from the ISIN response."""
     isin = info.get('isin')
     ticker = info['symbol'].split('.')[0]
     for query in (isin, ticker):
@@ -58,6 +101,15 @@ async def resolve(session, info):
         if len(candidates) == 1:
             return candidates[0]
         if query == isin and payload.get('results'):
+            if allow_alternative and not candidates:
+                for other in payload['results']:
+                    if not other.get('underlying_contract_id') or not any(
+                        s.get('security_type') in ('STK', 'FUND') for s in other.get('sections', [])
+                    ):
+                        continue
+                    listing = await asyncio.to_thread(alternate, info, other, isin_search=True)
+                    if listing:
+                        return dict(other, alternative=listing)
             return None
     return None
 
@@ -90,9 +142,9 @@ async def mcp_histories(listings):
         async def fetch(symbol, info):
             async with semaphore:
                 try:
-                    contract = await resolve(session, info)
+                    contract = await resolve(session, info, allow_alternative=True)
                     if not contract:
-                        print(f'[ETF] {symbol} · listare neconfirmată în MCP')
+                        print(f'[ETF] {symbol} · MCP fără listare verificată, încercăm celelalte surse')
                         return
                     types = {x['security_type'] for x in contract['sections'] if 'security_type' in x}
                     payload = await session.call('get_price_history', {
@@ -103,7 +155,7 @@ async def mcp_histories(listings):
                     })
                     # The generic normaliser can fill absent OHLC from close.
                     # Keep only the complete suffix for this research module.
-                    histories[symbol] = {'bars': complete_bars(payload)}
+                    histories[symbol] = {'bars': complete_bars(payload), 'alternative': contract.get('alternative')}
                 except Exception as error:
                     print(f'[ETF] {symbol} · MCP indisponibil ({type(error).__name__})')
         await asyncio.gather(*(fetch(k, v) for k, v in listings.items()))
@@ -136,14 +188,21 @@ def tws_histories(listings):
                 if info.get('isin'):
                     query.symbol = ''
                     query.secIdType, query.secId = 'ISIN', info['isin']
-                details = [d for d in ib.reqContractDetails(query)
-                           if matches(info, tws._serialize_contract_detail(d), by_isin=bool(info.get('isin')))]
+                contracts = [(d, tws._serialize_contract_detail(d)) for d in ib.reqContractDetails(query)]
+                details = [d for d, meta in contracts if matches(info, meta, by_isin=bool(info.get('isin')))]
+                listing = None
+                if not details:
+                    for detail, meta in contracts:
+                        listing = alternate(info, meta)
+                        if listing:
+                            details = [detail]
+                            break
                 if len(details) != 1:
                     continue
                 bars = ib.reqHistoricalData(details[0].contract, endDateTime='', durationStr='1 Y',
                                             barSizeSetting='1 day', whatToShow='TRADES',
                                             useRTH=True, formatDate=1, keepUpToDate=False, timeout=12)
-                histories[symbol] = {'bars': tws._serialize_historical_bars(bars)}
+                histories[symbol] = {'bars': tws._serialize_historical_bars(bars), 'alternative': listing}
             except Exception as error:
                 print(f'[ETF] {symbol} · TWS indisponibil ({type(error).__name__})')
     finally:

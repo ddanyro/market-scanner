@@ -4308,17 +4308,16 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
         )
         self.assertEqual(due, ['AAPL'])
 
-    def test_all_bvb_research_symbols_refresh_after_one_hour(self):
-        cached_at = time.time() - (2 * 3600)
-        due = market_scanner._research_symbols_due(
-            ['TLV.RO', 'OTHER'],
-            {
-                'TLV.RO': {'_cached_at': cached_at},
-                'OTHER': {'_cached_at': cached_at},
-            },
-        )
-        self.assertIn('TLV.RO', due)
-        self.assertNotIn('OTHER', due)
+    def test_only_bvb_finalists_refresh_after_one_hour(self):
+        now = pd.Timestamp('2026-12-11 15:30', tz='Europe/Bucharest').timestamp()
+        symbols = ['TLV.RO', 'SNP.RO', 'OLD.RO', 'OTHER']
+        cached = {s: {'_cached_at': now - 7200} for s in symbols}
+        cached['OLD.RO']['_cached_at'] = now - 18000
+        with patch('market_scanner.time.time', return_value=now):
+            due = market_scanner._research_symbols_due(
+                symbols, cached, priority_symbols={'TLV.RO'},
+            )
+        self.assertEqual(due, ['TLV.RO', 'OLD.RO'])
 
     def test_bvb_history_merges_tws_and_public_without_duplicate_dates(self):
         dates = pd.bdate_range('2026-04-01', periods=65)
@@ -4430,6 +4429,7 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
             'TLV.RO',
             15,
             {'EUR': 1, 'RON': 0.2, 'USD': 0.9},
+            issuer_cache=result['bvb_issuer_cache'],
         )
         self.assertNotIn('us_universe_stats', result)
         self.assertEqual(

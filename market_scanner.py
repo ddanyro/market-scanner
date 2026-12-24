@@ -62,6 +62,7 @@ import etf_rankings
 import etf_history
 import company_valuation
 import bvb_valuation
+import bvb_cache
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -2922,6 +2923,12 @@ def _external_candidate_has_reliable_levels(item):
     return liquidity['eligible']
 
 
+def _reuse_scan(symbol, row, ttl_hours):
+    if symbol.upper().endswith('.RO'):
+        return bvb_cache.reusable(row, ttl_hours, time.time())
+    return bool(row and market_data.is_fresh(row, ttl_hours=ttl_hours))
+
+
 def _research_symbols_due(
     symbols, by_symbol, watchlist_symbols=None, priority_symbols=None,
 ):
@@ -2940,10 +2947,10 @@ def _research_symbols_due(
         cached = by_symbol.get(normalized)
         ttl_hours = (
             BUY_FINALIST_TTL_HOURS
-            if normalized.endswith('.RO') or normalized in priority_symbols
+            if normalized in priority_symbols
             else EXTERNAL_RESEARCH_TTL_HOURS
         )
-        if cached and market_data.is_fresh(cached, ttl_hours=ttl_hours):
+        if _reuse_scan(normalized, cached, ttl_hours):
             continue
         if normalized in priority_symbols:
             priority_due.append(symbol)
@@ -3186,12 +3193,16 @@ def _select_bvb_research_symbols(
         )
 
     symbols.sort(key=bvb_priority)
-    return _research_symbols_due(
+    due = _research_symbols_due(
         symbols,
         by_symbol,
         watchlist_symbols,
         priority_symbols=priority_symbols,
-    )[:BVB_DEEP_SCAN_BATCH]
+    )
+    print(f"[BVB] Cercetare · {len(symbols) - len(due)} din cache, "
+          f"{len(due)} de verificat, {min(len(due), BVB_DEEP_SCAN_BATCH)} în lot. "
+          f"Prioritari {len(priority_symbols)} (1h), restul 5h.")
+    return due[:BVB_DEEP_SCAN_BATCH]
 
 
 def _planned_bvb_tws_symbols(state):
@@ -3477,7 +3488,7 @@ def ensure_buy_research_candidates(
         attempted_by_market[market] = len(symbols)
         completed_by_market[market] = 0
         for symbol in symbols:
-            data = process_watchlist_ticker(symbol, vix_val, rates)
+            data = _scan_ticker(state, symbol, vix_val, rates)
             if not data:
                 continue
             data['_cached_at'] = time.time()
@@ -4441,7 +4452,12 @@ def _etf_features(symbol, instrument=None, source='Yahoo Finance', *, diagnostic
     if not bvb:
         completed, adjusted = etf_history.validated(completed)
     if diagnostics is not None and len(completed) < 65:
-        diagnostics[symbol] = dict(source='BVB' if bvb else source, sessions=len(completed))
+        if len(completed) > diagnostics.get(symbol, {}).get('sessions', -1):
+            listing = (instrument or {}).get('alternative')
+            label = 'BVB' if bvb else source
+            if listing:
+                label += f" · {listing['symbol']} ({listing['city']}, {listing['currency']})"
+            diagnostics[symbol] = dict(source=label, sessions=len(completed))
     try:
         benchmark = _download_yahoo_history('TVBETETF.RO' if bvb else '^GSPC', period='3mo')
     except Exception:
@@ -4458,11 +4474,16 @@ def _etf_features(symbol, instrument=None, source='Yahoo Finance', *, diagnostic
     return result
 
 
-def _etf_broker_features(listings, today, use_tws):
+def _etf_broker_features(listings, today, use_tws, *, diagnostics=None):
     def evaluate(symbol, instrument, source):
         try:
-            result = _etf_features(symbol, instrument, source)
+            result = _etf_features(symbol, instrument, source, diagnostics=diagnostics)
             if str(today - datetime.timedelta(days=4)) <= result.get('session', '') <= str(today):
+                listing = instrument.get('alternative')
+                if listing:
+                    result['etf_history']['alternative'] = listing
+                    print(f"[ETF] {symbol} · {source} · istoric alternativ {listing['symbol']} "
+                          f"({listing['city']}, {listing['currency']}) · același ISIN")
                 return result
         except (ValueError, TypeError, KeyError, ArithmeticError) as error:
             print(f'[ETF] {symbol} · {source} istoric invalid ({type(error).__name__})')
@@ -5258,7 +5279,15 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         print(f"Eroare procesare {row.get('symbol', '?')}: {e}")
         return None
 
-def process_watchlist_ticker(ticker, vix_value, rates):
+def _scan_ticker(state, ticker, vix_value, rates):
+    if ticker.endswith('.RO'):
+        return process_watchlist_ticker(
+            ticker, vix_value, rates, issuer_cache=state.setdefault('bvb_issuer_cache', {})
+        )
+    return process_watchlist_ticker(ticker, vix_value, rates)
+
+
+def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
     """Procesează un ticker din watchlist (fără date de ownership)."""
     
     def get_company_name(symbol, finviz_data=None):
@@ -5365,7 +5394,11 @@ def process_watchlist_ticker(ticker, vix_value, rates):
                 trend = "Bearish Rally"
 
         try:
-            info = _get_yahoo_info(download_ticker, tws_instrument=tws_instrument) or {}
+            def fetch_info():
+                return _get_yahoo_info(download_ticker, tws_instrument=tws_instrument) or {}
+
+            info = (bvb_cache.issuer_info(issuer_cache, download_ticker, fetch_info, time.time())
+                    if issuer_cache is not None else fetch_info())
         except Exception:
             info = {}
         consensus = str(info.get('recommendationKey') or '-').replace('_', ' ').title()
@@ -13369,12 +13402,7 @@ def update_watchlist_data(
                 missing_fields = True
             if not cached_data.get('Company_Name'):
                 missing_fields = True
-        fresh = bool(
-            cached_data
-            and market_data.is_fresh(
-                cached_data, ttl_hours=cache_ttl_hours
-            )
-        )
+        fresh = _reuse_scan(ticker, cached_data, cache_ttl_hours)
         return missing_fields, fresh and not missing_fields
 
     mcp_due_symbols = []
@@ -13429,7 +13457,7 @@ def update_watchlist_data(
 
             # Process ticker
             scanned.add(ticker)
-            data = process_watchlist_ticker(ticker, vix_val, rates)
+            data = _scan_ticker(state, ticker, vix_val, rates)
             if data:
                 remember_analysts(data, cached_data)
                 data['_cached_at'] = time.time()
@@ -13783,9 +13811,17 @@ def main():
             etf_diagnostics = {}
             etf_rankings.refresh(
                 state, etf_today, lambda symbol: _etf_features(symbol, diagnostics=etf_diagnostics),
-                broker_features=lambda listings: _etf_broker_features(listings, etf_today, args.tws),
+                broker_features=lambda listings: _etf_broker_features(
+                    listings, etf_today, args.tws, diagnostics=etf_diagnostics
+                ),
             )
-            state[etf_rankings.KEY]['diagnostics'] = etf_diagnostics
+            etf_data = state[etf_rankings.KEY]
+            etf_data['diagnostics'] = {
+                s: d for s, d in etf_diagnostics.items() if etf_data['features'].get(s) == {}
+            }
+            for symbol, diagnostic in etf_data['diagnostics'].items():
+                print(f"[ETF] {symbol} · {diagnostic['source']} · cea mai lungă serie validă "
+                      f"are {diagnostic['sessions']} din minimum 65 de ședințe")
         except Exception as exc:
             print(f"[ETF] Actualizare nereușită ({type(exc).__name__})")
             for period in state.get(etf_rankings.KEY, {}).get('periods', {}).values():

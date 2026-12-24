@@ -1,6 +1,7 @@
 """Public BVB trailing multiples for the company detail view only."""
 from datetime import date, timedelta
 import re
+import time
 
 from bs4 import BeautifulSoup
 import requests
@@ -41,10 +42,20 @@ def parse(page, tab):
     return result
 
 
-def refresh(state, today):
+def refresh(state, today, *, now=None):
     tables = state.setdefault(KEY, {})
+    stamp = time.time() if now is None else now
+    fresh = {tab for tab, table in tables.items()
+             if table.get('records') and table.get('day', '') <= str(today)
+             and isinstance(table.get('checked_at'), (int, float))
+             and 0 <= stamp - table['checked_at'] < 86400}
+    if {'lb0', 'lb1'} <= fresh:
+        print('[BVB] PER Principal și AeRO din cache (24h)')
+        return
     with requests.Session() as client:
         for tab, label in [('lb0', 'Principal'), ('lb1', 'AeRO')]:
+            if tab == 'lb1' and tab in fresh:
+                continue
             try:
                 if tab == 'lb0':
                     response = client.get(URL, timeout=(5, 20))
@@ -60,8 +71,10 @@ def refresh(state, today):
                     response = client.post(URL, data=form, timeout=(5, 20))
                 response.raise_for_status()
                 page = BeautifulSoup(response.content, 'html.parser')
+                if tab in fresh:  # GET still needed for the AeRO form.
+                    continue
                 records = parse(page, tab)
-                tables[tab] = dict(day=str(today), records=records)
+                tables[tab] = dict(day=str(today), records=records, checked_at=stamp)
                 print(f'[BVB] {label} · {len(records)} valori PER preluate')
             except (requests.RequestException, ValueError) as error:
                 print(f'[BVB] {label} · PER indisponibil ({error}). Păstrăm ultima copie validă.')

@@ -167,3 +167,31 @@ def test_short_history_explains_minimum_and_does_not_show_signal(monkeypatch):
     state[etf.KEY]["diagnostics"] = diagnostics
     html = dashboard.retail_panel(state, DAY, pytest.fail)
     assert "14 din minimum 65 de ședințe" in html and "v2-chart" not in html
+
+
+def test_alternate_history_disclosed_in_row_and_chart():
+    candles = [dict(date=f"2026-12-{d}", open=4, close=5, high=6, low=3) for d in (17, 18)]
+    info = dict(symbol="ALT", city="Milano", currency="EUR")
+    features = dict(etf_history=dict(source="IBKR MCP", sessions=80, adjusted=0,
+                                     candles=candles, alternative=info))
+    state = {}
+    etf.refresh(state, DAY, lambda symbol: features, read)
+    panel = page(dashboard.retail_panel(state, DAY, lambda _: "Fără configurație"))
+    summary = panel.select_one(".v2-item summary")
+    assert "Istoric alternativ · ALT · Milano · EUR" in summary.text
+    button = summary.select_one("button")
+    assert button["data-symbol"] == "F0.DE"
+    assert json.loads(button["data-etf-chart"])["ticker"] == "ALT · Milano · EUR"
+
+
+def test_shorter_yahoo_series_does_not_hide_broker_diagnostic(monkeypatch):
+    import market_scanner as scanner
+    bars = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=100),
+                        index=pd.date_range("2025-01-01", periods=54))
+    monkeypatch.setattr(scanner, "_download_yahoo_history", lambda *a, **kw: bars.tail(14))
+    monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: bars)
+    diagnostics = {}
+    instrument = dict(alternative=dict(symbol="ALT", city="Milano", currency="EUR"))
+    scanner._etf_features("TEST.DE", instrument, "IBKR MCP", diagnostics=diagnostics)
+    scanner._etf_features("TEST.DE", diagnostics=diagnostics)
+    assert diagnostics["TEST.DE"] == dict(source="IBKR MCP · ALT (Milano, EUR)", sessions=54)

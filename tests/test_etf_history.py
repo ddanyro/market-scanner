@@ -69,3 +69,30 @@ def test_missing_high_is_not_replaced_by_close():
     assert len(bars) == 1 and bars[0]["volume"] == 200
     del payload["open"]
     assert not history.complete_bars(payload)
+
+
+def test_alternative_only_from_isin_and_verified_currency(monkeypatch):
+    session = AsyncMock()
+    other = dict(symbol='WCBR', exchange='BVME.ETF', underlying_contract_id=2,
+                 sections=[dict(security_type='STK')])
+    session.call.return_value = dict(results=[other])
+    def resolve():
+        return asyncio.run(history.resolve(session, INFO, allow_alternative=True))
+    for currency in (None, 'USD', 'GBp'):
+        monkeypatch.setattr(history, 'listing_currency', lambda *a: currency)
+        assert resolve() is None
+    monkeypatch.setattr(history, 'listing_currency', lambda *a: 'EUR')
+    assert resolve()['alternative']['city'] == 'Milano'
+    other['isin'] = 'WRONG'
+    assert resolve() is None
+    session.call.return_value['results'].append(dict(other, isin=INFO['isin'], exchange='IBIS2'))
+    assert resolve()['exchange'] == 'IBIS2'
+
+
+def test_tws_alternative_requires_explicit_matching_identifiers():
+    other = dict(symbol='IVAI', primary_exchange='GETTEX2', currency='EUR')
+    assert not history.alternate(INFO, other)
+    assert not history.alternate(INFO, dict(other, isin=INFO['isin'], currency='USD'))
+    assert not history.alternate(INFO, dict(other, isin=INFO['isin'], primary_exchange='ARCA'))
+    assert history.alternate(INFO, dict(other, isin=INFO['isin']))['city'] == 'gettex'
+    assert not history.alternate(dict(INFO, symbol='USFUND'), dict(other, isin=INFO['isin']))

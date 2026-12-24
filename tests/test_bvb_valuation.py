@@ -26,14 +26,18 @@ def test_official_tables_and_partial_failure(monkeypatch):
     client.post.return_value.content = page('lb1', 'AERO', '-18,00')
     monkeypatch.setattr(requests.Session, '__enter__', lambda self: client)
     state = {}
-    bvb.refresh(state, DAY)
+    bvb.refresh(state, DAY, now=1000)
     records = bvb.available(state, DAY)
     assert set(records) == {'TEST.RO', 'AERO.RO'}
     assert records['TEST.RO']['pe'] == 1234.56
     assert records['AERO.RO']['pe'] == -18
     assert client.post.call_args.kwargs['data']['__VIEWSTATE'] == 'test'
+    bvb.refresh(state, DAY + timedelta(days=1), now=1000 + 86399)
+    assert client.get.call_count == client.post.call_count == 1
     client.post.side_effect = requests.Timeout()
-    bvb.refresh(state, DAY + timedelta(days=1))
+    bvb.refresh(state, DAY + timedelta(days=1), now=1000 + 86400)
+    assert client.get.call_count == client.post.call_count == 2
+    assert state[bvb.KEY]['lb1']['checked_at'] == 1000
     assert bvb.available(state, DAY + timedelta(days=1)) == records
     assert 'AERO.RO' not in bvb.available(state, DAY + timedelta(days=8))
     state['bvb_equity_universe'] = [{'symbol': 'TEST.RO', 'isin': 'OTHER'}]

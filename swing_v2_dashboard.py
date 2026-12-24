@@ -542,7 +542,7 @@ def card(p, allocations, sizing_note="", *, retail=None):
     return f"""<details class="v2-item" data-group="{group}" data-market="{market}"
         data-search="{search}">
       <summary class="v2-row">
-        <span class="v2-company">{chart}<small>{text(p['company'])}</small></span>
+        <span class="v2-company">{chart}<small>{text(p['company'])}</small>{retail["note"] if retail else ""}</span>
         <span class="v2-status"><b class="v2-badge">{text(badge)}</b><small>{text(_explanation(p))}</small></span>
         <span class="v2-strategy">{text(label)}<small>{currency}</small></span>
         <span data-label="Intrare">{brief(p['entry'])}</span>
@@ -702,6 +702,15 @@ def _retail_info(item, info, url, row):
     details = (f'<p><a href="{escape(url)}" target="_blank" rel="noopener noreferrer">Fișa pe etf-uri.ro ↗</a>'
                f' · {text(info.get("sector"))} · ISIN {text(info.get("isin"))}</p>' + _metrics(ranks))
     stats = (row.get("Swing_V2") or {}).get("etf_history") or {}
+    alternate = stats.get("alternative")
+    note = ""
+    chart_ticker = info.get("symbol")
+    if alternate:
+        chart_ticker = f'{alternate["symbol"]} · {alternate["city"]} · {alternate["currency"]}'
+        note = f'<small><b>Istoric alternativ · {text(chart_ticker)}</b></small>'
+        details += (f'<p><b>Istoric alternativ · {text(chart_ticker)}</b> · același ISIN. '
+                    f'Prețurile, volumul și nivelurile simulate sunt ale acestei listări. '
+                    f'Verifică prețul și lichiditatea pe {symbol} separat.</p>')
     candles = stats.get("candles") or []
     attr = ""
     if stats:
@@ -711,15 +720,15 @@ def _retail_info(item, info, url, row):
         details += '</p>'
     if len(candles) >= 2:
         prices = [bar["close"] for bar in candles]
-        chart = dict(kind="etf", name=item["name"], ticker=info["symbol"], currency=info["currency"],
+        chart = dict(kind="etf", name=item["name"], ticker=chart_ticker, currency=info["currency"],
                      value=prices[-1], change=prices[-1] - prices[-2], ohlc=candles,
                      ohlcAsOf=candles[-1]["date"], series=prices, seriesDates=[b["date"] for b in candles],
                      rangeDescription=f'{candles[0]["date"]} – {candles[-1]["date"]}',
                      explanation=f'Istoric zilnic în moneda listării · {stats["source"]}.')
         attr = f'data-etf-chart="{escape(json.dumps(chart, separators=(",", ":")))}"'
-    search = " ".join(map(text, (info.get("symbol") or item["ticker"], item["name"], info.get("isin"), info.get("sector"))))
+    search = " ".join(map(text, (info.get("symbol") or item["ticker"], item["name"], info.get("isin"), info.get("sector"), chart_ticker)))
     return dict(market=market, search=search, attr=attr, graph=bool(attr or row.get("Chart_OHLC")),
-                details=details, symbol=symbol, currency=currency)
+                details=details, symbol=symbol, currency=currency, note=note)
 
 
 def _retail_unrated(item, view, result, group, diagnostic):
@@ -739,7 +748,7 @@ def _retail_unrated(item, view, result, group, diagnostic):
     if diagnostic and result == "Istoric insuficient sau invalid":
         reasons[result] = f'{text(diagnostic["source"])} · {int(diagnostic["sessions"])} din minimum 65 de ședințe.'
     return f"""<details class="v2-item" data-group="{group}" data-market="{view['market']}" data-search="{view['search']}">
-    <summary class="v2-row"><span class="v2-company">{chart}<small>{text(item['name'])}</small></span>
+    <summary class="v2-row"><span class="v2-company">{chart}<small>{text(item['name'])}</small>{view["note"]}</span>
     <span class="v2-status"><b class="v2-badge">{text(result)}</b><small>{reasons.get(result, "Verifică datele la următoarea actualizare.")}</small></span>
     <span class="v2-strategy">{currency}</span><span class="v2-chevron" aria-hidden="true"></span></summary>
     <div class="v2-body">{view['details']}</div></details>"""

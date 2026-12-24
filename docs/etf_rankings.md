@@ -21,8 +21,14 @@ sau invalid. Evaluarea cere minimum 65 de ședințe valide.
 
 Pentru listările internaționale, ordinea este IBKR MCP, IBKR TWS, apoi
 datele valide din favorite sau Yahoo Finance. Fiecare sursă IBKR încearcă
-mai întâi cache-ul. Conectarea TWS este locală, cu `--tws`. Căutarea după
-ISIN păstrează bursa solicitată și respinge monedele incompatibile.
+mai întâi cache-ul. Conectarea TWS este locală, cu `--tws`. Fiecare sursă IBKR
+caută întâi listarea cerută. Dacă aceasta lipsește, acceptă pentru ETF-urile
+europene o altă listare europeană a aceluiași ISIN în aceeași monedă.
+MCP folosește rezultatele căutării după ISIN. Când lipsește moneda din
+contract, verificăm metadatele Yahoo pentru simbolul și bursa alternative.
+TWS trebuie să confirme explicit ISIN-ul și moneda. Nu combinăm ședințe
+de pe burse diferite. Rândul și graficul identifică sursa alternativă.
+Prețurile, volumele și nivelurile simulate aparțin acelei listări.
 Pentru BVB se păstrează fluxul local existent.
 
 La evaluarea internațională, dacă închiderea raportată depășește intervalul
