@@ -1,32 +1,102 @@
 [
   {
-    "Ticker": "EXK",
-    "Plan_Version": 2,
-    "History_Ticker": "EXK",
-    "Currency": "USD",
-    "Price": 7.9407,
-    "Price_Native": 8.5,
-    "Target": 12.962,
-    "Target_Source": "Yahoo",
-    "Pct_To_Target": 63.24,
-    "Consensus": "Strong Buy",
-    "Analysts": 2,
-    "Company_Name": "Endeavour Silver Corp.",
-    "Industry": "Silver",
-    "Sector": "Basic Materials",
-    "Trend": "Bearish Rally",
-    "RSI": 62.42,
-    "RSI_Status": "Neutral",
     "ATR_14": 0.43,
     "ATR_Native": 0.455714,
-    "Finviz_Status": "not_needed",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 7.0892,
-    "SMA_50": 6.95,
-    "SMA_200": 8.23,
-    "VIX_Tag": "Normal",
+    "Analysts": 2,
+    "Avg_Volume": 8160909,
+    "Chart_Dates": [
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-08-24",
+      "2026-08-25",
+      "2026-08-26",
+      "2026-08-27",
+      "2026-08-28",
+      "2026-08-31",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-03",
+      "2026-09-04",
+      "2026-09-08",
+      "2026-09-09",
+      "2026-09-10",
+      "2026-09-11",
+      "2026-09-14",
+      "2026-09-15",
+      "2026-09-16",
+      "2026-09-17",
+      "2026-09-18",
+      "2026-09-21",
+      "2026-09-22",
+      "2026-09-23",
+      "2026-09-24",
+      "2026-09-25",
+      "2026-09-28",
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-01",
+      "2026-10-02",
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-08",
+      "2026-10-09",
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-14",
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24"
+    ],
+    "Chart_EUR_Per_Native": 0.9342000228076177,
     "Chart_History": [
       10.2669,
       10.2482,
@@ -119,6 +189,779 @@
       7.922,
       7.9407
     ],
+    "Chart_OHLC": [
+      {
+        "close": 10.2669,
+        "date": "2026-08-19",
+        "high": 10.2762,
+        "low": 9.6223,
+        "open": 9.669
+      },
+      {
+        "close": 10.2482,
+        "date": "2026-08-20",
+        "high": 10.7246,
+        "low": 10.0333,
+        "open": 10.0613
+      },
+      {
+        "close": 9.9212,
+        "date": "2026-08-21",
+        "high": 10.5938,
+        "low": 9.8932,
+        "open": 10.5938
+      },
+      {
+        "close": 10.052,
+        "date": "2026-08-24",
+        "high": 10.5004,
+        "low": 9.7998,
+        "open": 10.2482
+      },
+      {
+        "close": 10.3603,
+        "date": "2026-08-25",
+        "high": 10.407,
+        "low": 9.7157,
+        "open": 9.753
+      },
+      {
+        "close": 10.1734,
+        "date": "2026-08-26",
+        "high": 10.3323,
+        "low": 10.0053,
+        "open": 10.1174
+      },
+      {
+        "close": 10.5565,
+        "date": "2026-08-27",
+        "high": 10.5751,
+        "low": 10.0894,
+        "open": 10.0894
+      },
+      {
+        "close": 10.052,
+        "date": "2026-08-28",
+        "high": 10.762,
+        "low": 9.8371,
+        "open": 10.7059
+      },
+      {
+        "close": 10.0053,
+        "date": "2026-08-31",
+        "high": 10.0707,
+        "low": 9.7437,
+        "open": 10.0333
+      },
+      {
+        "close": 9.5662,
+        "date": "2026-09-01",
+        "high": 9.9959,
+        "low": 9.4634,
+        "open": 9.5475
+      },
+      {
+        "close": 10.3976,
+        "date": "2026-09-02",
+        "high": 10.463,
+        "low": 9.7437,
+        "open": 9.9773
+      },
+      {
+        "close": 10.7153,
+        "date": "2026-09-03",
+        "high": 10.8834,
+        "low": 10.3883,
+        "open": 10.8367
+      },
+      {
+        "close": 10.3883,
+        "date": "2026-09-04",
+        "high": 10.5938,
+        "low": 10.2482,
+        "open": 10.4257
+      },
+      {
+        "close": 10.3976,
+        "date": "2026-09-08",
+        "high": 10.5471,
+        "low": 10.3229,
+        "open": 10.3416
+      },
+      {
+        "close": 10.4163,
+        "date": "2026-09-09",
+        "high": 10.762,
+        "low": 10.2762,
+        "open": 10.6125
+      },
+      {
+        "close": 9.8278,
+        "date": "2026-09-10",
+        "high": 10.1454,
+        "low": 9.8091,
+        "open": 9.9492
+      },
+      {
+        "close": 9.5102,
+        "date": "2026-09-11",
+        "high": 10.1361,
+        "low": 9.4074,
+        "open": 10.0053
+      },
+      {
+        "close": 9.0804,
+        "date": "2026-09-14",
+        "high": 9.2486,
+        "low": 8.8282,
+        "open": 9.0617
+      },
+      {
+        "close": 9.0057,
+        "date": "2026-09-15",
+        "high": 9.1738,
+        "low": 8.8095,
+        "open": 9.1271
+      },
+      {
+        "close": 8.9029,
+        "date": "2026-09-16",
+        "high": 9.2206,
+        "low": 8.6974,
+        "open": 9.2112
+      },
+      {
+        "close": 9.5008,
+        "date": "2026-09-17",
+        "high": 9.5288,
+        "low": 9.2206,
+        "open": 9.3046
+      },
+      {
+        "close": 9.5382,
+        "date": "2026-09-18",
+        "high": 9.7063,
+        "low": 9.3607,
+        "open": 9.6409
+      },
+      {
+        "close": 9.4634,
+        "date": "2026-09-21",
+        "high": 9.6223,
+        "low": 9.2112,
+        "open": 9.6223
+      },
+      {
+        "close": 9.8184,
+        "date": "2026-09-22",
+        "high": 9.8932,
+        "low": 9.3887,
+        "open": 9.4448
+      },
+      {
+        "close": 8.6507,
+        "date": "2026-09-23",
+        "high": 9.4728,
+        "low": 8.5386,
+        "open": 9.3887
+      },
+      {
+        "close": 8.5573,
+        "date": "2026-09-24",
+        "high": 8.7254,
+        "low": 8.3798,
+        "open": 8.5946
+      },
+      {
+        "close": 8.7721,
+        "date": "2026-09-25",
+        "high": 8.8375,
+        "low": 8.4545,
+        "open": 8.6507
+      },
+      {
+        "close": 8.3704,
+        "date": "2026-09-28",
+        "high": 8.5199,
+        "low": 8.1836,
+        "open": 8.2677
+      },
+      {
+        "close": 8.1649,
+        "date": "2026-09-29",
+        "high": 8.4078,
+        "low": 7.9874,
+        "open": 8.3985
+      },
+      {
+        "close": 8.0154,
+        "date": "2026-09-30",
+        "high": 8.249,
+        "low": 7.9781,
+        "open": 8.249
+      },
+      {
+        "close": 7.9968,
+        "date": "2026-10-01",
+        "high": 8.1182,
+        "low": 7.922,
+        "open": 7.9687
+      },
+      {
+        "close": 8.0341,
+        "date": "2026-10-02",
+        "high": 8.1836,
+        "low": 7.8753,
+        "open": 8.1369
+      },
+      {
+        "close": 8.0341,
+        "date": "2026-10-05",
+        "high": 8.1369,
+        "low": 7.8286,
+        "open": 8.1089
+      },
+      {
+        "close": 8.0995,
+        "date": "2026-10-06",
+        "high": 8.1649,
+        "low": 7.894,
+        "open": 8.1182
+      },
+      {
+        "close": 7.7725,
+        "date": "2026-10-07",
+        "high": 7.9407,
+        "low": 7.6324,
+        "open": 7.7165
+      },
+      {
+        "close": 8.0061,
+        "date": "2026-10-08",
+        "high": 8.0154,
+        "low": 7.6418,
+        "open": 7.6791
+      },
+      {
+        "close": 8.0808,
+        "date": "2026-10-09",
+        "high": 8.249,
+        "low": 8.0435,
+        "open": 8.1556
+      },
+      {
+        "close": 7.9781,
+        "date": "2026-10-12",
+        "high": 8.0528,
+        "low": 7.894,
+        "open": 7.9407
+      },
+      {
+        "close": 7.6978,
+        "date": "2026-10-13",
+        "high": 8.0154,
+        "low": 7.5857,
+        "open": 7.9968
+      },
+      {
+        "close": 7.3148,
+        "date": "2026-10-14",
+        "high": 7.5203,
+        "low": 7.1747,
+        "open": 7.4175
+      },
+      {
+        "close": 7.7445,
+        "date": "2026-10-15",
+        "high": 7.7539,
+        "low": 7.3054,
+        "open": 7.4456
+      },
+      {
+        "close": 7.6978,
+        "date": "2026-10-16",
+        "high": 7.9594,
+        "low": 7.6231,
+        "open": 7.6604
+      },
+      {
+        "close": 7.7165,
+        "date": "2026-10-19",
+        "high": 7.8006,
+        "low": 7.6418,
+        "open": 7.6791
+      },
+      {
+        "close": 7.6604,
+        "date": "2026-10-20",
+        "high": 8.0154,
+        "low": 7.511,
+        "open": 7.5857
+      },
+      {
+        "close": 7.7632,
+        "date": "2026-10-21",
+        "high": 7.8099,
+        "low": 7.6511,
+        "open": 7.7258
+      },
+      {
+        "close": 7.1466,
+        "date": "2026-10-22",
+        "high": 7.4736,
+        "low": 7.0906,
+        "open": 7.3895
+      },
+      {
+        "close": 6.9785,
+        "date": "2026-10-23",
+        "high": 7.1186,
+        "low": 6.7823,
+        "open": 7.0345
+      },
+      {
+        "close": 6.9972,
+        "date": "2026-10-26",
+        "high": 7.0812,
+        "low": 6.8103,
+        "open": 6.9691
+      },
+      {
+        "close": 7.3054,
+        "date": "2026-10-27",
+        "high": 7.3241,
+        "low": 7.0158,
+        "open": 7.0252
+      },
+      {
+        "close": 7.4456,
+        "date": "2026-10-28",
+        "high": 7.4549,
+        "low": 7.1653,
+        "open": 7.2774
+      },
+      {
+        "close": 7.2494,
+        "date": "2026-10-29",
+        "high": 7.3241,
+        "low": 7.0906,
+        "open": 7.1747
+      },
+      {
+        "close": 6.7356,
+        "date": "2026-10-30",
+        "high": 6.8851,
+        "low": 6.5394,
+        "open": 6.8664
+      },
+      {
+        "close": 6.7543,
+        "date": "2026-11-02",
+        "high": 7.1186,
+        "low": 6.7356,
+        "open": 6.8851
+      },
+      {
+        "close": 6.5674,
+        "date": "2026-11-03",
+        "high": 6.8103,
+        "low": 6.5301,
+        "open": 6.8103
+      },
+      {
+        "close": 7.3148,
+        "date": "2026-11-04",
+        "high": 7.3989,
+        "low": 6.9224,
+        "open": 7.0158
+      },
+      {
+        "close": 7.0906,
+        "date": "2026-11-05",
+        "high": 7.595,
+        "low": 6.8103,
+        "open": 7.4456
+      },
+      {
+        "close": 7.3241,
+        "date": "2026-11-06",
+        "high": 7.3522,
+        "low": 6.9318,
+        "open": 7.0345
+      },
+      {
+        "close": 7.7912,
+        "date": "2026-11-09",
+        "high": 7.894,
+        "low": 7.5483,
+        "open": 7.6231
+      },
+      {
+        "close": 7.539,
+        "date": "2026-11-10",
+        "high": 7.6791,
+        "low": 7.2681,
+        "open": 7.3335
+      },
+      {
+        "close": 7.5857,
+        "date": "2026-11-11",
+        "high": 7.7912,
+        "low": 7.4829,
+        "open": 7.6044
+      },
+      {
+        "close": 7.3148,
+        "date": "2026-11-12",
+        "high": 7.6604,
+        "low": 7.2401,
+        "open": 7.2587
+      },
+      {
+        "close": 7.156,
+        "date": "2026-11-13",
+        "high": 7.4643,
+        "low": 7.156,
+        "open": 7.3335
+      },
+      {
+        "close": 6.6795,
+        "date": "2026-11-16",
+        "high": 6.9691,
+        "low": 6.6235,
+        "open": 6.8477
+      },
+      {
+        "close": 6.6608,
+        "date": "2026-11-17",
+        "high": 6.8851,
+        "low": 6.5861,
+        "open": 6.773
+      },
+      {
+        "close": 6.1284,
+        "date": "2026-11-18",
+        "high": 6.3993,
+        "low": 5.9789,
+        "open": 6.3619
+      },
+      {
+        "close": 5.6799,
+        "date": "2026-11-19",
+        "high": 6.119,
+        "low": 5.6613,
+        "open": 6.091
+      },
+      {
+        "close": 5.3156,
+        "date": "2026-11-20",
+        "high": 5.6799,
+        "low": 5.2128,
+        "open": 5.5491
+      },
+      {
+        "close": 5.7266,
+        "date": "2026-11-23",
+        "high": 5.8855,
+        "low": 5.6706,
+        "open": 5.7827
+      },
+      {
+        "close": 5.3997,
+        "date": "2026-11-24",
+        "high": 5.7173,
+        "low": 5.3903,
+        "open": 5.6145
+      },
+      {
+        "close": 5.736,
+        "date": "2026-11-25",
+        "high": 5.7827,
+        "low": 5.026,
+        "open": 5.1474
+      },
+      {
+        "close": 6.418,
+        "date": "2026-11-27",
+        "high": 6.4553,
+        "low": 6.0162,
+        "open": 6.1284
+      },
+      {
+        "close": 6.3526,
+        "date": "2026-11-30",
+        "high": 6.474,
+        "low": 6.1937,
+        "open": 6.2685
+      },
+      {
+        "close": 6.4366,
+        "date": "2026-12-01",
+        "high": 6.5674,
+        "low": 6.3432,
+        "open": 6.4553
+      },
+      {
+        "close": 6.446,
+        "date": "2026-12-02",
+        "high": 6.6982,
+        "low": 6.3526,
+        "open": 6.6608
+      },
+      {
+        "close": 6.6608,
+        "date": "2026-12-03",
+        "high": 6.7916,
+        "low": 6.5487,
+        "open": 6.7356
+      },
+      {
+        "close": 6.6235,
+        "date": "2026-12-04",
+        "high": 6.7636,
+        "low": 6.4647,
+        "open": 6.6235
+      },
+      {
+        "close": 6.7449,
+        "date": "2026-12-07",
+        "high": 6.7543,
+        "low": 6.4366,
+        "open": 6.4833
+      },
+      {
+        "close": 6.6702,
+        "date": "2026-12-08",
+        "high": 6.8477,
+        "low": 6.6235,
+        "open": 6.7543
+      },
+      {
+        "close": 6.9318,
+        "date": "2026-12-09",
+        "high": 6.9972,
+        "low": 6.5487,
+        "open": 6.7823
+      },
+      {
+        "close": 6.4086,
+        "date": "2026-12-10",
+        "high": 6.8103,
+        "low": 6.3993,
+        "open": 6.7356
+      },
+      {
+        "close": 6.3899,
+        "date": "2026-12-11",
+        "high": 6.5674,
+        "low": 6.1844,
+        "open": 6.5487
+      },
+      {
+        "close": 6.1937,
+        "date": "2026-12-14",
+        "high": 6.3339,
+        "low": 6.1751,
+        "open": 6.2872
+      },
+      {
+        "close": 6.2591,
+        "date": "2026-12-15",
+        "high": 6.446,
+        "low": 6.2031,
+        "open": 6.2311
+      },
+      {
+        "close": 7.2774,
+        "date": "2026-12-16",
+        "high": 7.3708,
+        "low": 6.9131,
+        "open": 7.2681
+      },
+      {
+        "close": 7.7165,
+        "date": "2026-12-17",
+        "high": 7.8099,
+        "low": 7.3241,
+        "open": 7.3615
+      },
+      {
+        "close": 8.0248,
+        "date": "2026-12-18",
+        "high": 8.0995,
+        "low": 7.3708,
+        "open": 7.4269
+      },
+      {
+        "close": 8.1929,
+        "date": "2026-12-21",
+        "high": 8.2677,
+        "low": 7.9033,
+        "open": 7.9033
+      },
+      {
+        "close": 7.8193,
+        "date": "2026-12-22",
+        "high": 8.1836,
+        "low": 7.7912,
+        "open": 7.9968
+      },
+      {
+        "close": 7.922,
+        "date": "2026-12-23",
+        "high": 7.9968,
+        "low": 7.7258,
+        "open": 7.7632
+      },
+      {
+        "close": 7.9407,
+        "date": "2026-12-24",
+        "high": 8.0902,
+        "low": 7.9127,
+        "open": 8.0061
+      }
+    ],
+    "Check_Details": "\u2713 Trend (P 7.9 > SMA50 7.0) \u2713 RS (Trend: Up, Val: 2.37) \u2713 RSI (62.4) \u2713 Risc la intrare 2.4%",
+    "Checks_Passed": 4,
+    "Company_Name": "Endeavour Silver Corp.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 36525494,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": 0.0187,
+    "Data_Broker": null,
+    "Date": "2026-12-26 01:48",
+    "Days_To_Earnings": 61,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-25T23:48:29+00:00",
+    "Earnings_Msg": "Report in 61 days (2027-02-25)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NYSE",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "EXK",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Silver",
+    "Instrument_Metadata": {
+      "contract_id": 36525494,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-25T23:48:29+00:00",
+        "source": "Yahoo",
+        "value": 2
+      },
+      "Consensus": {
+        "at": "2026-12-25T23:48:29+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-25T23:48:29+00:00",
+        "source": "Yahoo",
+        "value": 12.962
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-25T23:48:29+00:00",
+    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-25",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 110,
+    "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 63.24,
+    "Plan_Version": 2,
+    "Price": 7.9407,
+    "Price_Native": 8.5,
+    "RR_Ratio": 32.69,
+    "RSI": 62.42,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Positive",
+    "RS_vs_SPX": 2.37,
+    "SMA_200": 8.23,
+    "SMA_50": 6.95,
+    "Sector": "Basic Materials",
+    "Security_Type": "STK",
+    "Smart_Entry": 7.7751,
+    "Smart_Entry_EUR": 7.2635,
+    "Smart_Reason": "Fib 0.618 Golden Pocket",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 7.0892,
+    "Strategy": "Range / Consolidation",
+    "Target": 12.962,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:EXK",
+    "Ticker": "EXK",
+    "Trend": "Bearish Rally",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 3734200,
+    "_cached_at": 1798242509.746428,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 7.0807,
+    "enhanced_stop_distance_pct": 10.83,
+    "liquidity_score": 50,
+    "momentum_score": 67.08,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 75.85,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 75.85,
+    "raw_stock_score_availability_adjusted": 78.73,
+    "relative_opportunity_score": 50.0,
+    "research_score": 95,
+    "risk_reward_score": 100.0,
+    "risk_score": 55.17,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 62.92
+  },
+  {
+    "ATR_14": 4.04,
+    "ATR_Native": 4.327141,
+    "Analysts": 4,
+    "Avg_Volume": 1233582,
     "Chart_Dates": [
       "2026-08-19",
       "2026-08-20",
@@ -211,779 +1054,7 @@
       "2026-12-23",
       "2026-12-24"
     ],
-    "Chart_OHLC": [
-      {
-        "date": "2026-08-19",
-        "open": 9.669,
-        "high": 10.2762,
-        "low": 9.6223,
-        "close": 10.2669
-      },
-      {
-        "date": "2026-08-20",
-        "open": 10.0613,
-        "high": 10.7246,
-        "low": 10.0333,
-        "close": 10.2482
-      },
-      {
-        "date": "2026-08-21",
-        "open": 10.5938,
-        "high": 10.5938,
-        "low": 9.8932,
-        "close": 9.9212
-      },
-      {
-        "date": "2026-08-24",
-        "open": 10.2482,
-        "high": 10.5004,
-        "low": 9.7998,
-        "close": 10.052
-      },
-      {
-        "date": "2026-08-25",
-        "open": 9.753,
-        "high": 10.407,
-        "low": 9.7157,
-        "close": 10.3603
-      },
-      {
-        "date": "2026-08-26",
-        "open": 10.1174,
-        "high": 10.3323,
-        "low": 10.0053,
-        "close": 10.1734
-      },
-      {
-        "date": "2026-08-27",
-        "open": 10.0894,
-        "high": 10.5751,
-        "low": 10.0894,
-        "close": 10.5565
-      },
-      {
-        "date": "2026-08-28",
-        "open": 10.7059,
-        "high": 10.762,
-        "low": 9.8371,
-        "close": 10.052
-      },
-      {
-        "date": "2026-08-31",
-        "open": 10.0333,
-        "high": 10.0707,
-        "low": 9.7437,
-        "close": 10.0053
-      },
-      {
-        "date": "2026-09-01",
-        "open": 9.5475,
-        "high": 9.9959,
-        "low": 9.4634,
-        "close": 9.5662
-      },
-      {
-        "date": "2026-09-02",
-        "open": 9.9773,
-        "high": 10.463,
-        "low": 9.7437,
-        "close": 10.3976
-      },
-      {
-        "date": "2026-09-03",
-        "open": 10.8367,
-        "high": 10.8834,
-        "low": 10.3883,
-        "close": 10.7153
-      },
-      {
-        "date": "2026-09-04",
-        "open": 10.4257,
-        "high": 10.5938,
-        "low": 10.2482,
-        "close": 10.3883
-      },
-      {
-        "date": "2026-09-08",
-        "open": 10.3416,
-        "high": 10.5471,
-        "low": 10.3229,
-        "close": 10.3976
-      },
-      {
-        "date": "2026-09-09",
-        "open": 10.6125,
-        "high": 10.762,
-        "low": 10.2762,
-        "close": 10.4163
-      },
-      {
-        "date": "2026-09-10",
-        "open": 9.9492,
-        "high": 10.1454,
-        "low": 9.8091,
-        "close": 9.8278
-      },
-      {
-        "date": "2026-09-11",
-        "open": 10.0053,
-        "high": 10.1361,
-        "low": 9.4074,
-        "close": 9.5102
-      },
-      {
-        "date": "2026-09-14",
-        "open": 9.0617,
-        "high": 9.2486,
-        "low": 8.8282,
-        "close": 9.0804
-      },
-      {
-        "date": "2026-09-15",
-        "open": 9.1271,
-        "high": 9.1738,
-        "low": 8.8095,
-        "close": 9.0057
-      },
-      {
-        "date": "2026-09-16",
-        "open": 9.2112,
-        "high": 9.2206,
-        "low": 8.6974,
-        "close": 8.9029
-      },
-      {
-        "date": "2026-09-17",
-        "open": 9.3046,
-        "high": 9.5288,
-        "low": 9.2206,
-        "close": 9.5008
-      },
-      {
-        "date": "2026-09-18",
-        "open": 9.6409,
-        "high": 9.7063,
-        "low": 9.3607,
-        "close": 9.5382
-      },
-      {
-        "date": "2026-09-21",
-        "open": 9.6223,
-        "high": 9.6223,
-        "low": 9.2112,
-        "close": 9.4634
-      },
-      {
-        "date": "2026-09-22",
-        "open": 9.4448,
-        "high": 9.8932,
-        "low": 9.3887,
-        "close": 9.8184
-      },
-      {
-        "date": "2026-09-23",
-        "open": 9.3887,
-        "high": 9.4728,
-        "low": 8.5386,
-        "close": 8.6507
-      },
-      {
-        "date": "2026-09-24",
-        "open": 8.5946,
-        "high": 8.7254,
-        "low": 8.3798,
-        "close": 8.5573
-      },
-      {
-        "date": "2026-09-25",
-        "open": 8.6507,
-        "high": 8.8375,
-        "low": 8.4545,
-        "close": 8.7721
-      },
-      {
-        "date": "2026-09-28",
-        "open": 8.2677,
-        "high": 8.5199,
-        "low": 8.1836,
-        "close": 8.3704
-      },
-      {
-        "date": "2026-09-29",
-        "open": 8.3985,
-        "high": 8.4078,
-        "low": 7.9874,
-        "close": 8.1649
-      },
-      {
-        "date": "2026-09-30",
-        "open": 8.249,
-        "high": 8.249,
-        "low": 7.9781,
-        "close": 8.0154
-      },
-      {
-        "date": "2026-10-01",
-        "open": 7.9687,
-        "high": 8.1182,
-        "low": 7.922,
-        "close": 7.9968
-      },
-      {
-        "date": "2026-10-02",
-        "open": 8.1369,
-        "high": 8.1836,
-        "low": 7.8753,
-        "close": 8.0341
-      },
-      {
-        "date": "2026-10-05",
-        "open": 8.1089,
-        "high": 8.1369,
-        "low": 7.8286,
-        "close": 8.0341
-      },
-      {
-        "date": "2026-10-06",
-        "open": 8.1182,
-        "high": 8.1649,
-        "low": 7.894,
-        "close": 8.0995
-      },
-      {
-        "date": "2026-10-07",
-        "open": 7.7165,
-        "high": 7.9407,
-        "low": 7.6324,
-        "close": 7.7725
-      },
-      {
-        "date": "2026-10-08",
-        "open": 7.6791,
-        "high": 8.0154,
-        "low": 7.6418,
-        "close": 8.0061
-      },
-      {
-        "date": "2026-10-09",
-        "open": 8.1556,
-        "high": 8.249,
-        "low": 8.0435,
-        "close": 8.0808
-      },
-      {
-        "date": "2026-10-12",
-        "open": 7.9407,
-        "high": 8.0528,
-        "low": 7.894,
-        "close": 7.9781
-      },
-      {
-        "date": "2026-10-13",
-        "open": 7.9968,
-        "high": 8.0154,
-        "low": 7.5857,
-        "close": 7.6978
-      },
-      {
-        "date": "2026-10-14",
-        "open": 7.4175,
-        "high": 7.5203,
-        "low": 7.1747,
-        "close": 7.3148
-      },
-      {
-        "date": "2026-10-15",
-        "open": 7.4456,
-        "high": 7.7539,
-        "low": 7.3054,
-        "close": 7.7445
-      },
-      {
-        "date": "2026-10-16",
-        "open": 7.6604,
-        "high": 7.9594,
-        "low": 7.6231,
-        "close": 7.6978
-      },
-      {
-        "date": "2026-10-19",
-        "open": 7.6791,
-        "high": 7.8006,
-        "low": 7.6418,
-        "close": 7.7165
-      },
-      {
-        "date": "2026-10-20",
-        "open": 7.5857,
-        "high": 8.0154,
-        "low": 7.511,
-        "close": 7.6604
-      },
-      {
-        "date": "2026-10-21",
-        "open": 7.7258,
-        "high": 7.8099,
-        "low": 7.6511,
-        "close": 7.7632
-      },
-      {
-        "date": "2026-10-22",
-        "open": 7.3895,
-        "high": 7.4736,
-        "low": 7.0906,
-        "close": 7.1466
-      },
-      {
-        "date": "2026-10-23",
-        "open": 7.0345,
-        "high": 7.1186,
-        "low": 6.7823,
-        "close": 6.9785
-      },
-      {
-        "date": "2026-10-26",
-        "open": 6.9691,
-        "high": 7.0812,
-        "low": 6.8103,
-        "close": 6.9972
-      },
-      {
-        "date": "2026-10-27",
-        "open": 7.0252,
-        "high": 7.3241,
-        "low": 7.0158,
-        "close": 7.3054
-      },
-      {
-        "date": "2026-10-28",
-        "open": 7.2774,
-        "high": 7.4549,
-        "low": 7.1653,
-        "close": 7.4456
-      },
-      {
-        "date": "2026-10-29",
-        "open": 7.1747,
-        "high": 7.3241,
-        "low": 7.0906,
-        "close": 7.2494
-      },
-      {
-        "date": "2026-10-30",
-        "open": 6.8664,
-        "high": 6.8851,
-        "low": 6.5394,
-        "close": 6.7356
-      },
-      {
-        "date": "2026-11-02",
-        "open": 6.8851,
-        "high": 7.1186,
-        "low": 6.7356,
-        "close": 6.7543
-      },
-      {
-        "date": "2026-11-03",
-        "open": 6.8103,
-        "high": 6.8103,
-        "low": 6.5301,
-        "close": 6.5674
-      },
-      {
-        "date": "2026-11-04",
-        "open": 7.0158,
-        "high": 7.3989,
-        "low": 6.9224,
-        "close": 7.3148
-      },
-      {
-        "date": "2026-11-05",
-        "open": 7.4456,
-        "high": 7.595,
-        "low": 6.8103,
-        "close": 7.0906
-      },
-      {
-        "date": "2026-11-06",
-        "open": 7.0345,
-        "high": 7.3522,
-        "low": 6.9318,
-        "close": 7.3241
-      },
-      {
-        "date": "2026-11-09",
-        "open": 7.6231,
-        "high": 7.894,
-        "low": 7.5483,
-        "close": 7.7912
-      },
-      {
-        "date": "2026-11-10",
-        "open": 7.3335,
-        "high": 7.6791,
-        "low": 7.2681,
-        "close": 7.539
-      },
-      {
-        "date": "2026-11-11",
-        "open": 7.6044,
-        "high": 7.7912,
-        "low": 7.4829,
-        "close": 7.5857
-      },
-      {
-        "date": "2026-11-12",
-        "open": 7.2587,
-        "high": 7.6604,
-        "low": 7.2401,
-        "close": 7.3148
-      },
-      {
-        "date": "2026-11-13",
-        "open": 7.3335,
-        "high": 7.4643,
-        "low": 7.156,
-        "close": 7.156
-      },
-      {
-        "date": "2026-11-16",
-        "open": 6.8477,
-        "high": 6.9691,
-        "low": 6.6235,
-        "close": 6.6795
-      },
-      {
-        "date": "2026-11-17",
-        "open": 6.773,
-        "high": 6.8851,
-        "low": 6.5861,
-        "close": 6.6608
-      },
-      {
-        "date": "2026-11-18",
-        "open": 6.3619,
-        "high": 6.3993,
-        "low": 5.9789,
-        "close": 6.1284
-      },
-      {
-        "date": "2026-11-19",
-        "open": 6.091,
-        "high": 6.119,
-        "low": 5.6613,
-        "close": 5.6799
-      },
-      {
-        "date": "2026-11-20",
-        "open": 5.5491,
-        "high": 5.6799,
-        "low": 5.2128,
-        "close": 5.3156
-      },
-      {
-        "date": "2026-11-23",
-        "open": 5.7827,
-        "high": 5.8855,
-        "low": 5.6706,
-        "close": 5.7266
-      },
-      {
-        "date": "2026-11-24",
-        "open": 5.6145,
-        "high": 5.7173,
-        "low": 5.3903,
-        "close": 5.3997
-      },
-      {
-        "date": "2026-11-25",
-        "open": 5.1474,
-        "high": 5.7827,
-        "low": 5.026,
-        "close": 5.736
-      },
-      {
-        "date": "2026-11-27",
-        "open": 6.1284,
-        "high": 6.4553,
-        "low": 6.0162,
-        "close": 6.418
-      },
-      {
-        "date": "2026-11-30",
-        "open": 6.2685,
-        "high": 6.474,
-        "low": 6.1937,
-        "close": 6.3526
-      },
-      {
-        "date": "2026-12-01",
-        "open": 6.4553,
-        "high": 6.5674,
-        "low": 6.3432,
-        "close": 6.4366
-      },
-      {
-        "date": "2026-12-02",
-        "open": 6.6608,
-        "high": 6.6982,
-        "low": 6.3526,
-        "close": 6.446
-      },
-      {
-        "date": "2026-12-03",
-        "open": 6.7356,
-        "high": 6.7916,
-        "low": 6.5487,
-        "close": 6.6608
-      },
-      {
-        "date": "2026-12-04",
-        "open": 6.6235,
-        "high": 6.7636,
-        "low": 6.4647,
-        "close": 6.6235
-      },
-      {
-        "date": "2026-12-07",
-        "open": 6.4833,
-        "high": 6.7543,
-        "low": 6.4366,
-        "close": 6.7449
-      },
-      {
-        "date": "2026-12-08",
-        "open": 6.7543,
-        "high": 6.8477,
-        "low": 6.6235,
-        "close": 6.6702
-      },
-      {
-        "date": "2026-12-09",
-        "open": 6.7823,
-        "high": 6.9972,
-        "low": 6.5487,
-        "close": 6.9318
-      },
-      {
-        "date": "2026-12-10",
-        "open": 6.7356,
-        "high": 6.8103,
-        "low": 6.3993,
-        "close": 6.4086
-      },
-      {
-        "date": "2026-12-11",
-        "open": 6.5487,
-        "high": 6.5674,
-        "low": 6.1844,
-        "close": 6.3899
-      },
-      {
-        "date": "2026-12-14",
-        "open": 6.2872,
-        "high": 6.3339,
-        "low": 6.1751,
-        "close": 6.1937
-      },
-      {
-        "date": "2026-12-15",
-        "open": 6.2311,
-        "high": 6.446,
-        "low": 6.2031,
-        "close": 6.2591
-      },
-      {
-        "date": "2026-12-16",
-        "open": 7.2681,
-        "high": 7.3708,
-        "low": 6.9131,
-        "close": 7.2774
-      },
-      {
-        "date": "2026-12-17",
-        "open": 7.3615,
-        "high": 7.8099,
-        "low": 7.3241,
-        "close": 7.7165
-      },
-      {
-        "date": "2026-12-18",
-        "open": 7.4269,
-        "high": 8.0995,
-        "low": 7.3708,
-        "close": 8.0248
-      },
-      {
-        "date": "2026-12-21",
-        "open": 7.9033,
-        "high": 8.2677,
-        "low": 7.9033,
-        "close": 8.1929
-      },
-      {
-        "date": "2026-12-22",
-        "open": 7.9968,
-        "high": 8.1836,
-        "low": 7.7912,
-        "close": 7.8193
-      },
-      {
-        "date": "2026-12-23",
-        "open": 7.7632,
-        "high": 7.9968,
-        "low": 7.7258,
-        "close": 7.922
-      },
-      {
-        "date": "2026-12-24",
-        "open": 8.0061,
-        "high": 8.0902,
-        "low": 7.9127,
-        "close": 7.9407
-      }
-    ],
     "Chart_EUR_Per_Native": 0.9342000228076177,
-    "Daily_Change": 0.0187,
-    "RS_vs_SPX": 2.37,
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Positive",
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 7.7751,
-    "Smart_Entry_EUR": 7.2635,
-    "Smart_Type": "LIMIT",
-    "Smart_Reason": "Fib 0.618 Golden Pocket",
-    "Strategy": "Range / Consolidation",
-    "RR_Ratio": 32.69,
-    "Volume": 3734200,
-    "Avg_Volume": 8160909,
-    "Earnings_Msg": "Report in 61 days (2027-02-25)",
-    "Earnings_Danger": false,
-    "Earnings_Status": "CLEAR",
-    "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-25",
-    "Days_To_Earnings": 61,
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-25T23:48:29+00:00",
-    "Check_Details": "\u2713 Trend (P 7.9 > SMA50 7.0) \u2713 RS (Trend: Up, Val: 2.37) \u2713 RSI (62.4) \u2713 Risc la intrare 2.4%",
-    "Date": "2026-12-26 01:48",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-25T23:48:29+00:00",
-    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Market": "SUA",
-    "Country": "US",
-    "Exchange": "NYSE",
-    "Security_Type": "STK",
-    "Contract_ID": 36525494,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": true,
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 36525494,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "technical_score": 100.0,
-    "momentum_score": 67.08,
-    "research_score": 95,
-    "volatility_score": 62.92,
-    "liquidity_score": 50,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 100.0,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 75.85,
-    "raw_stock_score_availability_adjusted": 78.73,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 75.85,
-    "risk_score": 55.17,
-    "volatility_regime": "elevated",
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 7.0807,
-    "enhanced_stop_distance_pct": 10.83,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "value": 2,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:48:29+00:00"
-      },
-      "Consensus": {
-        "value": "Strong Buy",
-        "source": "Yahoo",
-        "at": "2026-12-25T23:48:29+00:00"
-      },
-      "Target": {
-        "value": 12.962,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:48:29+00:00"
-      }
-    },
-    "_cached_at": 1798242509.746428,
-    "Options_Collection_Eligible": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Collection_Rank": 110,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
-  },
-  {
-    "Ticker": "AAON",
-    "Plan_Version": 2,
-    "History_Ticker": "AAON",
-    "Currency": "USD",
-    "Price": 81.5557,
-    "Price_Native": 87.3,
-    "Target": 103.9298,
-    "Target_Source": "Yahoo",
-    "Pct_To_Target": 27.43,
-    "Consensus": "Buy",
-    "Analysts": 4,
-    "Company_Name": "AAON, Inc.",
-    "Industry": "Building Products...",
-    "Sector": "Industrials",
-    "Trend": "Bearish Rally",
-    "RSI": 56.6,
-    "RSI_Status": "Neutral",
-    "ATR_14": 4.04,
-    "ATR_Native": 4.327141,
-    "Finviz_Status": "not_needed",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 73.4708,
-    "SMA_50": 72.22,
-    "SMA_200": 88.01,
-    "VIX_Tag": "Normal",
     "Chart_History": [
       75.4631,
       75.3234,
@@ -1076,6 +1147,779 @@
       82.5739,
       81.5557
     ],
+    "Chart_OHLC": [
+      {
+        "close": 75.4631,
+        "date": "2026-08-19",
+        "high": 77.6714,
+        "low": 74.0003,
+        "open": 77.6714
+      },
+      {
+        "close": 75.3234,
+        "date": "2026-08-20",
+        "high": 76.0036,
+        "low": 74.0282,
+        "open": 75.0625
+      },
+      {
+        "close": 74.0189,
+        "date": "2026-08-21",
+        "high": 76.8235,
+        "low": 73.3574,
+        "open": 76.3949
+      },
+      {
+        "close": 70.9068,
+        "date": "2026-08-24",
+        "high": 73.8419,
+        "low": 69.2669,
+        "open": 73.7394
+      },
+      {
+        "close": 70.9907,
+        "date": "2026-08-25",
+        "high": 72.6027,
+        "low": 70.1149,
+        "open": 72.3324
+      },
+      {
+        "close": 74.3357,
+        "date": "2026-08-26",
+        "high": 74.9786,
+        "low": 71.7827,
+        "open": 71.8759
+      },
+      {
+        "close": 72.817,
+        "date": "2026-08-27",
+        "high": 76.2365,
+        "low": 72.6306,
+        "open": 75.4725
+      },
+      {
+        "close": 70.6925,
+        "date": "2026-08-28",
+        "high": 73.4226,
+        "low": 70.4037,
+        "open": 72.8542
+      },
+      {
+        "close": 70.7857,
+        "date": "2026-08-31",
+        "high": 71.4566,
+        "low": 69.239,
+        "open": 70.3478
+      },
+      {
+        "close": 70.208,
+        "date": "2026-09-01",
+        "high": 71.0187,
+        "low": 68.9967,
+        "open": 69.9099
+      },
+      {
+        "close": 69.5278,
+        "date": "2026-09-02",
+        "high": 70.2546,
+        "low": 68.7172,
+        "open": 69.8726
+      },
+      {
+        "close": 72.6586,
+        "date": "2026-09-03",
+        "high": 73.1337,
+        "low": 68.4843,
+        "open": 69.6024
+      },
+      {
+        "close": 74.0766,
+        "date": "2026-09-04",
+        "high": 75.9239,
+        "low": 72.4253,
+        "open": 72.7519
+      },
+      {
+        "close": 74.0766,
+        "date": "2026-09-08",
+        "high": 75.8586,
+        "low": 73.5822,
+        "open": 74.7484
+      },
+      {
+        "close": 71.8562,
+        "date": "2026-09-09",
+        "high": 74.2539,
+        "low": 71.0539,
+        "open": 73.265
+      },
+      {
+        "close": 71.3897,
+        "date": "2026-09-10",
+        "high": 72.0055,
+        "low": 69.7384,
+        "open": 70.8113
+      },
+      {
+        "close": 74.4498,
+        "date": "2026-09-11",
+        "high": 75.8119,
+        "low": 71.623,
+        "open": 71.623
+      },
+      {
+        "close": 70.4754,
+        "date": "2026-09-14",
+        "high": 71.539,
+        "low": 69.2813,
+        "open": 70.3542
+      },
+      {
+        "close": 69.3372,
+        "date": "2026-09-15",
+        "high": 72.0335,
+        "low": 69.1133,
+        "open": 71.455
+      },
+      {
+        "close": 70.4941,
+        "date": "2026-09-16",
+        "high": 71.7163,
+        "low": 69.4025,
+        "open": 69.6918
+      },
+      {
+        "close": 71.3058,
+        "date": "2026-09-17",
+        "high": 74.1513,
+        "low": 71.1658,
+        "open": 73.9274
+      },
+      {
+        "close": 71.6136,
+        "date": "2026-09-18",
+        "high": 72.0708,
+        "low": 70.4568,
+        "open": 71.6883
+      },
+      {
+        "close": 71.2778,
+        "date": "2026-09-21",
+        "high": 72.5373,
+        "low": 70.9419,
+        "open": 72.1174
+      },
+      {
+        "close": 73.9554,
+        "date": "2026-09-22",
+        "high": 74.5618,
+        "low": 71.4177,
+        "open": 71.9215
+      },
+      {
+        "close": 76.8382,
+        "date": "2026-09-23",
+        "high": 78.9094,
+        "low": 72.7985,
+        "open": 73.3863
+      },
+      {
+        "close": 78.6201,
+        "date": "2026-09-24",
+        "high": 79.0866,
+        "low": 74.6644,
+        "open": 75.0096
+      },
+      {
+        "close": 83.1263,
+        "date": "2026-09-25",
+        "high": 83.966,
+        "low": 78.7881,
+        "open": 79.068
+      },
+      {
+        "close": 79.6184,
+        "date": "2026-09-28",
+        "high": 85.3841,
+        "low": 77.1647,
+        "open": 82.6598
+      },
+      {
+        "close": 79.4038,
+        "date": "2026-09-29",
+        "high": 81.5589,
+        "low": 78.8347,
+        "open": 81.0272
+      },
+      {
+        "close": 77.2114,
+        "date": "2026-09-30",
+        "high": 79.4878,
+        "low": 76.5956,
+        "open": 79.4878
+      },
+      {
+        "close": 76.7636,
+        "date": "2026-10-01",
+        "high": 78.247,
+        "low": 75.5694,
+        "open": 76.3157
+      },
+      {
+        "close": 77.6872,
+        "date": "2026-10-02",
+        "high": 79.7677,
+        "low": 76.8568,
+        "open": 78.9467
+      },
+      {
+        "close": 78.6948,
+        "date": "2026-10-05",
+        "high": 79.7583,
+        "low": 75.7653,
+        "open": 77.4446
+      },
+      {
+        "close": 82.1654,
+        "date": "2026-10-06",
+        "high": 83.3222,
+        "low": 79.5344,
+        "open": 79.6184
+      },
+      {
+        "close": 81.2884,
+        "date": "2026-10-07",
+        "high": 81.6896,
+        "low": 78.3216,
+        "open": 80.5607
+      },
+      {
+        "close": 80.1875,
+        "date": "2026-10-08",
+        "high": 82.1654,
+        "low": 78.5921,
+        "open": 80.4394
+      },
+      {
+        "close": 80.3834,
+        "date": "2026-10-09",
+        "high": 82.1001,
+        "low": 79.3105,
+        "open": 81.2231
+      },
+      {
+        "close": 79.0866,
+        "date": "2026-10-12",
+        "high": 81.1578,
+        "low": 79.0026,
+        "open": 79.4411
+      },
+      {
+        "close": 80.4114,
+        "date": "2026-10-13",
+        "high": 80.7473,
+        "low": 76.8755,
+        "open": 78.2843
+      },
+      {
+        "close": 75.1309,
+        "date": "2026-10-14",
+        "high": 79.8796,
+        "low": 74.6551,
+        "open": 77.9018
+      },
+      {
+        "close": 72.1174,
+        "date": "2026-10-15",
+        "high": 73.7035,
+        "low": 69.1973,
+        "open": 73.0131
+      },
+      {
+        "close": 68.7868,
+        "date": "2026-10-16",
+        "high": 72.9105,
+        "low": 68.7122,
+        "open": 71.9962
+      },
+      {
+        "close": 70.2888,
+        "date": "2026-10-19",
+        "high": 71.3058,
+        "low": 68.7122,
+        "open": 70.9139
+      },
+      {
+        "close": 68.964,
+        "date": "2026-10-20",
+        "high": 71.3151,
+        "low": 67.0888,
+        "open": 68.9454
+      },
+      {
+        "close": 70.1862,
+        "date": "2026-10-21",
+        "high": 70.634,
+        "low": 68.1057,
+        "open": 70.3542
+      },
+      {
+        "close": 64.9523,
+        "date": "2026-10-22",
+        "high": 68.171,
+        "low": 63.8235,
+        "open": 68.0871
+      },
+      {
+        "close": 64.234,
+        "date": "2026-10-23",
+        "high": 65.6241,
+        "low": 61.9389,
+        "open": 64.262
+      },
+      {
+        "close": 66.0532,
+        "date": "2026-10-26",
+        "high": 66.4078,
+        "low": 64.2526,
+        "open": 64.4859
+      },
+      {
+        "close": 70.746,
+        "date": "2026-10-27",
+        "high": 70.9419,
+        "low": 66.2025,
+        "open": 67.4153
+      },
+      {
+        "close": 70.5407,
+        "date": "2026-10-28",
+        "high": 73.4049,
+        "low": 69.6171,
+        "open": 73.4049
+      },
+      {
+        "close": 70.2515,
+        "date": "2026-10-29",
+        "high": 71.455,
+        "low": 67.8258,
+        "open": 68.5815
+      },
+      {
+        "close": 62.8812,
+        "date": "2026-10-30",
+        "high": 67.0795,
+        "low": 61.1552,
+        "open": 66.9116
+      },
+      {
+        "close": 63.4316,
+        "date": "2026-11-02",
+        "high": 65.6147,
+        "low": 62.8345,
+        "open": 63.9261
+      },
+      {
+        "close": 64.4485,
+        "date": "2026-11-03",
+        "high": 66.2958,
+        "low": 64.0194,
+        "open": 65.3069
+      },
+      {
+        "close": 54.3446,
+        "date": "2026-11-04",
+        "high": 63.0771,
+        "low": 51.0606,
+        "open": 63.0771
+      },
+      {
+        "close": 50.7714,
+        "date": "2026-11-05",
+        "high": 53.0292,
+        "low": 49.5679,
+        "open": 51.8816
+      },
+      {
+        "close": 53.3557,
+        "date": "2026-11-06",
+        "high": 54.8391,
+        "low": 50.6595,
+        "open": 54.2513
+      },
+      {
+        "close": 58.6549,
+        "date": "2026-11-09",
+        "high": 59.4293,
+        "low": 53.4957,
+        "open": 54.5219
+      },
+      {
+        "close": 69.981,
+        "date": "2026-11-10",
+        "high": 74.8137,
+        "low": 63.1797,
+        "open": 66.8369
+      },
+      {
+        "close": 71.2125,
+        "date": "2026-11-11",
+        "high": 74.5711,
+        "low": 70.7833,
+        "open": 71.7909
+      },
+      {
+        "close": 73.5169,
+        "date": "2026-11-12",
+        "high": 76.1385,
+        "low": 68.5722,
+        "open": 69.6264
+      },
+      {
+        "close": 74.8697,
+        "date": "2026-11-13",
+        "high": 80.2248,
+        "low": 73.3676,
+        "open": 78.2563
+      },
+      {
+        "close": 72.9571,
+        "date": "2026-11-16",
+        "high": 76.6423,
+        "low": 71.2498,
+        "open": 73.5915
+      },
+      {
+        "close": 73.4329,
+        "date": "2026-11-17",
+        "high": 75.6813,
+        "low": 71.8376,
+        "open": 73.5262
+      },
+      {
+        "close": 74.4498,
+        "date": "2026-11-18",
+        "high": 74.9536,
+        "low": 71.2871,
+        "open": 73.5075
+      },
+      {
+        "close": 71.9122,
+        "date": "2026-11-19",
+        "high": 76.6329,
+        "low": 70.3262,
+        "open": 76.2971
+      },
+      {
+        "close": 70.1676,
+        "date": "2026-11-20",
+        "high": 71.5763,
+        "low": 68.9454,
+        "open": 70.0276
+      },
+      {
+        "close": 74.7857,
+        "date": "2026-11-23",
+        "high": 77.0341,
+        "low": 73.4422,
+        "open": 75.784
+      },
+      {
+        "close": 70.0183,
+        "date": "2026-11-24",
+        "high": 73.8527,
+        "low": 69.7477,
+        "open": 73.8061
+      },
+      {
+        "close": 70.747,
+        "date": "2026-11-25",
+        "high": 71.3729,
+        "low": 66.7112,
+        "open": 67.524
+      },
+      {
+        "close": 70.9058,
+        "date": "2026-11-27",
+        "high": 73.0264,
+        "low": 70.1958,
+        "open": 73.0264
+      },
+      {
+        "close": 74.5959,
+        "date": "2026-11-30",
+        "high": 74.8761,
+        "low": 72.0081,
+        "open": 72.5406
+      },
+      {
+        "close": 76.7445,
+        "date": "2026-12-01",
+        "high": 77.0715,
+        "low": 74.708,
+        "open": 75.7263
+      },
+      {
+        "close": 77.6507,
+        "date": "2026-12-02",
+        "high": 78.1645,
+        "low": 75.0256,
+        "open": 75.3432
+      },
+      {
+        "close": 78.9679,
+        "date": "2026-12-03",
+        "high": 80.7429,
+        "low": 77.2957,
+        "open": 77.7722
+      },
+      {
+        "close": 73.2787,
+        "date": "2026-12-04",
+        "high": 76.5764,
+        "low": 69.6913,
+        "open": 76.3522
+      },
+      {
+        "close": 76.1466,
+        "date": "2026-12-07",
+        "high": 79.407,
+        "low": 72.2884,
+        "open": 74.2689
+      },
+      {
+        "close": 80.799,
+        "date": "2026-12-08",
+        "high": 80.883,
+        "low": 77.0528,
+        "open": 77.987
+      },
+      {
+        "close": 84.0313,
+        "date": "2026-12-09",
+        "high": 86.8059,
+        "low": 82.2657,
+        "open": 83.5922
+      },
+      {
+        "close": 77.249,
+        "date": "2026-12-10",
+        "high": 83.6576,
+        "low": 76.7819,
+        "open": 82.7514
+      },
+      {
+        "close": 79.9862,
+        "date": "2026-12-11",
+        "high": 81.2287,
+        "low": 77.5199,
+        "open": 78.1832
+      },
+      {
+        "close": 76.8566,
+        "date": "2026-12-14",
+        "high": 81.2661,
+        "low": 76.6885,
+        "open": 80.3786
+      },
+      {
+        "close": 77.3611,
+        "date": "2026-12-15",
+        "high": 79.9955,
+        "low": 77.0808,
+        "open": 77.5386
+      },
+      {
+        "close": 79.3042,
+        "date": "2026-12-16",
+        "high": 80.4907,
+        "low": 76.0065,
+        "open": 79.3696
+      },
+      {
+        "close": 81.8079,
+        "date": "2026-12-17",
+        "high": 83.0317,
+        "low": 80.2478,
+        "open": 80.9951
+      },
+      {
+        "close": 82.8916,
+        "date": "2026-12-18",
+        "high": 83.8912,
+        "low": 80.3505,
+        "open": 80.4346
+      },
+      {
+        "close": 83.4614,
+        "date": "2026-12-21",
+        "high": 83.5081,
+        "low": 81.4436,
+        "open": 82.8542
+      },
+      {
+        "close": 81.7986,
+        "date": "2026-12-22",
+        "high": 82.7888,
+        "low": 80.9204,
+        "open": 81.0699
+      },
+      {
+        "close": 82.5739,
+        "date": "2026-12-23",
+        "high": 82.7608,
+        "low": 80.9858,
+        "open": 81.8079
+      },
+      {
+        "close": 81.5557,
+        "date": "2026-12-24",
+        "high": 82.9663,
+        "low": 81.3128,
+        "open": 82.5646
+      }
+    ],
+    "Check_Details": "\u2713 Trend (P 81.6 > SMA50 72.2) \u2713 RS (Trend: Up, Val: 9.31) \u2713 RSI (56.6) \u2713 Risc la intrare 4.2%",
+    "Checks_Passed": 4,
+    "Company_Name": "AAON, Inc.",
+    "Consensus": "Buy",
+    "Contract_ID": 265595,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": -1.0182,
+    "Data_Broker": null,
+    "Date": "2026-12-26 01:50",
+    "Days_To_Earnings": 65,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-25T23:50:11+00:00",
+    "Earnings_Msg": "Report in 65 days (2027-03-01)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "AAON",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Building Products...",
+    "Instrument_Metadata": {
+      "contract_id": 265595,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-25T23:50:11+00:00",
+        "source": "Yahoo",
+        "value": 4
+      },
+      "Consensus": {
+        "at": "2026-12-25T23:50:11+00:00",
+        "source": "Yahoo",
+        "value": "Buy"
+      },
+      "Target": {
+        "at": "2026-12-25T23:50:11+00:00",
+        "source": "Yahoo",
+        "value": 103.9298
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-25T23:50:11+00:00",
+    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-03-01",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 97,
+    "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 27.43,
+    "Plan_Version": 2,
+    "Price": 81.5557,
+    "Price_Native": 87.3,
+    "RR_Ratio": 8.36,
+    "RSI": 56.6,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 9.31,
+    "SMA_200": 88.01,
+    "SMA_50": 72.22,
+    "Sector": "Industrials",
+    "Security_Type": "STK",
+    "Smart_Entry": 82.1303,
+    "Smart_Entry_EUR": 76.7261,
+    "Smart_Reason": "Fib 0.618 Golden Pocket",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 73.4708,
+    "Strategy": "Range / Consolidation",
+    "Target": 103.9298,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:AAON",
+    "Ticker": "AAON",
+    "Trend": "Bearish Rally",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 269900,
+    "_cached_at": 1798242611.51722,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 73.4757,
+    "enhanced_stop_distance_pct": 9.91,
+    "liquidity_score": 50,
+    "momentum_score": 76.1,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 76.44,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 76.44,
+    "raw_stock_score_availability_adjusted": 79.38,
+    "relative_opportunity_score": 50.0,
+    "research_score": 85,
+    "risk_reward_score": 100.0,
+    "risk_score": 56.09,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 65.23
+  },
+  {
+    "ATR_14": 9.43,
+    "ATR_Native": 10.097,
+    "Analysts": 29,
+    "Avg_Volume": 7476558,
     "Chart_Dates": [
       "2026-08-19",
       "2026-08-20",
@@ -1168,779 +2012,7 @@
       "2026-12-23",
       "2026-12-24"
     ],
-    "Chart_OHLC": [
-      {
-        "date": "2026-08-19",
-        "open": 77.6714,
-        "high": 77.6714,
-        "low": 74.0003,
-        "close": 75.4631
-      },
-      {
-        "date": "2026-08-20",
-        "open": 75.0625,
-        "high": 76.0036,
-        "low": 74.0282,
-        "close": 75.3234
-      },
-      {
-        "date": "2026-08-21",
-        "open": 76.3949,
-        "high": 76.8235,
-        "low": 73.3574,
-        "close": 74.0189
-      },
-      {
-        "date": "2026-08-24",
-        "open": 73.7394,
-        "high": 73.8419,
-        "low": 69.2669,
-        "close": 70.9068
-      },
-      {
-        "date": "2026-08-25",
-        "open": 72.3324,
-        "high": 72.6027,
-        "low": 70.1149,
-        "close": 70.9907
-      },
-      {
-        "date": "2026-08-26",
-        "open": 71.8759,
-        "high": 74.9786,
-        "low": 71.7827,
-        "close": 74.3357
-      },
-      {
-        "date": "2026-08-27",
-        "open": 75.4725,
-        "high": 76.2365,
-        "low": 72.6306,
-        "close": 72.817
-      },
-      {
-        "date": "2026-08-28",
-        "open": 72.8542,
-        "high": 73.4226,
-        "low": 70.4037,
-        "close": 70.6925
-      },
-      {
-        "date": "2026-08-31",
-        "open": 70.3478,
-        "high": 71.4566,
-        "low": 69.239,
-        "close": 70.7857
-      },
-      {
-        "date": "2026-09-01",
-        "open": 69.9099,
-        "high": 71.0187,
-        "low": 68.9967,
-        "close": 70.208
-      },
-      {
-        "date": "2026-09-02",
-        "open": 69.8726,
-        "high": 70.2546,
-        "low": 68.7172,
-        "close": 69.5278
-      },
-      {
-        "date": "2026-09-03",
-        "open": 69.6024,
-        "high": 73.1337,
-        "low": 68.4843,
-        "close": 72.6586
-      },
-      {
-        "date": "2026-09-04",
-        "open": 72.7519,
-        "high": 75.9239,
-        "low": 72.4253,
-        "close": 74.0766
-      },
-      {
-        "date": "2026-09-08",
-        "open": 74.7484,
-        "high": 75.8586,
-        "low": 73.5822,
-        "close": 74.0766
-      },
-      {
-        "date": "2026-09-09",
-        "open": 73.265,
-        "high": 74.2539,
-        "low": 71.0539,
-        "close": 71.8562
-      },
-      {
-        "date": "2026-09-10",
-        "open": 70.8113,
-        "high": 72.0055,
-        "low": 69.7384,
-        "close": 71.3897
-      },
-      {
-        "date": "2026-09-11",
-        "open": 71.623,
-        "high": 75.8119,
-        "low": 71.623,
-        "close": 74.4498
-      },
-      {
-        "date": "2026-09-14",
-        "open": 70.3542,
-        "high": 71.539,
-        "low": 69.2813,
-        "close": 70.4754
-      },
-      {
-        "date": "2026-09-15",
-        "open": 71.455,
-        "high": 72.0335,
-        "low": 69.1133,
-        "close": 69.3372
-      },
-      {
-        "date": "2026-09-16",
-        "open": 69.6918,
-        "high": 71.7163,
-        "low": 69.4025,
-        "close": 70.4941
-      },
-      {
-        "date": "2026-09-17",
-        "open": 73.9274,
-        "high": 74.1513,
-        "low": 71.1658,
-        "close": 71.3058
-      },
-      {
-        "date": "2026-09-18",
-        "open": 71.6883,
-        "high": 72.0708,
-        "low": 70.4568,
-        "close": 71.6136
-      },
-      {
-        "date": "2026-09-21",
-        "open": 72.1174,
-        "high": 72.5373,
-        "low": 70.9419,
-        "close": 71.2778
-      },
-      {
-        "date": "2026-09-22",
-        "open": 71.9215,
-        "high": 74.5618,
-        "low": 71.4177,
-        "close": 73.9554
-      },
-      {
-        "date": "2026-09-23",
-        "open": 73.3863,
-        "high": 78.9094,
-        "low": 72.7985,
-        "close": 76.8382
-      },
-      {
-        "date": "2026-09-24",
-        "open": 75.0096,
-        "high": 79.0866,
-        "low": 74.6644,
-        "close": 78.6201
-      },
-      {
-        "date": "2026-09-25",
-        "open": 79.068,
-        "high": 83.966,
-        "low": 78.7881,
-        "close": 83.1263
-      },
-      {
-        "date": "2026-09-28",
-        "open": 82.6598,
-        "high": 85.3841,
-        "low": 77.1647,
-        "close": 79.6184
-      },
-      {
-        "date": "2026-09-29",
-        "open": 81.0272,
-        "high": 81.5589,
-        "low": 78.8347,
-        "close": 79.4038
-      },
-      {
-        "date": "2026-09-30",
-        "open": 79.4878,
-        "high": 79.4878,
-        "low": 76.5956,
-        "close": 77.2114
-      },
-      {
-        "date": "2026-10-01",
-        "open": 76.3157,
-        "high": 78.247,
-        "low": 75.5694,
-        "close": 76.7636
-      },
-      {
-        "date": "2026-10-02",
-        "open": 78.9467,
-        "high": 79.7677,
-        "low": 76.8568,
-        "close": 77.6872
-      },
-      {
-        "date": "2026-10-05",
-        "open": 77.4446,
-        "high": 79.7583,
-        "low": 75.7653,
-        "close": 78.6948
-      },
-      {
-        "date": "2026-10-06",
-        "open": 79.6184,
-        "high": 83.3222,
-        "low": 79.5344,
-        "close": 82.1654
-      },
-      {
-        "date": "2026-10-07",
-        "open": 80.5607,
-        "high": 81.6896,
-        "low": 78.3216,
-        "close": 81.2884
-      },
-      {
-        "date": "2026-10-08",
-        "open": 80.4394,
-        "high": 82.1654,
-        "low": 78.5921,
-        "close": 80.1875
-      },
-      {
-        "date": "2026-10-09",
-        "open": 81.2231,
-        "high": 82.1001,
-        "low": 79.3105,
-        "close": 80.3834
-      },
-      {
-        "date": "2026-10-12",
-        "open": 79.4411,
-        "high": 81.1578,
-        "low": 79.0026,
-        "close": 79.0866
-      },
-      {
-        "date": "2026-10-13",
-        "open": 78.2843,
-        "high": 80.7473,
-        "low": 76.8755,
-        "close": 80.4114
-      },
-      {
-        "date": "2026-10-14",
-        "open": 77.9018,
-        "high": 79.8796,
-        "low": 74.6551,
-        "close": 75.1309
-      },
-      {
-        "date": "2026-10-15",
-        "open": 73.0131,
-        "high": 73.7035,
-        "low": 69.1973,
-        "close": 72.1174
-      },
-      {
-        "date": "2026-10-16",
-        "open": 71.9962,
-        "high": 72.9105,
-        "low": 68.7122,
-        "close": 68.7868
-      },
-      {
-        "date": "2026-10-19",
-        "open": 70.9139,
-        "high": 71.3058,
-        "low": 68.7122,
-        "close": 70.2888
-      },
-      {
-        "date": "2026-10-20",
-        "open": 68.9454,
-        "high": 71.3151,
-        "low": 67.0888,
-        "close": 68.964
-      },
-      {
-        "date": "2026-10-21",
-        "open": 70.3542,
-        "high": 70.634,
-        "low": 68.1057,
-        "close": 70.1862
-      },
-      {
-        "date": "2026-10-22",
-        "open": 68.0871,
-        "high": 68.171,
-        "low": 63.8235,
-        "close": 64.9523
-      },
-      {
-        "date": "2026-10-23",
-        "open": 64.262,
-        "high": 65.6241,
-        "low": 61.9389,
-        "close": 64.234
-      },
-      {
-        "date": "2026-10-26",
-        "open": 64.4859,
-        "high": 66.4078,
-        "low": 64.2526,
-        "close": 66.0532
-      },
-      {
-        "date": "2026-10-27",
-        "open": 67.4153,
-        "high": 70.9419,
-        "low": 66.2025,
-        "close": 70.746
-      },
-      {
-        "date": "2026-10-28",
-        "open": 73.4049,
-        "high": 73.4049,
-        "low": 69.6171,
-        "close": 70.5407
-      },
-      {
-        "date": "2026-10-29",
-        "open": 68.5815,
-        "high": 71.455,
-        "low": 67.8258,
-        "close": 70.2515
-      },
-      {
-        "date": "2026-10-30",
-        "open": 66.9116,
-        "high": 67.0795,
-        "low": 61.1552,
-        "close": 62.8812
-      },
-      {
-        "date": "2026-11-02",
-        "open": 63.9261,
-        "high": 65.6147,
-        "low": 62.8345,
-        "close": 63.4316
-      },
-      {
-        "date": "2026-11-03",
-        "open": 65.3069,
-        "high": 66.2958,
-        "low": 64.0194,
-        "close": 64.4485
-      },
-      {
-        "date": "2026-11-04",
-        "open": 63.0771,
-        "high": 63.0771,
-        "low": 51.0606,
-        "close": 54.3446
-      },
-      {
-        "date": "2026-11-05",
-        "open": 51.8816,
-        "high": 53.0292,
-        "low": 49.5679,
-        "close": 50.7714
-      },
-      {
-        "date": "2026-11-06",
-        "open": 54.2513,
-        "high": 54.8391,
-        "low": 50.6595,
-        "close": 53.3557
-      },
-      {
-        "date": "2026-11-09",
-        "open": 54.5219,
-        "high": 59.4293,
-        "low": 53.4957,
-        "close": 58.6549
-      },
-      {
-        "date": "2026-11-10",
-        "open": 66.8369,
-        "high": 74.8137,
-        "low": 63.1797,
-        "close": 69.981
-      },
-      {
-        "date": "2026-11-11",
-        "open": 71.7909,
-        "high": 74.5711,
-        "low": 70.7833,
-        "close": 71.2125
-      },
-      {
-        "date": "2026-11-12",
-        "open": 69.6264,
-        "high": 76.1385,
-        "low": 68.5722,
-        "close": 73.5169
-      },
-      {
-        "date": "2026-11-13",
-        "open": 78.2563,
-        "high": 80.2248,
-        "low": 73.3676,
-        "close": 74.8697
-      },
-      {
-        "date": "2026-11-16",
-        "open": 73.5915,
-        "high": 76.6423,
-        "low": 71.2498,
-        "close": 72.9571
-      },
-      {
-        "date": "2026-11-17",
-        "open": 73.5262,
-        "high": 75.6813,
-        "low": 71.8376,
-        "close": 73.4329
-      },
-      {
-        "date": "2026-11-18",
-        "open": 73.5075,
-        "high": 74.9536,
-        "low": 71.2871,
-        "close": 74.4498
-      },
-      {
-        "date": "2026-11-19",
-        "open": 76.2971,
-        "high": 76.6329,
-        "low": 70.3262,
-        "close": 71.9122
-      },
-      {
-        "date": "2026-11-20",
-        "open": 70.0276,
-        "high": 71.5763,
-        "low": 68.9454,
-        "close": 70.1676
-      },
-      {
-        "date": "2026-11-23",
-        "open": 75.784,
-        "high": 77.0341,
-        "low": 73.4422,
-        "close": 74.7857
-      },
-      {
-        "date": "2026-11-24",
-        "open": 73.8061,
-        "high": 73.8527,
-        "low": 69.7477,
-        "close": 70.0183
-      },
-      {
-        "date": "2026-11-25",
-        "open": 67.524,
-        "high": 71.3729,
-        "low": 66.7112,
-        "close": 70.747
-      },
-      {
-        "date": "2026-11-27",
-        "open": 73.0264,
-        "high": 73.0264,
-        "low": 70.1958,
-        "close": 70.9058
-      },
-      {
-        "date": "2026-11-30",
-        "open": 72.5406,
-        "high": 74.8761,
-        "low": 72.0081,
-        "close": 74.5959
-      },
-      {
-        "date": "2026-12-01",
-        "open": 75.7263,
-        "high": 77.0715,
-        "low": 74.708,
-        "close": 76.7445
-      },
-      {
-        "date": "2026-12-02",
-        "open": 75.3432,
-        "high": 78.1645,
-        "low": 75.0256,
-        "close": 77.6507
-      },
-      {
-        "date": "2026-12-03",
-        "open": 77.7722,
-        "high": 80.7429,
-        "low": 77.2957,
-        "close": 78.9679
-      },
-      {
-        "date": "2026-12-04",
-        "open": 76.3522,
-        "high": 76.5764,
-        "low": 69.6913,
-        "close": 73.2787
-      },
-      {
-        "date": "2026-12-07",
-        "open": 74.2689,
-        "high": 79.407,
-        "low": 72.2884,
-        "close": 76.1466
-      },
-      {
-        "date": "2026-12-08",
-        "open": 77.987,
-        "high": 80.883,
-        "low": 77.0528,
-        "close": 80.799
-      },
-      {
-        "date": "2026-12-09",
-        "open": 83.5922,
-        "high": 86.8059,
-        "low": 82.2657,
-        "close": 84.0313
-      },
-      {
-        "date": "2026-12-10",
-        "open": 82.7514,
-        "high": 83.6576,
-        "low": 76.7819,
-        "close": 77.249
-      },
-      {
-        "date": "2026-12-11",
-        "open": 78.1832,
-        "high": 81.2287,
-        "low": 77.5199,
-        "close": 79.9862
-      },
-      {
-        "date": "2026-12-14",
-        "open": 80.3786,
-        "high": 81.2661,
-        "low": 76.6885,
-        "close": 76.8566
-      },
-      {
-        "date": "2026-12-15",
-        "open": 77.5386,
-        "high": 79.9955,
-        "low": 77.0808,
-        "close": 77.3611
-      },
-      {
-        "date": "2026-12-16",
-        "open": 79.3696,
-        "high": 80.4907,
-        "low": 76.0065,
-        "close": 79.3042
-      },
-      {
-        "date": "2026-12-17",
-        "open": 80.9951,
-        "high": 83.0317,
-        "low": 80.2478,
-        "close": 81.8079
-      },
-      {
-        "date": "2026-12-18",
-        "open": 80.4346,
-        "high": 83.8912,
-        "low": 80.3505,
-        "close": 82.8916
-      },
-      {
-        "date": "2026-12-21",
-        "open": 82.8542,
-        "high": 83.5081,
-        "low": 81.4436,
-        "close": 83.4614
-      },
-      {
-        "date": "2026-12-22",
-        "open": 81.0699,
-        "high": 82.7888,
-        "low": 80.9204,
-        "close": 81.7986
-      },
-      {
-        "date": "2026-12-23",
-        "open": 81.8079,
-        "high": 82.7608,
-        "low": 80.9858,
-        "close": 82.5739
-      },
-      {
-        "date": "2026-12-24",
-        "open": 82.5646,
-        "high": 82.9663,
-        "low": 81.3128,
-        "close": 81.5557
-      }
-    ],
     "Chart_EUR_Per_Native": 0.9342000228076177,
-    "Daily_Change": -1.0182,
-    "RS_vs_SPX": 9.31,
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 82.1303,
-    "Smart_Entry_EUR": 76.7261,
-    "Smart_Type": "LIMIT",
-    "Smart_Reason": "Fib 0.618 Golden Pocket",
-    "Strategy": "Range / Consolidation",
-    "RR_Ratio": 8.36,
-    "Volume": 269900,
-    "Avg_Volume": 1233582,
-    "Earnings_Msg": "Report in 65 days (2027-03-01)",
-    "Earnings_Danger": false,
-    "Earnings_Status": "CLEAR",
-    "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-03-01",
-    "Days_To_Earnings": 65,
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-25T23:50:11+00:00",
-    "Check_Details": "\u2713 Trend (P 81.6 > SMA50 72.2) \u2713 RS (Trend: Up, Val: 9.31) \u2713 RSI (56.6) \u2713 Risc la intrare 4.2%",
-    "Date": "2026-12-26 01:50",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-25T23:50:11+00:00",
-    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Market": "SUA",
-    "Country": "US",
-    "Exchange": "NASDAQ",
-    "Security_Type": "STK",
-    "Contract_ID": 265595,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": true,
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 265595,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "technical_score": 100.0,
-    "momentum_score": 76.1,
-    "research_score": 85,
-    "volatility_score": 65.23,
-    "liquidity_score": 50,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 100.0,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 76.44,
-    "raw_stock_score_availability_adjusted": 79.38,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 76.44,
-    "risk_score": 56.09,
-    "volatility_regime": "elevated",
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 73.4757,
-    "enhanced_stop_distance_pct": 9.91,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "value": 4,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:50:11+00:00"
-      },
-      "Consensus": {
-        "value": "Buy",
-        "source": "Yahoo",
-        "at": "2026-12-25T23:50:11+00:00"
-      },
-      "Target": {
-        "value": 103.9298,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:50:11+00:00"
-      }
-    },
-    "_cached_at": 1798242611.51722,
-    "Options_Collection_Eligible": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Collection_Rank": 97,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
-  },
-  {
-    "Ticker": "ANET",
-    "Plan_Version": 2,
-    "History_Ticker": "ANET",
-    "Currency": "USD",
-    "Price": 219.1073,
-    "Price_Native": 234.54,
-    "Target": 233.2199,
-    "Target_Source": "Yahoo",
-    "Pct_To_Target": 6.44,
-    "Consensus": "Strong Buy",
-    "Analysts": 29,
-    "Company_Name": "Arista Networks, Inc.",
-    "Industry": "Computer Hardware",
-    "Sector": "Technology",
-    "Trend": "Strong Bullish",
-    "RSI": 69.44,
-    "RSI_Status": "Neutral",
-    "ATR_14": 9.43,
-    "ATR_Native": 10.097,
-    "Finviz_Status": "not_needed",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 200.242,
-    "SMA_50": 176.89,
-    "SMA_200": 164.25,
-    "VIX_Tag": "Normal",
     "Chart_History": [
       174.1816,
       171.6593,
@@ -2033,6 +2105,780 @@
       216.5756,
       219.1073
     ],
+    "Chart_OHLC": [
+      {
+        "close": 174.1816,
+        "date": "2026-08-19",
+        "high": 182.6361,
+        "low": 172.3692,
+        "open": 182.2064
+      },
+      {
+        "close": 171.6593,
+        "date": "2026-08-20",
+        "high": 174.957,
+        "low": 170.7998,
+        "open": 173.1166
+      },
+      {
+        "close": 176.2368,
+        "date": "2026-08-21",
+        "high": 177.9091,
+        "low": 171.5098,
+        "open": 171.6779
+      },
+      {
+        "close": 175.7697,
+        "date": "2026-08-24",
+        "high": 177.7316,
+        "low": 173.7612,
+        "open": 173.7612
+      },
+      {
+        "close": 178.3762,
+        "date": "2026-08-25",
+        "high": 180.4407,
+        "low": 175.6857,
+        "open": 179.684
+      },
+      {
+        "close": 188.942,
+        "date": "2026-08-26",
+        "high": 189.9789,
+        "low": 178.3435,
+        "open": 178.3435
+      },
+      {
+        "close": 187.8583,
+        "date": "2026-08-27",
+        "high": 192.5667,
+        "low": 186.1067,
+        "open": 192.3518
+      },
+      {
+        "close": 182.524,
+        "date": "2026-08-28",
+        "high": 186.9334,
+        "low": 181.8047,
+        "open": 186.84
+      },
+      {
+        "close": 182.8136,
+        "date": "2026-08-31",
+        "high": 184.9623,
+        "low": 181.1507,
+        "open": 182.6361
+      },
+      {
+        "close": 176.8067,
+        "date": "2026-09-01",
+        "high": 183.5703,
+        "low": 176.1528,
+        "open": 182.8883
+      },
+      {
+        "close": 173.8546,
+        "date": "2026-09-02",
+        "high": 177.3952,
+        "low": 171.9675,
+        "open": 175.6296
+      },
+      {
+        "close": 178.8433,
+        "date": "2026-09-03",
+        "high": 179.3664,
+        "low": 169.3424,
+        "open": 173.0606
+      },
+      {
+        "close": 181.0293,
+        "date": "2026-09-04",
+        "high": 184.1308,
+        "low": 178.0212,
+        "open": 180.1325
+      },
+      {
+        "close": 182.1316,
+        "date": "2026-09-08",
+        "high": 187.4706,
+        "low": 181.9074,
+        "open": 183.8693
+      },
+      {
+        "close": 180.2352,
+        "date": "2026-09-09",
+        "high": 184.0,
+        "low": 179.4131,
+        "open": 182.0335
+      },
+      {
+        "close": 176.5545,
+        "date": "2026-09-10",
+        "high": 180.338,
+        "low": 175.5296,
+        "open": 176.8908
+      },
+      {
+        "close": 186.457,
+        "date": "2026-09-11",
+        "high": 187.0736,
+        "low": 179.4645,
+        "open": 179.5813
+      },
+      {
+        "close": 175.4521,
+        "date": "2026-09-14",
+        "high": 178.5303,
+        "low": 173.864,
+        "open": 177.3299
+      },
+      {
+        "close": 180.1511,
+        "date": "2026-09-15",
+        "high": 181.8757,
+        "low": 178.3014,
+        "open": 179.259
+      },
+      {
+        "close": 184.5419,
+        "date": "2026-09-16",
+        "high": 187.0736,
+        "low": 182.2437,
+        "open": 184.4485
+      },
+      {
+        "close": 186.4009,
+        "date": "2026-09-17",
+        "high": 191.4297,
+        "low": 180.2819,
+        "open": 189.7454
+      },
+      {
+        "close": 186.2701,
+        "date": "2026-09-18",
+        "high": 189.2502,
+        "low": 183.9346,
+        "open": 189.0354
+      },
+      {
+        "close": 191.9034,
+        "date": "2026-09-21",
+        "high": 192.3985,
+        "low": 187.536,
+        "open": 190.0817
+      },
+      {
+        "close": 191.6885,
+        "date": "2026-09-22",
+        "high": 194.5565,
+        "low": 189.8855,
+        "open": 190.9038
+      },
+      {
+        "close": 190.0817,
+        "date": "2026-09-23",
+        "high": 192.8936,
+        "low": 187.5407,
+        "open": 191.9361
+      },
+      {
+        "close": 192.1649,
+        "date": "2026-09-24",
+        "high": 192.9497,
+        "low": 185.6788,
+        "open": 186.7559
+      },
+      {
+        "close": 192.959,
+        "date": "2026-09-25",
+        "high": 198.0504,
+        "low": 192.0015,
+        "open": 195.1123
+      },
+      {
+        "close": 191.4363,
+        "date": "2026-09-28",
+        "high": 194.6406,
+        "low": 190.1284,
+        "open": 192.0622
+      },
+      {
+        "close": 189.5118,
+        "date": "2026-09-29",
+        "high": 193.8278,
+        "low": 188.1012,
+        "open": 193.4728
+      },
+      {
+        "close": 190.1938,
+        "date": "2026-09-30",
+        "high": 193.7811,
+        "low": 189.7267,
+        "open": 190.801
+      },
+      {
+        "close": 191.0346,
+        "date": "2026-10-01",
+        "high": 192.7722,
+        "low": 187.5603,
+        "open": 191.2261
+      },
+      {
+        "close": 193.7064,
+        "date": "2026-10-02",
+        "high": 194.904,
+        "low": 191.1934,
+        "open": 194.5565
+      },
+      {
+        "close": 193.286,
+        "date": "2026-10-05",
+        "high": 195.1637,
+        "low": 191.0439,
+        "open": 194.0894
+      },
+      {
+        "close": 201.1893,
+        "date": "2026-10-06",
+        "high": 201.8526,
+        "low": 193.5662,
+        "open": 194.3136
+      },
+      {
+        "close": 201.6284,
+        "date": "2026-10-07",
+        "high": 203.0185,
+        "low": 195.3693,
+        "open": 197.3965
+      },
+      {
+        "close": 197.0882,
+        "date": "2026-10-08",
+        "high": 203.0204,
+        "low": 195.7242,
+        "open": 199.447
+      },
+      {
+        "close": 202.4785,
+        "date": "2026-10-09",
+        "high": 203.1044,
+        "low": 199.5928,
+        "open": 201.208
+      },
+      {
+        "close": 197.0041,
+        "date": "2026-10-12",
+        "high": 202.2403,
+        "low": 196.3502,
+        "open": 200.6662
+      },
+      {
+        "close": 191.0626,
+        "date": "2026-10-13",
+        "high": 191.6978,
+        "low": 184.5979,
+        "open": 191.4923
+      },
+      {
+        "close": 182.5614,
+        "date": "2026-10-14",
+        "high": 190.2779,
+        "low": 180.5809,
+        "open": 187.2417
+      },
+      {
+        "close": 173.3688,
+        "date": "2026-10-15",
+        "high": 176.2462,
+        "low": 166.7276,
+        "open": 175.6016
+      },
+      {
+        "close": 165.3347,
+        "date": "2026-10-16",
+        "high": 172.5467,
+        "low": 165.1385,
+        "open": 171.9255
+      },
+      {
+        "close": 170.9119,
+        "date": "2026-10-19",
+        "high": 173.6771,
+        "low": 167.1564,
+        "open": 170.8372
+      },
+      {
+        "close": 169.2677,
+        "date": "2026-10-20",
+        "high": 171.2669,
+        "low": 165.6897,
+        "open": 169.0902
+      },
+      {
+        "close": 172.2011,
+        "date": "2026-10-21",
+        "high": 176.5545,
+        "low": 169.3238,
+        "open": 175.0784
+      },
+      {
+        "close": 159.8136,
+        "date": "2026-10-22",
+        "high": 166.9602,
+        "low": 158.6926,
+        "open": 166.7547
+      },
+      {
+        "close": 161.0281,
+        "date": "2026-10-23",
+        "high": 164.3071,
+        "low": 157.1745,
+        "open": 157.9359
+      },
+      {
+        "close": 165.5776,
+        "date": "2026-10-26",
+        "high": 167.745,
+        "low": 161.3242,
+        "open": 162.747
+      },
+      {
+        "close": 174.6954,
+        "date": "2026-10-27",
+        "high": 176.816,
+        "low": 168.156,
+        "open": 168.7165
+      },
+      {
+        "close": 174.4338,
+        "date": "2026-10-28",
+        "high": 178.535,
+        "low": 172.6121,
+        "open": 177.6568
+      },
+      {
+        "close": 172.0983,
+        "date": "2026-10-29",
+        "high": 175.0457,
+        "low": 170.6316,
+        "open": 171.4257
+      },
+      {
+        "close": 157.749,
+        "date": "2026-10-30",
+        "high": 163.4757,
+        "low": 155.8806,
+        "open": 162.1491
+      },
+      {
+        "close": 153.3396,
+        "date": "2026-11-02",
+        "high": 159.7482,
+        "low": 152.5082,
+        "open": 159.3745
+      },
+      {
+        "close": 158.7299,
+        "date": "2026-11-03",
+        "high": 160.5329,
+        "low": 154.3439,
+        "open": 154.7035
+      },
+      {
+        "close": 166.736,
+        "date": "2026-11-04",
+        "high": 176.1247,
+        "low": 165.0358,
+        "open": 167.2218
+      },
+      {
+        "close": 148.6873,
+        "date": "2026-11-05",
+        "high": 160.4489,
+        "low": 147.9259,
+        "open": 156.3384
+      },
+      {
+        "close": 159.5614,
+        "date": "2026-11-06",
+        "high": 162.1771,
+        "low": 156.0114,
+        "open": 161.4298
+      },
+      {
+        "close": 173.92,
+        "date": "2026-11-09",
+        "high": 175.8164,
+        "low": 164.6528,
+        "open": 164.9891
+      },
+      {
+        "close": 172.8457,
+        "date": "2026-11-10",
+        "high": 179.3104,
+        "low": 169.3798,
+        "open": 173.7612
+      },
+      {
+        "close": 183.7385,
+        "date": "2026-11-11",
+        "high": 186.3355,
+        "low": 181.1227,
+        "open": 182.0149
+      },
+      {
+        "close": 193.0338,
+        "date": "2026-11-12",
+        "high": 193.5382,
+        "low": 178.2641,
+        "open": 180.4361
+      },
+      {
+        "close": 184.3083,
+        "date": "2026-11-13",
+        "high": 198.1952,
+        "low": 182.4119,
+        "open": 191.4176
+      },
+      {
+        "close": 174.7141,
+        "date": "2026-11-16",
+        "high": 178.5069,
+        "low": 172.3039,
+        "open": 176.5078
+      },
+      {
+        "close": 174.1536,
+        "date": "2026-11-17",
+        "high": 179.0208,
+        "low": 171.0707,
+        "open": 177.4139
+      },
+      {
+        "close": 181.1788,
+        "date": "2026-11-18",
+        "high": 182.3839,
+        "low": 170.4214,
+        "open": 176.7693
+      },
+      {
+        "close": 177.115,
+        "date": "2026-11-19",
+        "high": 187.2324,
+        "low": 177.087,
+        "open": 184.6633
+      },
+      {
+        "close": 156.5906,
+        "date": "2026-11-20",
+        "high": 173.5931,
+        "low": 154.526,
+        "open": 172.9111
+      },
+      {
+        "close": 166.5772,
+        "date": "2026-11-23",
+        "high": 175.1438,
+        "low": 165.3627,
+        "open": 173.9714
+      },
+      {
+        "close": 157.4688,
+        "date": "2026-11-24",
+        "high": 163.8727,
+        "low": 154.0496,
+        "open": 161.9669
+      },
+      {
+        "close": 153.1995,
+        "date": "2026-11-25",
+        "high": 154.143,
+        "low": 144.3432,
+        "open": 149.3599
+      },
+      {
+        "close": 163.2328,
+        "date": "2026-11-27",
+        "high": 163.5691,
+        "low": 155.8806,
+        "open": 158.9355
+      },
+      {
+        "close": 170.1459,
+        "date": "2026-11-30",
+        "high": 172.6308,
+        "low": 166.8799,
+        "open": 166.9602
+      },
+      {
+        "close": 182.8323,
+        "date": "2026-12-01",
+        "high": 184.5606,
+        "low": 172.514,
+        "open": 175.1625
+      },
+      {
+        "close": 185.7937,
+        "date": "2026-12-02",
+        "high": 186.4757,
+        "low": 181.1134,
+        "open": 181.6739
+      },
+      {
+        "close": 187.9143,
+        "date": "2026-12-03",
+        "high": 191.1934,
+        "low": 179.8428,
+        "open": 188.2226
+      },
+      {
+        "close": 183.1499,
+        "date": "2026-12-04",
+        "high": 184.3924,
+        "low": 177.7549,
+        "open": 181.2815
+      },
+      {
+        "close": 178.619,
+        "date": "2026-12-07",
+        "high": 181.8887,
+        "low": 174.0602,
+        "open": 175.0784
+      },
+      {
+        "close": 180.8798,
+        "date": "2026-12-08",
+        "high": 185.5508,
+        "low": 177.6848,
+        "open": 180.2913
+      },
+      {
+        "close": 182.169,
+        "date": "2026-12-09",
+        "high": 183.4862,
+        "low": 178.4322,
+        "open": 179.7214
+      },
+      {
+        "close": 175.695,
+        "date": "2026-12-10",
+        "high": 188.4749,
+        "low": 175.312,
+        "open": 180.5342
+      },
+      {
+        "close": 177.087,
+        "date": "2026-12-11",
+        "high": 179.3664,
+        "low": 172.444,
+        "open": 175.0037
+      },
+      {
+        "close": 176.7787,
+        "date": "2026-12-14",
+        "high": 190.6235,
+        "low": 176.4143,
+        "open": 177.9277
+      },
+      {
+        "close": 177.9464,
+        "date": "2026-12-15",
+        "high": 183.3536,
+        "low": 175.1999,
+        "open": 179.4225
+      },
+      {
+        "close": 190.6796,
+        "date": "2026-12-16",
+        "high": 192.6507,
+        "low": 181.6552,
+        "open": 185.1958
+      },
+      {
+        "close": 205.2157,
+        "date": "2026-12-17",
+        "high": 205.496,
+        "low": 194.9003,
+        "open": 197.1162
+      },
+      {
+        "close": 211.316,
+        "date": "2026-12-18",
+        "high": 214.5671,
+        "low": 203.1044,
+        "open": 203.1044
+      },
+      {
+        "close": 215.4919,
+        "date": "2026-12-21",
+        "high": 216.5756,
+        "low": 211.7925,
+        "open": 215.2303
+      },
+      {
+        "close": 211.4095,
+        "date": "2026-12-22",
+        "high": 211.8158,
+        "low": 206.5516,
+        "open": 208.3173
+      },
+      {
+        "close": 216.5756,
+        "date": "2026-12-23",
+        "high": 217.0987,
+        "low": 209.1487,
+        "open": 209.3075
+      },
+      {
+        "close": 219.1073,
+        "date": "2026-12-24",
+        "high": 220.6861,
+        "low": 216.2206,
+        "open": 216.5849
+      }
+    ],
+    "Check_Details": "\u2713 Trend (P 219.1 > SMA50 176.9) \u2713 RS (Trend: Up, Val: 17.77) \u2713 RSI (69.4) \u2713 Risc la intrare 9.3%",
+    "Checks_Passed": 4,
+    "Company_Name": "Arista Networks, Inc.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 740948854,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": 2.5317,
+    "Data_Broker": null,
+    "Date": "2026-12-26 01:51",
+    "Days_To_Earnings": 45,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-25T23:51:25+00:00",
+    "Earnings_Msg": "Report in 45 days (2027-02-09)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NYSE",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "ANET",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Computer Hardware",
+    "Instrument_Metadata": {
+      "contract_id": 740948854,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK",
+        "WAR"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-25T23:51:25+00:00",
+        "source": "Yahoo",
+        "value": 29
+      },
+      "Consensus": {
+        "at": "2026-12-25T23:51:25+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-25T23:51:25+00:00",
+        "source": "Yahoo",
+        "value": 233.2199
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-25T23:51:24+00:00",
+    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-09",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 87,
+    "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 6.44,
+    "Plan_Version": 2,
+    "Price": 219.1073,
+    "Price_Native": 234.54,
+    "RR_Ratio": 0.61,
+    "RSI": 69.44,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 17.77,
+    "SMA_200": 164.25,
+    "SMA_50": 176.89,
+    "Sector": "Technology",
+    "Security_Type": "STK",
+    "Smart_Entry": 236.23,
+    "Smart_Entry_EUR": 220.6861,
+    "Smart_Reason": "Breakout (Near Highs)",
+    "Smart_Type": "STOP",
+    "Stop_Loss": 200.242,
+    "Strategy": "Breakout",
+    "Target": 233.2199,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:ANET",
+    "Ticker": "ANET",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 3493700,
+    "_cached_at": 1798242685.3815277,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 200.2473,
+    "enhanced_stop_distance_pct": 8.61,
+    "liquidity_score": 50,
+    "momentum_score": 78.35,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 70.13,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 70.13,
+    "raw_stock_score_availability_adjusted": 72.36,
+    "relative_opportunity_score": 50.0,
+    "research_score": 100.0,
+    "risk_reward_score": 15.25,
+    "risk_score": 57.39,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 68.48
+  },
+  {
+    "ATR_14": 20.14,
+    "ATR_Native": 21.555719,
+    "Analysts": 20,
+    "Avg_Volume": 1410092,
     "Chart_Dates": [
       "2026-08-19",
       "2026-08-20",
@@ -2125,780 +2971,7 @@
       "2026-12-23",
       "2026-12-24"
     ],
-    "Chart_OHLC": [
-      {
-        "date": "2026-08-19",
-        "open": 182.2064,
-        "high": 182.6361,
-        "low": 172.3692,
-        "close": 174.1816
-      },
-      {
-        "date": "2026-08-20",
-        "open": 173.1166,
-        "high": 174.957,
-        "low": 170.7998,
-        "close": 171.6593
-      },
-      {
-        "date": "2026-08-21",
-        "open": 171.6779,
-        "high": 177.9091,
-        "low": 171.5098,
-        "close": 176.2368
-      },
-      {
-        "date": "2026-08-24",
-        "open": 173.7612,
-        "high": 177.7316,
-        "low": 173.7612,
-        "close": 175.7697
-      },
-      {
-        "date": "2026-08-25",
-        "open": 179.684,
-        "high": 180.4407,
-        "low": 175.6857,
-        "close": 178.3762
-      },
-      {
-        "date": "2026-08-26",
-        "open": 178.3435,
-        "high": 189.9789,
-        "low": 178.3435,
-        "close": 188.942
-      },
-      {
-        "date": "2026-08-27",
-        "open": 192.3518,
-        "high": 192.5667,
-        "low": 186.1067,
-        "close": 187.8583
-      },
-      {
-        "date": "2026-08-28",
-        "open": 186.84,
-        "high": 186.9334,
-        "low": 181.8047,
-        "close": 182.524
-      },
-      {
-        "date": "2026-08-31",
-        "open": 182.6361,
-        "high": 184.9623,
-        "low": 181.1507,
-        "close": 182.8136
-      },
-      {
-        "date": "2026-09-01",
-        "open": 182.8883,
-        "high": 183.5703,
-        "low": 176.1528,
-        "close": 176.8067
-      },
-      {
-        "date": "2026-09-02",
-        "open": 175.6296,
-        "high": 177.3952,
-        "low": 171.9675,
-        "close": 173.8546
-      },
-      {
-        "date": "2026-09-03",
-        "open": 173.0606,
-        "high": 179.3664,
-        "low": 169.3424,
-        "close": 178.8433
-      },
-      {
-        "date": "2026-09-04",
-        "open": 180.1325,
-        "high": 184.1308,
-        "low": 178.0212,
-        "close": 181.0293
-      },
-      {
-        "date": "2026-09-08",
-        "open": 183.8693,
-        "high": 187.4706,
-        "low": 181.9074,
-        "close": 182.1316
-      },
-      {
-        "date": "2026-09-09",
-        "open": 182.0335,
-        "high": 184.0,
-        "low": 179.4131,
-        "close": 180.2352
-      },
-      {
-        "date": "2026-09-10",
-        "open": 176.8908,
-        "high": 180.338,
-        "low": 175.5296,
-        "close": 176.5545
-      },
-      {
-        "date": "2026-09-11",
-        "open": 179.5813,
-        "high": 187.0736,
-        "low": 179.4645,
-        "close": 186.457
-      },
-      {
-        "date": "2026-09-14",
-        "open": 177.3299,
-        "high": 178.5303,
-        "low": 173.864,
-        "close": 175.4521
-      },
-      {
-        "date": "2026-09-15",
-        "open": 179.259,
-        "high": 181.8757,
-        "low": 178.3014,
-        "close": 180.1511
-      },
-      {
-        "date": "2026-09-16",
-        "open": 184.4485,
-        "high": 187.0736,
-        "low": 182.2437,
-        "close": 184.5419
-      },
-      {
-        "date": "2026-09-17",
-        "open": 189.7454,
-        "high": 191.4297,
-        "low": 180.2819,
-        "close": 186.4009
-      },
-      {
-        "date": "2026-09-18",
-        "open": 189.0354,
-        "high": 189.2502,
-        "low": 183.9346,
-        "close": 186.2701
-      },
-      {
-        "date": "2026-09-21",
-        "open": 190.0817,
-        "high": 192.3985,
-        "low": 187.536,
-        "close": 191.9034
-      },
-      {
-        "date": "2026-09-22",
-        "open": 190.9038,
-        "high": 194.5565,
-        "low": 189.8855,
-        "close": 191.6885
-      },
-      {
-        "date": "2026-09-23",
-        "open": 191.9361,
-        "high": 192.8936,
-        "low": 187.5407,
-        "close": 190.0817
-      },
-      {
-        "date": "2026-09-24",
-        "open": 186.7559,
-        "high": 192.9497,
-        "low": 185.6788,
-        "close": 192.1649
-      },
-      {
-        "date": "2026-09-25",
-        "open": 195.1123,
-        "high": 198.0504,
-        "low": 192.0015,
-        "close": 192.959
-      },
-      {
-        "date": "2026-09-28",
-        "open": 192.0622,
-        "high": 194.6406,
-        "low": 190.1284,
-        "close": 191.4363
-      },
-      {
-        "date": "2026-09-29",
-        "open": 193.4728,
-        "high": 193.8278,
-        "low": 188.1012,
-        "close": 189.5118
-      },
-      {
-        "date": "2026-09-30",
-        "open": 190.801,
-        "high": 193.7811,
-        "low": 189.7267,
-        "close": 190.1938
-      },
-      {
-        "date": "2026-10-01",
-        "open": 191.2261,
-        "high": 192.7722,
-        "low": 187.5603,
-        "close": 191.0346
-      },
-      {
-        "date": "2026-10-02",
-        "open": 194.5565,
-        "high": 194.904,
-        "low": 191.1934,
-        "close": 193.7064
-      },
-      {
-        "date": "2026-10-05",
-        "open": 194.0894,
-        "high": 195.1637,
-        "low": 191.0439,
-        "close": 193.286
-      },
-      {
-        "date": "2026-10-06",
-        "open": 194.3136,
-        "high": 201.8526,
-        "low": 193.5662,
-        "close": 201.1893
-      },
-      {
-        "date": "2026-10-07",
-        "open": 197.3965,
-        "high": 203.0185,
-        "low": 195.3693,
-        "close": 201.6284
-      },
-      {
-        "date": "2026-10-08",
-        "open": 199.447,
-        "high": 203.0204,
-        "low": 195.7242,
-        "close": 197.0882
-      },
-      {
-        "date": "2026-10-09",
-        "open": 201.208,
-        "high": 203.1044,
-        "low": 199.5928,
-        "close": 202.4785
-      },
-      {
-        "date": "2026-10-12",
-        "open": 200.6662,
-        "high": 202.2403,
-        "low": 196.3502,
-        "close": 197.0041
-      },
-      {
-        "date": "2026-10-13",
-        "open": 191.4923,
-        "high": 191.6978,
-        "low": 184.5979,
-        "close": 191.0626
-      },
-      {
-        "date": "2026-10-14",
-        "open": 187.2417,
-        "high": 190.2779,
-        "low": 180.5809,
-        "close": 182.5614
-      },
-      {
-        "date": "2026-10-15",
-        "open": 175.6016,
-        "high": 176.2462,
-        "low": 166.7276,
-        "close": 173.3688
-      },
-      {
-        "date": "2026-10-16",
-        "open": 171.9255,
-        "high": 172.5467,
-        "low": 165.1385,
-        "close": 165.3347
-      },
-      {
-        "date": "2026-10-19",
-        "open": 170.8372,
-        "high": 173.6771,
-        "low": 167.1564,
-        "close": 170.9119
-      },
-      {
-        "date": "2026-10-20",
-        "open": 169.0902,
-        "high": 171.2669,
-        "low": 165.6897,
-        "close": 169.2677
-      },
-      {
-        "date": "2026-10-21",
-        "open": 175.0784,
-        "high": 176.5545,
-        "low": 169.3238,
-        "close": 172.2011
-      },
-      {
-        "date": "2026-10-22",
-        "open": 166.7547,
-        "high": 166.9602,
-        "low": 158.6926,
-        "close": 159.8136
-      },
-      {
-        "date": "2026-10-23",
-        "open": 157.9359,
-        "high": 164.3071,
-        "low": 157.1745,
-        "close": 161.0281
-      },
-      {
-        "date": "2026-10-26",
-        "open": 162.747,
-        "high": 167.745,
-        "low": 161.3242,
-        "close": 165.5776
-      },
-      {
-        "date": "2026-10-27",
-        "open": 168.7165,
-        "high": 176.816,
-        "low": 168.156,
-        "close": 174.6954
-      },
-      {
-        "date": "2026-10-28",
-        "open": 177.6568,
-        "high": 178.535,
-        "low": 172.6121,
-        "close": 174.4338
-      },
-      {
-        "date": "2026-10-29",
-        "open": 171.4257,
-        "high": 175.0457,
-        "low": 170.6316,
-        "close": 172.0983
-      },
-      {
-        "date": "2026-10-30",
-        "open": 162.1491,
-        "high": 163.4757,
-        "low": 155.8806,
-        "close": 157.749
-      },
-      {
-        "date": "2026-11-02",
-        "open": 159.3745,
-        "high": 159.7482,
-        "low": 152.5082,
-        "close": 153.3396
-      },
-      {
-        "date": "2026-11-03",
-        "open": 154.7035,
-        "high": 160.5329,
-        "low": 154.3439,
-        "close": 158.7299
-      },
-      {
-        "date": "2026-11-04",
-        "open": 167.2218,
-        "high": 176.1247,
-        "low": 165.0358,
-        "close": 166.736
-      },
-      {
-        "date": "2026-11-05",
-        "open": 156.3384,
-        "high": 160.4489,
-        "low": 147.9259,
-        "close": 148.6873
-      },
-      {
-        "date": "2026-11-06",
-        "open": 161.4298,
-        "high": 162.1771,
-        "low": 156.0114,
-        "close": 159.5614
-      },
-      {
-        "date": "2026-11-09",
-        "open": 164.9891,
-        "high": 175.8164,
-        "low": 164.6528,
-        "close": 173.92
-      },
-      {
-        "date": "2026-11-10",
-        "open": 173.7612,
-        "high": 179.3104,
-        "low": 169.3798,
-        "close": 172.8457
-      },
-      {
-        "date": "2026-11-11",
-        "open": 182.0149,
-        "high": 186.3355,
-        "low": 181.1227,
-        "close": 183.7385
-      },
-      {
-        "date": "2026-11-12",
-        "open": 180.4361,
-        "high": 193.5382,
-        "low": 178.2641,
-        "close": 193.0338
-      },
-      {
-        "date": "2026-11-13",
-        "open": 191.4176,
-        "high": 198.1952,
-        "low": 182.4119,
-        "close": 184.3083
-      },
-      {
-        "date": "2026-11-16",
-        "open": 176.5078,
-        "high": 178.5069,
-        "low": 172.3039,
-        "close": 174.7141
-      },
-      {
-        "date": "2026-11-17",
-        "open": 177.4139,
-        "high": 179.0208,
-        "low": 171.0707,
-        "close": 174.1536
-      },
-      {
-        "date": "2026-11-18",
-        "open": 176.7693,
-        "high": 182.3839,
-        "low": 170.4214,
-        "close": 181.1788
-      },
-      {
-        "date": "2026-11-19",
-        "open": 184.6633,
-        "high": 187.2324,
-        "low": 177.087,
-        "close": 177.115
-      },
-      {
-        "date": "2026-11-20",
-        "open": 172.9111,
-        "high": 173.5931,
-        "low": 154.526,
-        "close": 156.5906
-      },
-      {
-        "date": "2026-11-23",
-        "open": 173.9714,
-        "high": 175.1438,
-        "low": 165.3627,
-        "close": 166.5772
-      },
-      {
-        "date": "2026-11-24",
-        "open": 161.9669,
-        "high": 163.8727,
-        "low": 154.0496,
-        "close": 157.4688
-      },
-      {
-        "date": "2026-11-25",
-        "open": 149.3599,
-        "high": 154.143,
-        "low": 144.3432,
-        "close": 153.1995
-      },
-      {
-        "date": "2026-11-27",
-        "open": 158.9355,
-        "high": 163.5691,
-        "low": 155.8806,
-        "close": 163.2328
-      },
-      {
-        "date": "2026-11-30",
-        "open": 166.9602,
-        "high": 172.6308,
-        "low": 166.8799,
-        "close": 170.1459
-      },
-      {
-        "date": "2026-12-01",
-        "open": 175.1625,
-        "high": 184.5606,
-        "low": 172.514,
-        "close": 182.8323
-      },
-      {
-        "date": "2026-12-02",
-        "open": 181.6739,
-        "high": 186.4757,
-        "low": 181.1134,
-        "close": 185.7937
-      },
-      {
-        "date": "2026-12-03",
-        "open": 188.2226,
-        "high": 191.1934,
-        "low": 179.8428,
-        "close": 187.9143
-      },
-      {
-        "date": "2026-12-04",
-        "open": 181.2815,
-        "high": 184.3924,
-        "low": 177.7549,
-        "close": 183.1499
-      },
-      {
-        "date": "2026-12-07",
-        "open": 175.0784,
-        "high": 181.8887,
-        "low": 174.0602,
-        "close": 178.619
-      },
-      {
-        "date": "2026-12-08",
-        "open": 180.2913,
-        "high": 185.5508,
-        "low": 177.6848,
-        "close": 180.8798
-      },
-      {
-        "date": "2026-12-09",
-        "open": 179.7214,
-        "high": 183.4862,
-        "low": 178.4322,
-        "close": 182.169
-      },
-      {
-        "date": "2026-12-10",
-        "open": 180.5342,
-        "high": 188.4749,
-        "low": 175.312,
-        "close": 175.695
-      },
-      {
-        "date": "2026-12-11",
-        "open": 175.0037,
-        "high": 179.3664,
-        "low": 172.444,
-        "close": 177.087
-      },
-      {
-        "date": "2026-12-14",
-        "open": 177.9277,
-        "high": 190.6235,
-        "low": 176.4143,
-        "close": 176.7787
-      },
-      {
-        "date": "2026-12-15",
-        "open": 179.4225,
-        "high": 183.3536,
-        "low": 175.1999,
-        "close": 177.9464
-      },
-      {
-        "date": "2026-12-16",
-        "open": 185.1958,
-        "high": 192.6507,
-        "low": 181.6552,
-        "close": 190.6796
-      },
-      {
-        "date": "2026-12-17",
-        "open": 197.1162,
-        "high": 205.496,
-        "low": 194.9003,
-        "close": 205.2157
-      },
-      {
-        "date": "2026-12-18",
-        "open": 203.1044,
-        "high": 214.5671,
-        "low": 203.1044,
-        "close": 211.316
-      },
-      {
-        "date": "2026-12-21",
-        "open": 215.2303,
-        "high": 216.5756,
-        "low": 211.7925,
-        "close": 215.4919
-      },
-      {
-        "date": "2026-12-22",
-        "open": 208.3173,
-        "high": 211.8158,
-        "low": 206.5516,
-        "close": 211.4095
-      },
-      {
-        "date": "2026-12-23",
-        "open": 209.3075,
-        "high": 217.0987,
-        "low": 209.1487,
-        "close": 216.5756
-      },
-      {
-        "date": "2026-12-24",
-        "open": 216.5849,
-        "high": 220.6861,
-        "low": 216.2206,
-        "close": 219.1073
-      }
-    ],
     "Chart_EUR_Per_Native": 0.9342000228076177,
-    "Daily_Change": 2.5317,
-    "RS_vs_SPX": 17.77,
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 236.23,
-    "Smart_Entry_EUR": 220.6861,
-    "Smart_Type": "STOP",
-    "Smart_Reason": "Breakout (Near Highs)",
-    "Strategy": "Breakout",
-    "RR_Ratio": 0.61,
-    "Volume": 3493700,
-    "Avg_Volume": 7476558,
-    "Earnings_Msg": "Report in 45 days (2027-02-09)",
-    "Earnings_Danger": false,
-    "Earnings_Status": "CLEAR",
-    "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-09",
-    "Days_To_Earnings": 45,
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-25T23:51:25+00:00",
-    "Check_Details": "\u2713 Trend (P 219.1 > SMA50 176.9) \u2713 RS (Trend: Up, Val: 17.77) \u2713 RSI (69.4) \u2713 Risc la intrare 9.3%",
-    "Date": "2026-12-26 01:51",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-25T23:51:24+00:00",
-    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Market": "SUA",
-    "Country": "US",
-    "Exchange": "NYSE",
-    "Security_Type": "STK",
-    "Contract_ID": 740948854,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": true,
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NYSE",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 740948854,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK",
-        "WAR"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "technical_score": 100.0,
-    "momentum_score": 78.35,
-    "research_score": 100.0,
-    "volatility_score": 68.48,
-    "liquidity_score": 50,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 15.25,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 70.13,
-    "raw_stock_score_availability_adjusted": 72.36,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 70.13,
-    "risk_score": 57.39,
-    "volatility_regime": "elevated",
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 200.2473,
-    "enhanced_stop_distance_pct": 8.61,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "value": 29,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:25+00:00"
-      },
-      "Consensus": {
-        "value": "Strong Buy",
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:25+00:00"
-      },
-      "Target": {
-        "value": 233.2199,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:25+00:00"
-      }
-    },
-    "_cached_at": 1798242685.3815277,
-    "Options_Collection_Eligible": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Collection_Rank": 87,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
-  },
-  {
-    "Ticker": "AXON",
-    "Plan_Version": 2,
-    "History_Ticker": "AXON",
-    "Currency": "USD",
-    "Price": 411.5431,
-    "Price_Native": 440.53,
-    "Target": 486.5781,
-    "Target_Source": "Yahoo",
-    "Pct_To_Target": 18.23,
-    "Consensus": "Buy",
-    "Analysts": 20,
-    "Company_Name": "Axon Enterprise, Inc.",
-    "Industry": "Aerospace & Defense",
-    "Sector": "Industrials",
-    "Trend": "Bearish Rally",
-    "RSI": 65.1,
-    "RSI_Status": "Neutral",
-    "ATR_14": 20.14,
-    "ATR_Native": 21.555719,
-    "Finviz_Status": "not_needed",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 371.2684,
-    "SMA_50": 352.08,
-    "SMA_200": 421.06,
-    "VIX_Tag": "Normal",
     "Chart_History": [
       603.2316,
       573.8417,
@@ -2991,6 +3064,780 @@
       396.0354,
       411.5431
     ],
+    "Chart_OHLC": [
+      {
+        "close": 603.2316,
+        "date": "2026-08-19",
+        "high": 608.7341,
+        "low": 576.9993,
+        "open": 579.8673
+      },
+      {
+        "close": 573.8417,
+        "date": "2026-08-20",
+        "high": 601.6248,
+        "low": 572.9169,
+        "open": 600.6906
+      },
+      {
+        "close": 586.4441,
+        "date": "2026-08-21",
+        "high": 594.4875,
+        "low": 564.0326,
+        "open": 582.81
+      },
+      {
+        "close": 558.2686,
+        "date": "2026-08-24",
+        "high": 593.161,
+        "low": 555.9518,
+        "open": 581.2032
+      },
+      {
+        "close": 572.9075,
+        "date": "2026-08-25",
+        "high": 579.942,
+        "low": 551.8787,
+        "open": 563.3693
+      },
+      {
+        "close": 567.5078,
+        "date": "2026-08-26",
+        "high": 573.5988,
+        "low": 557.8015,
+        "open": 568.9278
+      },
+      {
+        "close": 570.9831,
+        "date": "2026-08-27",
+        "high": 575.3925,
+        "low": 560.2117,
+        "open": 572.6646
+      },
+      {
+        "close": 561.202,
+        "date": "2026-08-28",
+        "high": 575.4672,
+        "low": 556.8019,
+        "open": 570.5814
+      },
+      {
+        "close": 529.2804,
+        "date": "2026-08-31",
+        "high": 558.1752,
+        "low": 523.2548,
+        "open": 551.9908
+      },
+      {
+        "close": 484.1959,
+        "date": "2026-09-01",
+        "high": 522.4981,
+        "low": 477.5444,
+        "open": 520.8072
+      },
+      {
+        "close": 473.6207,
+        "date": "2026-09-02",
+        "high": 483.8969,
+        "low": 466.1658,
+        "open": 482.6545
+      },
+      {
+        "close": 502.7398,
+        "date": "2026-09-03",
+        "high": 503.9168,
+        "low": 482.1593,
+        "open": 482.1593
+      },
+      {
+        "close": 481.7389,
+        "date": "2026-09-04",
+        "high": 497.3681,
+        "low": 480.4311,
+        "open": 496.2564
+      },
+      {
+        "close": 472.1727,
+        "date": "2026-09-08",
+        "high": 480.758,
+        "low": 468.3799,
+        "open": 472.7332
+      },
+      {
+        "close": 457.758,
+        "date": "2026-09-09",
+        "high": 470.1642,
+        "low": 453.3019,
+        "open": 467.1
+      },
+      {
+        "close": 447.3417,
+        "date": "2026-09-10",
+        "high": 459.8039,
+        "low": 444.7259,
+        "open": 454.0212
+      },
+      {
+        "close": 447.7994,
+        "date": "2026-09-11",
+        "high": 456.3193,
+        "low": 442.1102,
+        "open": 448.8364
+      },
+      {
+        "close": 457.9262,
+        "date": "2026-09-14",
+        "high": 466.9973,
+        "low": 442.3437,
+        "open": 446.0992
+      },
+      {
+        "close": 412.9911,
+        "date": "2026-09-15",
+        "high": 440.3912,
+        "low": 405.8725,
+        "open": 436.9067
+      },
+      {
+        "close": 437.598,
+        "date": "2026-09-16",
+        "high": 444.6699,
+        "low": 410.5903,
+        "open": 412.2905
+      },
+      {
+        "close": 423.6597,
+        "date": "2026-09-17",
+        "high": 442.1288,
+        "low": 420.5021,
+        "open": 437.8876
+      },
+      {
+        "close": 418.2974,
+        "date": "2026-09-18",
+        "high": 427.8636,
+        "low": 416.9989,
+        "open": 425.6402
+      },
+      {
+        "close": 422.3145,
+        "date": "2026-09-21",
+        "high": 425.9952,
+        "low": 414.5232,
+        "open": 417.0456
+      },
+      {
+        "close": 429.0968,
+        "date": "2026-09-22",
+        "high": 431.6004,
+        "low": 415.4481,
+        "open": 430.5074
+      },
+      {
+        "close": 420.9599,
+        "date": "2026-09-23",
+        "high": 430.6475,
+        "low": 418.6804,
+        "open": 429.321
+      },
+      {
+        "close": 415.719,
+        "date": "2026-09-24",
+        "high": 419.9603,
+        "low": 402.6496,
+        "open": 416.5785
+      },
+      {
+        "close": 401.8088,
+        "date": "2026-09-25",
+        "high": 420.0911,
+        "low": 401.295,
+        "open": 414.9156
+      },
+      {
+        "close": 396.8015,
+        "date": "2026-09-28",
+        "high": 404.2377,
+        "low": 387.3193,
+        "open": 395.9607
+      },
+      {
+        "close": 391.9716,
+        "date": "2026-09-29",
+        "high": 399.6134,
+        "low": 388.0387,
+        "open": 396.8108
+      },
+      {
+        "close": 394.7182,
+        "date": "2026-09-30",
+        "high": 404.1723,
+        "low": 389.8977,
+        "open": 394.3071
+      },
+      {
+        "close": 394.4286,
+        "date": "2026-10-01",
+        "high": 400.9306,
+        "low": 384.7036,
+        "open": 398.5858
+      },
+      {
+        "close": 386.1516,
+        "date": "2026-10-02",
+        "high": 401.4818,
+        "low": 381.3778,
+        "open": 401.4818
+      },
+      {
+        "close": 384.7129,
+        "date": "2026-10-05",
+        "high": 390.4956,
+        "low": 381.1536,
+        "open": 385.5817
+      },
+      {
+        "close": 391.0748,
+        "date": "2026-10-06",
+        "high": 396.325,
+        "low": 385.7872,
+        "open": 389.4867
+      },
+      {
+        "close": 379.2852,
+        "date": "2026-10-07",
+        "high": 388.0574,
+        "low": 378.6313,
+        "open": 386.1703
+      },
+      {
+        "close": 389.851,
+        "date": "2026-10-08",
+        "high": 393.2702,
+        "low": 373.0541,
+        "open": 377.9586
+      },
+      {
+        "close": 395.0639,
+        "date": "2026-10-09",
+        "high": 396.1008,
+        "low": 387.1605,
+        "open": 392.0184
+      },
+      {
+        "close": 387.1605,
+        "date": "2026-10-12",
+        "high": 398.8193,
+        "low": 385.0679,
+        "open": 396.6613
+      },
+      {
+        "close": 386.1516,
+        "date": "2026-10-13",
+        "high": 394.9704,
+        "low": 383.2556,
+        "open": 384.9745
+      },
+      {
+        "close": 381.546,
+        "date": "2026-10-14",
+        "high": 387.8705,
+        "low": 369.7097,
+        "open": 382.4615
+      },
+      {
+        "close": 389.7389,
+        "date": "2026-10-15",
+        "high": 390.4956,
+        "low": 372.7458,
+        "open": 382.4428
+      },
+      {
+        "close": 364.6089,
+        "date": "2026-10-16",
+        "high": 394.9891,
+        "low": 362.9928,
+        "open": 394.6995
+      },
+      {
+        "close": 357.8827,
+        "date": "2026-10-19",
+        "high": 372.6991,
+        "low": 352.1934,
+        "open": 368.0001
+      },
+      {
+        "close": 366.8043,
+        "date": "2026-10-20",
+        "high": 375.3989,
+        "low": 354.0618,
+        "open": 358.191
+      },
+      {
+        "close": 376.1089,
+        "date": "2026-10-21",
+        "high": 378.0147,
+        "low": 365.2722,
+        "open": 370.3169
+      },
+      {
+        "close": 387.3193,
+        "date": "2026-10-22",
+        "high": 387.6837,
+        "low": 369.4574,
+        "open": 375.5484
+      },
+      {
+        "close": 392.7097,
+        "date": "2026-10-23",
+        "high": 393.9895,
+        "low": 378.4818,
+        "open": 385.4322
+      },
+      {
+        "close": 396.8201,
+        "date": "2026-10-26",
+        "high": 399.3425,
+        "low": 387.9639,
+        "open": 395.4936
+      },
+      {
+        "close": 397.8478,
+        "date": "2026-10-27",
+        "high": 402.7617,
+        "low": 392.0744,
+        "open": 396.4371
+      },
+      {
+        "close": 395.3254,
+        "date": "2026-10-28",
+        "high": 397.5021,
+        "low": 389.4493,
+        "open": 395.8206
+      },
+      {
+        "close": 409.2263,
+        "date": "2026-10-29",
+        "high": 410.1418,
+        "low": 385.9928,
+        "open": 391.8035
+      },
+      {
+        "close": 399.6227,
+        "date": "2026-10-30",
+        "high": 408.4509,
+        "low": 395.3815,
+        "open": 402.1918
+      },
+      {
+        "close": 397.4367,
+        "date": "2026-11-02",
+        "high": 410.8238,
+        "low": 396.8669,
+        "open": 406.377
+      },
+      {
+        "close": 389.1597,
+        "date": "2026-11-03",
+        "high": 395.0825,
+        "low": 382.4615,
+        "open": 394.3725
+      },
+      {
+        "close": 396.269,
+        "date": "2026-11-04",
+        "high": 400.3047,
+        "low": 386.8055,
+        "open": 390.9347
+      },
+      {
+        "close": 357.3876,
+        "date": "2026-11-05",
+        "high": 405.6483,
+        "low": 343.7856,
+        "open": 398.6418
+      },
+      {
+        "close": 292.4046,
+        "date": "2026-11-06",
+        "high": 314.8254,
+        "low": 286.7994,
+        "open": 314.8254
+      },
+      {
+        "close": 283.2308,
+        "date": "2026-11-09",
+        "high": 300.7937,
+        "low": 277.2519,
+        "open": 298.2714
+      },
+      {
+        "close": 282.6329,
+        "date": "2026-11-10",
+        "high": 286.5939,
+        "low": 272.2726,
+        "open": 278.3916
+      },
+      {
+        "close": 294.6654,
+        "date": "2026-11-11",
+        "high": 299.1028,
+        "low": 281.1942,
+        "open": 284.249
+      },
+      {
+        "close": 286.9022,
+        "date": "2026-11-12",
+        "high": 296.459,
+        "low": 284.5947,
+        "open": 288.9014
+      },
+      {
+        "close": 294.6747,
+        "date": "2026-11-13",
+        "high": 297.4119,
+        "low": 281.297,
+        "open": 286.9395
+      },
+      {
+        "close": 286.2763,
+        "date": "2026-11-16",
+        "high": 297.496,
+        "low": 284.1556,
+        "open": 293.0679
+      },
+      {
+        "close": 278.9428,
+        "date": "2026-11-17",
+        "high": 288.8547,
+        "low": 271.955,
+        "open": 284.931
+      },
+      {
+        "close": 280.9046,
+        "date": "2026-11-18",
+        "high": 283.9968,
+        "low": 274.8884,
+        "open": 280.3721
+      },
+      {
+        "close": 286.7807,
+        "date": "2026-11-19",
+        "high": 304.2316,
+        "low": 284.1276,
+        "open": 286.734
+      },
+      {
+        "close": 271.983,
+        "date": "2026-11-20",
+        "high": 304.4558,
+        "low": 270.6284,
+        "open": 283.8193
+      },
+      {
+        "close": 287.3599,
+        "date": "2026-11-23",
+        "high": 289.7141,
+        "low": 279.0642,
+        "open": 287.743
+      },
+      {
+        "close": 298.3088,
+        "date": "2026-11-24",
+        "high": 305.091,
+        "low": 280.1573,
+        "open": 283.81
+      },
+      {
+        "close": 320.4773,
+        "date": "2026-11-25",
+        "high": 324.1954,
+        "low": 284.249,
+        "open": 290.2092
+      },
+      {
+        "close": 339.563,
+        "date": "2026-11-27",
+        "high": 347.1768,
+        "low": 327.9509,
+        "open": 331.641
+      },
+      {
+        "close": 342.3469,
+        "date": "2026-11-30",
+        "high": 345.1589,
+        "low": 334.9201,
+        "open": 340.1142
+      },
+      {
+        "close": 328.3153,
+        "date": "2026-12-01",
+        "high": 341.3474,
+        "low": 327.9416,
+        "open": 338.9091
+      },
+      {
+        "close": 331.5943,
+        "date": "2026-12-02",
+        "high": 333.2665,
+        "low": 316.0025,
+        "open": 324.5598
+      },
+      {
+        "close": 336.8352,
+        "date": "2026-12-03",
+        "high": 337.7413,
+        "low": 315.1617,
+        "open": 326.9794
+      },
+      {
+        "close": 342.9822,
+        "date": "2026-12-04",
+        "high": 348.8303,
+        "low": 338.5541,
+        "open": 339.0119
+      },
+      {
+        "close": 355.4351,
+        "date": "2026-12-07",
+        "high": 360.349,
+        "low": 342.8514,
+        "open": 342.9075
+      },
+      {
+        "close": 371.2698,
+        "date": "2026-12-08",
+        "high": 374.3993,
+        "low": 355.9396,
+        "open": 358.9197
+      },
+      {
+        "close": 382.9286,
+        "date": "2026-12-09",
+        "high": 383.9936,
+        "low": 367.1873,
+        "open": 369.2519
+      },
+      {
+        "close": 359.9566,
+        "date": "2026-12-10",
+        "high": 382.5549,
+        "low": 352.9968,
+        "open": 378.351
+      },
+      {
+        "close": 368.1495,
+        "date": "2026-12-11",
+        "high": 378.8088,
+        "low": 364.8892,
+        "open": 367.7385
+      },
+      {
+        "close": 366.2905,
+        "date": "2026-12-14",
+        "high": 383.5638,
+        "low": 364.8331,
+        "open": 368.1495
+      },
+      {
+        "close": 366.1504,
+        "date": "2026-12-15",
+        "high": 374.5768,
+        "low": 361.8811,
+        "open": 371.3912
+      },
+      {
+        "close": 365.5338,
+        "date": "2026-12-16",
+        "high": 368.4765,
+        "low": 351.7076,
+        "open": 363.2263
+      },
+      {
+        "close": 387.3287,
+        "date": "2026-12-17",
+        "high": 390.86,
+        "low": 359.7231,
+        "open": 363.7401
+      },
+      {
+        "close": 411.8047,
+        "date": "2026-12-18",
+        "high": 413.3368,
+        "low": 392.5695,
+        "open": 393.8961
+      },
+      {
+        "close": 416.429,
+        "date": "2026-12-21",
+        "high": 428.4895,
+        "low": 409.8242,
+        "open": 415.3453
+      },
+      {
+        "close": 403.5651,
+        "date": "2026-12-22",
+        "high": 421.3336,
+        "low": 402.5468,
+        "open": 414.4485
+      },
+      {
+        "close": 396.0354,
+        "date": "2026-12-23",
+        "high": 404.3685,
+        "low": 392.5789,
+        "open": 401.9863
+      },
+      {
+        "close": 411.5431,
+        "date": "2026-12-24",
+        "high": 421.3242,
+        "low": 396.5679,
+        "open": 398.7072
+      }
+    ],
+    "Check_Details": "\u2713 Trend (P 411.5 > SMA50 352.1) \u2713 RS (Trend: Up, Val: 7.41) \u2713 RSI (65.1) \u2713 Risc la intrare 8.2%",
+    "Checks_Passed": 4,
+    "Company_Name": "Axon Enterprise, Inc.",
+    "Consensus": "Buy",
+    "Contract_ID": 272104927,
+    "Country": "US",
+    "Currency": "USD",
+    "Daily_Change": 15.5077,
+    "Data_Broker": null,
+    "Date": "2026-12-26 01:51",
+    "Days_To_Earnings": 60,
+    "Decision": "BUY",
+    "Decision_Color": "#4caf50",
+    "Earnings_Available": true,
+    "Earnings_Danger": false,
+    "Earnings_Fetched_At": "2026-12-25T23:51:49+00:00",
+    "Earnings_Msg": "Report in 60 days (2027-02-24)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
+    "Execution_Brokers": [
+      "IBKR"
+    ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "AXON",
+    "IBKR_Data_Only": false,
+    "IBKR_Snapshot_Groups": {},
+    "Industry": "Aerospace & Defense",
+    "Instrument_Metadata": {
+      "contract_id": 272104927,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
+      "sections": [
+        "BAG",
+        "CFD",
+        "IOPT",
+        "OPT",
+        "STK",
+        "WAR"
+      ],
+      "security_type": "STK",
+      "source": "IBKR_MCP_SEARCH_CONTRACTS"
+    },
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-25T23:51:50+00:00",
+        "source": "Yahoo",
+        "value": 20
+      },
+      "Consensus": {
+        "at": "2026-12-25T23:51:50+00:00",
+        "source": "Yahoo",
+        "value": "Buy"
+      },
+      "Target": {
+        "at": "2026-12-25T23:51:50+00:00",
+        "source": "Yahoo",
+        "value": 486.5781
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-25T23:51:49+00:00",
+    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-24",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 129,
+    "Options_Collection_Selected": false,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 18.23,
+    "Plan_Version": 2,
+    "Price": 411.5431,
+    "Price_Native": 440.53,
+    "RR_Ratio": 2.46,
+    "RSI": 65.1,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Strong",
+    "RS_vs_SPX": 7.41,
+    "SMA_200": 421.06,
+    "SMA_50": 352.08,
+    "Sector": "Industrials",
+    "Security_Type": "STK",
+    "Smart_Entry": 433.0852,
+    "Smart_Entry_EUR": 404.5882,
+    "Smart_Reason": "Fib 0.618 Golden Pocket",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 371.2684,
+    "Strategy": "Range / Consolidation",
+    "Target": 486.5781,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:AXON",
+    "Ticker": "AXON",
+    "Trend": "Bearish Rally",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 769800,
+    "_cached_at": 1798242710.0787225,
+    "current_decision": "BUY",
+    "enhanced_decision": "BUY",
+    "enhanced_decision_reason": "",
+    "enhanced_stop": 371.2631,
+    "enhanced_stop_distance_pct": 9.79,
+    "liquidity_score": 50,
+    "momentum_score": 64.88,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 71.44,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 71.44,
+    "raw_stock_score_availability_adjusted": 73.82,
+    "relative_opportunity_score": 50.0,
+    "research_score": 90,
+    "risk_reward_score": 61.5,
+    "risk_score": 56.21,
+    "score_version": "ibkr-enhanced-v1-shadow",
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 65.53
+  },
+  {
+    "ATR_14": 2.64,
+    "ATR_Native": 2.830643,
+    "Analysts": 33,
+    "Avg_Volume": 4332604,
     "Chart_Dates": [
       "2026-08-19",
       "2026-08-20",
@@ -3083,780 +3930,7 @@
       "2026-12-23",
       "2026-12-24"
     ],
-    "Chart_OHLC": [
-      {
-        "date": "2026-08-19",
-        "open": 579.8673,
-        "high": 608.7341,
-        "low": 576.9993,
-        "close": 603.2316
-      },
-      {
-        "date": "2026-08-20",
-        "open": 600.6906,
-        "high": 601.6248,
-        "low": 572.9169,
-        "close": 573.8417
-      },
-      {
-        "date": "2026-08-21",
-        "open": 582.81,
-        "high": 594.4875,
-        "low": 564.0326,
-        "close": 586.4441
-      },
-      {
-        "date": "2026-08-24",
-        "open": 581.2032,
-        "high": 593.161,
-        "low": 555.9518,
-        "close": 558.2686
-      },
-      {
-        "date": "2026-08-25",
-        "open": 563.3693,
-        "high": 579.942,
-        "low": 551.8787,
-        "close": 572.9075
-      },
-      {
-        "date": "2026-08-26",
-        "open": 568.9278,
-        "high": 573.5988,
-        "low": 557.8015,
-        "close": 567.5078
-      },
-      {
-        "date": "2026-08-27",
-        "open": 572.6646,
-        "high": 575.3925,
-        "low": 560.2117,
-        "close": 570.9831
-      },
-      {
-        "date": "2026-08-28",
-        "open": 570.5814,
-        "high": 575.4672,
-        "low": 556.8019,
-        "close": 561.202
-      },
-      {
-        "date": "2026-08-31",
-        "open": 551.9908,
-        "high": 558.1752,
-        "low": 523.2548,
-        "close": 529.2804
-      },
-      {
-        "date": "2026-09-01",
-        "open": 520.8072,
-        "high": 522.4981,
-        "low": 477.5444,
-        "close": 484.1959
-      },
-      {
-        "date": "2026-09-02",
-        "open": 482.6545,
-        "high": 483.8969,
-        "low": 466.1658,
-        "close": 473.6207
-      },
-      {
-        "date": "2026-09-03",
-        "open": 482.1593,
-        "high": 503.9168,
-        "low": 482.1593,
-        "close": 502.7398
-      },
-      {
-        "date": "2026-09-04",
-        "open": 496.2564,
-        "high": 497.3681,
-        "low": 480.4311,
-        "close": 481.7389
-      },
-      {
-        "date": "2026-09-08",
-        "open": 472.7332,
-        "high": 480.758,
-        "low": 468.3799,
-        "close": 472.1727
-      },
-      {
-        "date": "2026-09-09",
-        "open": 467.1,
-        "high": 470.1642,
-        "low": 453.3019,
-        "close": 457.758
-      },
-      {
-        "date": "2026-09-10",
-        "open": 454.0212,
-        "high": 459.8039,
-        "low": 444.7259,
-        "close": 447.3417
-      },
-      {
-        "date": "2026-09-11",
-        "open": 448.8364,
-        "high": 456.3193,
-        "low": 442.1102,
-        "close": 447.7994
-      },
-      {
-        "date": "2026-09-14",
-        "open": 446.0992,
-        "high": 466.9973,
-        "low": 442.3437,
-        "close": 457.9262
-      },
-      {
-        "date": "2026-09-15",
-        "open": 436.9067,
-        "high": 440.3912,
-        "low": 405.8725,
-        "close": 412.9911
-      },
-      {
-        "date": "2026-09-16",
-        "open": 412.2905,
-        "high": 444.6699,
-        "low": 410.5903,
-        "close": 437.598
-      },
-      {
-        "date": "2026-09-17",
-        "open": 437.8876,
-        "high": 442.1288,
-        "low": 420.5021,
-        "close": 423.6597
-      },
-      {
-        "date": "2026-09-18",
-        "open": 425.6402,
-        "high": 427.8636,
-        "low": 416.9989,
-        "close": 418.2974
-      },
-      {
-        "date": "2026-09-21",
-        "open": 417.0456,
-        "high": 425.9952,
-        "low": 414.5232,
-        "close": 422.3145
-      },
-      {
-        "date": "2026-09-22",
-        "open": 430.5074,
-        "high": 431.6004,
-        "low": 415.4481,
-        "close": 429.0968
-      },
-      {
-        "date": "2026-09-23",
-        "open": 429.321,
-        "high": 430.6475,
-        "low": 418.6804,
-        "close": 420.9599
-      },
-      {
-        "date": "2026-09-24",
-        "open": 416.5785,
-        "high": 419.9603,
-        "low": 402.6496,
-        "close": 415.719
-      },
-      {
-        "date": "2026-09-25",
-        "open": 414.9156,
-        "high": 420.0911,
-        "low": 401.295,
-        "close": 401.8088
-      },
-      {
-        "date": "2026-09-28",
-        "open": 395.9607,
-        "high": 404.2377,
-        "low": 387.3193,
-        "close": 396.8015
-      },
-      {
-        "date": "2026-09-29",
-        "open": 396.8108,
-        "high": 399.6134,
-        "low": 388.0387,
-        "close": 391.9716
-      },
-      {
-        "date": "2026-09-30",
-        "open": 394.3071,
-        "high": 404.1723,
-        "low": 389.8977,
-        "close": 394.7182
-      },
-      {
-        "date": "2026-10-01",
-        "open": 398.5858,
-        "high": 400.9306,
-        "low": 384.7036,
-        "close": 394.4286
-      },
-      {
-        "date": "2026-10-02",
-        "open": 401.4818,
-        "high": 401.4818,
-        "low": 381.3778,
-        "close": 386.1516
-      },
-      {
-        "date": "2026-10-05",
-        "open": 385.5817,
-        "high": 390.4956,
-        "low": 381.1536,
-        "close": 384.7129
-      },
-      {
-        "date": "2026-10-06",
-        "open": 389.4867,
-        "high": 396.325,
-        "low": 385.7872,
-        "close": 391.0748
-      },
-      {
-        "date": "2026-10-07",
-        "open": 386.1703,
-        "high": 388.0574,
-        "low": 378.6313,
-        "close": 379.2852
-      },
-      {
-        "date": "2026-10-08",
-        "open": 377.9586,
-        "high": 393.2702,
-        "low": 373.0541,
-        "close": 389.851
-      },
-      {
-        "date": "2026-10-09",
-        "open": 392.0184,
-        "high": 396.1008,
-        "low": 387.1605,
-        "close": 395.0639
-      },
-      {
-        "date": "2026-10-12",
-        "open": 396.6613,
-        "high": 398.8193,
-        "low": 385.0679,
-        "close": 387.1605
-      },
-      {
-        "date": "2026-10-13",
-        "open": 384.9745,
-        "high": 394.9704,
-        "low": 383.2556,
-        "close": 386.1516
-      },
-      {
-        "date": "2026-10-14",
-        "open": 382.4615,
-        "high": 387.8705,
-        "low": 369.7097,
-        "close": 381.546
-      },
-      {
-        "date": "2026-10-15",
-        "open": 382.4428,
-        "high": 390.4956,
-        "low": 372.7458,
-        "close": 389.7389
-      },
-      {
-        "date": "2026-10-16",
-        "open": 394.6995,
-        "high": 394.9891,
-        "low": 362.9928,
-        "close": 364.6089
-      },
-      {
-        "date": "2026-10-19",
-        "open": 368.0001,
-        "high": 372.6991,
-        "low": 352.1934,
-        "close": 357.8827
-      },
-      {
-        "date": "2026-10-20",
-        "open": 358.191,
-        "high": 375.3989,
-        "low": 354.0618,
-        "close": 366.8043
-      },
-      {
-        "date": "2026-10-21",
-        "open": 370.3169,
-        "high": 378.0147,
-        "low": 365.2722,
-        "close": 376.1089
-      },
-      {
-        "date": "2026-10-22",
-        "open": 375.5484,
-        "high": 387.6837,
-        "low": 369.4574,
-        "close": 387.3193
-      },
-      {
-        "date": "2026-10-23",
-        "open": 385.4322,
-        "high": 393.9895,
-        "low": 378.4818,
-        "close": 392.7097
-      },
-      {
-        "date": "2026-10-26",
-        "open": 395.4936,
-        "high": 399.3425,
-        "low": 387.9639,
-        "close": 396.8201
-      },
-      {
-        "date": "2026-10-27",
-        "open": 396.4371,
-        "high": 402.7617,
-        "low": 392.0744,
-        "close": 397.8478
-      },
-      {
-        "date": "2026-10-28",
-        "open": 395.8206,
-        "high": 397.5021,
-        "low": 389.4493,
-        "close": 395.3254
-      },
-      {
-        "date": "2026-10-29",
-        "open": 391.8035,
-        "high": 410.1418,
-        "low": 385.9928,
-        "close": 409.2263
-      },
-      {
-        "date": "2026-10-30",
-        "open": 402.1918,
-        "high": 408.4509,
-        "low": 395.3815,
-        "close": 399.6227
-      },
-      {
-        "date": "2026-11-02",
-        "open": 406.377,
-        "high": 410.8238,
-        "low": 396.8669,
-        "close": 397.4367
-      },
-      {
-        "date": "2026-11-03",
-        "open": 394.3725,
-        "high": 395.0825,
-        "low": 382.4615,
-        "close": 389.1597
-      },
-      {
-        "date": "2026-11-04",
-        "open": 390.9347,
-        "high": 400.3047,
-        "low": 386.8055,
-        "close": 396.269
-      },
-      {
-        "date": "2026-11-05",
-        "open": 398.6418,
-        "high": 405.6483,
-        "low": 343.7856,
-        "close": 357.3876
-      },
-      {
-        "date": "2026-11-06",
-        "open": 314.8254,
-        "high": 314.8254,
-        "low": 286.7994,
-        "close": 292.4046
-      },
-      {
-        "date": "2026-11-09",
-        "open": 298.2714,
-        "high": 300.7937,
-        "low": 277.2519,
-        "close": 283.2308
-      },
-      {
-        "date": "2026-11-10",
-        "open": 278.3916,
-        "high": 286.5939,
-        "low": 272.2726,
-        "close": 282.6329
-      },
-      {
-        "date": "2026-11-11",
-        "open": 284.249,
-        "high": 299.1028,
-        "low": 281.1942,
-        "close": 294.6654
-      },
-      {
-        "date": "2026-11-12",
-        "open": 288.9014,
-        "high": 296.459,
-        "low": 284.5947,
-        "close": 286.9022
-      },
-      {
-        "date": "2026-11-13",
-        "open": 286.9395,
-        "high": 297.4119,
-        "low": 281.297,
-        "close": 294.6747
-      },
-      {
-        "date": "2026-11-16",
-        "open": 293.0679,
-        "high": 297.496,
-        "low": 284.1556,
-        "close": 286.2763
-      },
-      {
-        "date": "2026-11-17",
-        "open": 284.931,
-        "high": 288.8547,
-        "low": 271.955,
-        "close": 278.9428
-      },
-      {
-        "date": "2026-11-18",
-        "open": 280.3721,
-        "high": 283.9968,
-        "low": 274.8884,
-        "close": 280.9046
-      },
-      {
-        "date": "2026-11-19",
-        "open": 286.734,
-        "high": 304.2316,
-        "low": 284.1276,
-        "close": 286.7807
-      },
-      {
-        "date": "2026-11-20",
-        "open": 283.8193,
-        "high": 304.4558,
-        "low": 270.6284,
-        "close": 271.983
-      },
-      {
-        "date": "2026-11-23",
-        "open": 287.743,
-        "high": 289.7141,
-        "low": 279.0642,
-        "close": 287.3599
-      },
-      {
-        "date": "2026-11-24",
-        "open": 283.81,
-        "high": 305.091,
-        "low": 280.1573,
-        "close": 298.3088
-      },
-      {
-        "date": "2026-11-25",
-        "open": 290.2092,
-        "high": 324.1954,
-        "low": 284.249,
-        "close": 320.4773
-      },
-      {
-        "date": "2026-11-27",
-        "open": 331.641,
-        "high": 347.1768,
-        "low": 327.9509,
-        "close": 339.563
-      },
-      {
-        "date": "2026-11-30",
-        "open": 340.1142,
-        "high": 345.1589,
-        "low": 334.9201,
-        "close": 342.3469
-      },
-      {
-        "date": "2026-12-01",
-        "open": 338.9091,
-        "high": 341.3474,
-        "low": 327.9416,
-        "close": 328.3153
-      },
-      {
-        "date": "2026-12-02",
-        "open": 324.5598,
-        "high": 333.2665,
-        "low": 316.0025,
-        "close": 331.5943
-      },
-      {
-        "date": "2026-12-03",
-        "open": 326.9794,
-        "high": 337.7413,
-        "low": 315.1617,
-        "close": 336.8352
-      },
-      {
-        "date": "2026-12-04",
-        "open": 339.0119,
-        "high": 348.8303,
-        "low": 338.5541,
-        "close": 342.9822
-      },
-      {
-        "date": "2026-12-07",
-        "open": 342.9075,
-        "high": 360.349,
-        "low": 342.8514,
-        "close": 355.4351
-      },
-      {
-        "date": "2026-12-08",
-        "open": 358.9197,
-        "high": 374.3993,
-        "low": 355.9396,
-        "close": 371.2698
-      },
-      {
-        "date": "2026-12-09",
-        "open": 369.2519,
-        "high": 383.9936,
-        "low": 367.1873,
-        "close": 382.9286
-      },
-      {
-        "date": "2026-12-10",
-        "open": 378.351,
-        "high": 382.5549,
-        "low": 352.9968,
-        "close": 359.9566
-      },
-      {
-        "date": "2026-12-11",
-        "open": 367.7385,
-        "high": 378.8088,
-        "low": 364.8892,
-        "close": 368.1495
-      },
-      {
-        "date": "2026-12-14",
-        "open": 368.1495,
-        "high": 383.5638,
-        "low": 364.8331,
-        "close": 366.2905
-      },
-      {
-        "date": "2026-12-15",
-        "open": 371.3912,
-        "high": 374.5768,
-        "low": 361.8811,
-        "close": 366.1504
-      },
-      {
-        "date": "2026-12-16",
-        "open": 363.2263,
-        "high": 368.4765,
-        "low": 351.7076,
-        "close": 365.5338
-      },
-      {
-        "date": "2026-12-17",
-        "open": 363.7401,
-        "high": 390.86,
-        "low": 359.7231,
-        "close": 387.3287
-      },
-      {
-        "date": "2026-12-18",
-        "open": 393.8961,
-        "high": 413.3368,
-        "low": 392.5695,
-        "close": 411.8047
-      },
-      {
-        "date": "2026-12-21",
-        "open": 415.3453,
-        "high": 428.4895,
-        "low": 409.8242,
-        "close": 416.429
-      },
-      {
-        "date": "2026-12-22",
-        "open": 414.4485,
-        "high": 421.3336,
-        "low": 402.5468,
-        "close": 403.5651
-      },
-      {
-        "date": "2026-12-23",
-        "open": 401.9863,
-        "high": 404.3685,
-        "low": 392.5789,
-        "close": 396.0354
-      },
-      {
-        "date": "2026-12-24",
-        "open": 398.7072,
-        "high": 421.3242,
-        "low": 396.5679,
-        "close": 411.5431
-      }
-    ],
     "Chart_EUR_Per_Native": 0.9342000228076177,
-    "Daily_Change": 15.5077,
-    "RS_vs_SPX": 7.41,
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Strong",
-    "Decision": "BUY",
-    "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 433.0852,
-    "Smart_Entry_EUR": 404.5882,
-    "Smart_Type": "LIMIT",
-    "Smart_Reason": "Fib 0.618 Golden Pocket",
-    "Strategy": "Range / Consolidation",
-    "RR_Ratio": 2.46,
-    "Volume": 769800,
-    "Avg_Volume": 1410092,
-    "Earnings_Msg": "Report in 60 days (2027-02-24)",
-    "Earnings_Danger": false,
-    "Earnings_Status": "CLEAR",
-    "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-24",
-    "Days_To_Earnings": 60,
-    "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-25T23:51:49+00:00",
-    "Check_Details": "\u2713 Trend (P 411.5 > SMA50 352.1) \u2713 RS (Trend: Up, Val: 7.41) \u2713 RSI (65.1) \u2713 Risc la intrare 8.2%",
-    "Date": "2026-12-26 01:51",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-25T23:51:49+00:00",
-    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
-    "Execution_Brokers": [
-      "IBKR"
-    ],
-    "IBKR_Data_Only": false,
-    "IBKR_Snapshot_Groups": {},
-    "Market": "SUA",
-    "Country": "US",
-    "Exchange": "NASDAQ",
-    "Security_Type": "STK",
-    "Contract_ID": 272104927,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": true,
-    "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
-      "contract_id": 272104927,
-      "sections": [
-        "BAG",
-        "CFD",
-        "IOPT",
-        "OPT",
-        "STK",
-        "WAR"
-      ],
-      "options_supported": true,
-      "source": "IBKR_MCP_SEARCH_CONTRACTS"
-    },
-    "technical_score": 100.0,
-    "momentum_score": 64.88,
-    "research_score": 90,
-    "volatility_score": 65.53,
-    "liquidity_score": 50,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 61.5,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 71.44,
-    "raw_stock_score_availability_adjusted": 73.82,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 71.44,
-    "risk_score": 56.21,
-    "volatility_regime": "elevated",
-    "current_decision": "BUY",
-    "enhanced_decision": "BUY",
-    "enhanced_decision_reason": "",
-    "enhanced_stop": 371.2631,
-    "enhanced_stop_distance_pct": 9.79,
-    "score_version": "ibkr-enhanced-v1-shadow",
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "value": 20,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:50+00:00"
-      },
-      "Consensus": {
-        "value": "Buy",
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:50+00:00"
-      },
-      "Target": {
-        "value": 486.5781,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:51:50+00:00"
-      }
-    },
-    "_cached_at": 1798242710.0787225,
-    "Options_Collection_Eligible": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Collection_Rank": 129,
-    "Options_Collection_Selected": false,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
-  },
-  {
-    "Ticker": "AFRM",
-    "Plan_Version": 2,
-    "History_Ticker": "AFRM",
-    "Currency": "USD",
-    "Price": 64.2916,
-    "Price_Native": 68.82,
-    "Target": 89.5315,
-    "Target_Source": "Yahoo",
-    "Pct_To_Target": 39.26,
-    "Consensus": "Strong Buy",
-    "Analysts": 33,
-    "Company_Name": "Affirm Holdings, Inc.",
-    "Industry": "Credit Services",
-    "Sector": "Financial Services",
-    "Trend": "Strong Bullish",
-    "RSI": 57.73,
-    "RSI_Status": "Neutral",
-    "ATR_14": 2.64,
-    "ATR_Native": 2.830643,
-    "Finviz_Status": "not_needed",
-    "Finviz_ATR": null,
-    "Vol_W": null,
-    "Vol_M": null,
-    "Stop_Loss": 59.0029,
-    "SMA_50": 62.47,
-    "SMA_200": 63.47,
-    "VIX_Tag": "Normal",
     "Chart_History": [
       72.2417,
       70.1117,
@@ -3949,780 +4023,674 @@
       64.4505,
       64.2916
     ],
-    "Chart_Dates": [
-      "2026-08-19",
-      "2026-08-20",
-      "2026-08-21",
-      "2026-08-24",
-      "2026-08-25",
-      "2026-08-26",
-      "2026-08-27",
-      "2026-08-28",
-      "2026-08-31",
-      "2026-09-01",
-      "2026-09-02",
-      "2026-09-03",
-      "2026-09-04",
-      "2026-09-08",
-      "2026-09-09",
-      "2026-09-10",
-      "2026-09-11",
-      "2026-09-14",
-      "2026-09-15",
-      "2026-09-16",
-      "2026-09-17",
-      "2026-09-18",
-      "2026-09-21",
-      "2026-09-22",
-      "2026-09-23",
-      "2026-09-24",
-      "2026-09-25",
-      "2026-09-28",
-      "2026-09-29",
-      "2026-09-30",
-      "2026-10-01",
-      "2026-10-02",
-      "2026-10-05",
-      "2026-10-06",
-      "2026-10-07",
-      "2026-10-08",
-      "2026-10-09",
-      "2026-10-12",
-      "2026-10-13",
-      "2026-10-14",
-      "2026-10-15",
-      "2026-10-16",
-      "2026-10-19",
-      "2026-10-20",
-      "2026-10-21",
-      "2026-10-22",
-      "2026-10-23",
-      "2026-10-26",
-      "2026-10-27",
-      "2026-10-28",
-      "2026-10-29",
-      "2026-10-30",
-      "2026-11-02",
-      "2026-11-03",
-      "2026-11-04",
-      "2026-11-05",
-      "2026-11-06",
-      "2026-11-09",
-      "2026-11-10",
-      "2026-11-11",
-      "2026-11-12",
-      "2026-11-13",
-      "2026-11-16",
-      "2026-11-17",
-      "2026-11-18",
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27",
-      "2026-11-30",
-      "2026-12-01",
-      "2026-12-02",
-      "2026-12-03",
-      "2026-12-04",
-      "2026-12-07",
-      "2026-12-08",
-      "2026-12-09",
-      "2026-12-10",
-      "2026-12-11",
-      "2026-12-14",
-      "2026-12-15",
-      "2026-12-16",
-      "2026-12-17",
-      "2026-12-18",
-      "2026-12-21",
-      "2026-12-22",
-      "2026-12-23",
-      "2026-12-24"
-    ],
     "Chart_OHLC": [
       {
+        "close": 72.2417,
         "date": "2026-08-19",
-        "open": 68.5236,
         "high": 73.5776,
         "low": 68.5236,
-        "close": 72.2417
+        "open": 68.5236
       },
       {
+        "close": 70.1117,
         "date": "2026-08-20",
-        "open": 72.0642,
         "high": 72.5967,
         "low": 69.4484,
-        "close": 70.1117
+        "open": 72.0642
       },
       {
+        "close": 71.9614,
         "date": "2026-08-21",
-        "open": 70.8217,
         "high": 71.9988,
         "low": 69.8875,
-        "close": 71.9614
+        "open": 70.8217
       },
       {
+        "close": 71.8213,
         "date": "2026-08-24",
-        "open": 71.9895,
         "high": 73.5496,
         "low": 71.513,
-        "close": 71.8213
+        "open": 71.9895
       },
       {
+        "close": 72.8162,
         "date": "2026-08-25",
-        "open": 72.3258,
         "high": 73.1152,
         "low": 71.1674,
-        "close": 72.8162
+        "open": 72.3258
       },
       {
+        "close": 71.4289,
         "date": "2026-08-26",
-        "open": 71.896,
         "high": 72.3351,
         "low": 71.102,
-        "close": 71.4289
+        "open": 71.896
       },
       {
+        "close": 72.3912,
         "date": "2026-08-27",
-        "open": 71.84,
         "high": 73.0638,
         "low": 70.448,
-        "close": 72.3912
+        "open": 71.84
       },
       {
+        "close": 72.6434,
         "date": "2026-08-28",
-        "open": 80.3412,
         "high": 84.4891,
         "low": 72.4846,
-        "close": 72.6434
+        "open": 80.3412
       },
       {
+        "close": 69.5512,
         "date": "2026-08-31",
-        "open": 70.8124,
         "high": 71.8858,
         "low": 66.5431,
-        "close": 69.5512
+        "open": 70.8124
       },
       {
+        "close": 65.338,
         "date": "2026-09-01",
-        "open": 68.4955,
         "high": 68.4955,
         "low": 64.9643,
-        "close": 65.338
+        "open": 68.4955
       },
       {
+        "close": 69.2149,
         "date": "2026-09-02",
-        "open": 64.8055,
         "high": 69.9996,
         "low": 64.6859,
-        "close": 69.2149
+        "open": 64.8055
       },
       {
+        "close": 69.4111,
         "date": "2026-09-03",
-        "open": 70.1257,
         "high": 70.9899,
         "low": 68.4208,
-        "close": 69.4111
+        "open": 70.1257
       },
       {
+        "close": 67.5894,
         "date": "2026-09-04",
-        "open": 68.8973,
         "high": 68.8973,
         "low": 67.141,
-        "close": 67.5894
+        "open": 68.8973
       },
       {
+        "close": 67.3371,
         "date": "2026-09-08",
-        "open": 67.5053,
         "high": 67.5894,
         "low": 65.9919,
-        "close": 67.3371
+        "open": 67.5053
       },
       {
+        "close": 63.6657,
         "date": "2026-09-09",
-        "open": 66.6318,
         "high": 66.842,
         "low": 63.6003,
-        "close": 63.6657
+        "open": 66.6318
       },
       {
+        "close": 63.5163,
         "date": "2026-09-10",
-        "open": 62.4606,
         "high": 64.4878,
         "low": 61.6852,
-        "close": 63.5163
+        "open": 62.4606
       },
       {
+        "close": 66.7393,
         "date": "2026-09-11",
-        "open": 64.1141,
         "high": 66.7766,
         "low": 63.4088,
-        "close": 66.7393
+        "open": 64.1141
       },
       {
+        "close": 68.5516,
         "date": "2026-09-14",
-        "open": 67.4773,
         "high": 69.1308,
         "low": 66.9915,
-        "close": 68.5516
+        "open": 67.4773
       },
       {
+        "close": 67.3465,
         "date": "2026-09-15",
-        "open": 68.6637,
         "high": 69.9716,
         "low": 66.7393,
-        "close": 67.3465
+        "open": 68.6637
       },
       {
+        "close": 66.87,
         "date": "2026-09-16",
-        "open": 67.7015,
         "high": 68.4535,
         "low": 65.5808,
-        "close": 66.87
+        "open": 67.7015
       },
       {
+        "close": 65.6556,
         "date": "2026-09-17",
-        "open": 69.1495,
         "high": 69.6072,
         "low": 65.3193,
-        "close": 65.6556
+        "open": 69.1495
       },
       {
+        "close": 66.5244,
         "date": "2026-09-18",
-        "open": 66.0199,
         "high": 66.6178,
         "low": 65.0297,
-        "close": 66.5244
+        "open": 66.0199
       },
       {
+        "close": 66.3749,
         "date": "2026-09-21",
-        "open": 67.6361,
         "high": 68.3461,
         "low": 65.4314,
-        "close": 66.3749
+        "open": 67.6361
       },
       {
+        "close": 67.0475,
         "date": "2026-09-22",
-        "open": 68.4535,
         "high": 68.5423,
         "low": 66.0947,
-        "close": 67.0475
+        "open": 68.4535
       },
       {
+        "close": 63.6097,
         "date": "2026-09-23",
-        "open": 66.4777,
         "high": 66.7579,
         "low": 62.2411,
-        "close": 63.6097
+        "open": 66.4777
       },
       {
+        "close": 66.8607,
         "date": "2026-09-24",
-        "open": 63.0865,
         "high": 67.0756,
         "low": 63.0865,
-        "close": 66.8607
+        "open": 63.0865
       },
       {
+        "close": 66.814,
         "date": "2026-09-25",
-        "open": 67.3652,
         "high": 67.58,
         "low": 65.5715,
-        "close": 66.814
+        "open": 67.3652
       },
       {
+        "close": 62.7876,
         "date": "2026-09-28",
-        "open": 65.5061,
         "high": 65.6182,
         "low": 62.7502,
-        "close": 62.7876
+        "open": 65.5061
       },
       {
+        "close": 64.7401,
         "date": "2026-09-29",
-        "open": 64.3757,
         "high": 65.6836,
         "low": 63.3668,
-        "close": 64.7401
+        "open": 64.3757
       },
       {
+        "close": 64.6747,
         "date": "2026-09-30",
-        "open": 65.0951,
         "high": 66.0106,
         "low": 64.3851,
-        "close": 64.6747
+        "open": 65.0951
       },
       {
+        "close": 65.7957,
         "date": "2026-10-01",
-        "open": 64.8148,
         "high": 65.8424,
         "low": 62.7315,
-        "close": 65.7957
+        "open": 64.8148
       },
       {
+        "close": 66.1133,
         "date": "2026-10-02",
-        "open": 67.2624,
         "high": 67.8229,
         "low": 65.6929,
-        "close": 66.1133
+        "open": 67.2624
       },
       {
+        "close": 69.8315,
         "date": "2026-10-05",
-        "open": 65.8424,
         "high": 69.9996,
         "low": 65.6276,
-        "close": 69.8315
+        "open": 65.8424
       },
       {
+        "close": 69.9529,
         "date": "2026-10-06",
-        "open": 71.3122,
         "high": 71.4663,
         "low": 69.2055,
-        "close": 69.9529
+        "open": 71.3122
       },
       {
+        "close": 70.3546,
         "date": "2026-10-07",
-        "open": 69.0654,
         "high": 70.6302,
         "low": 68.4862,
-        "close": 70.3546
+        "open": 69.0654
       },
       {
+        "close": 72.0735,
         "date": "2026-10-08",
-        "open": 69.7474,
         "high": 72.1062,
         "low": 69.4484,
-        "close": 72.0735
+        "open": 69.7474
       },
       {
+        "close": 75.3899,
         "date": "2026-10-09",
-        "open": 72.8676,
         "high": 75.7543,
         "low": 71.9895,
-        "close": 75.3899
+        "open": 72.8676
       },
       {
+        "close": 73.4561,
         "date": "2026-10-12",
-        "open": 75.1938,
         "high": 76.1093,
         "low": 73.1152,
-        "close": 73.4561
+        "open": 75.1938
       },
       {
+        "close": 72.7648,
         "date": "2026-10-13",
-        "open": 72.9984,
         "high": 74.2035,
         "low": 72.3445,
-        "close": 72.7648
+        "open": 72.9984
       },
       {
+        "close": 65.8704,
         "date": "2026-10-14",
-        "open": 70.7283,
         "high": 71.0833,
         "low": 64.1842,
-        "close": 65.8704
+        "open": 70.7283
       },
       {
+        "close": 70.9245,
         "date": "2026-10-15",
-        "open": 64.1422,
         "high": 71.158,
         "low": 63.8619,
-        "close": 70.9245
+        "open": 64.1422
       },
       {
+        "close": 69.1401,
         "date": "2026-10-16",
-        "open": 71.2234,
         "high": 73.0778,
         "low": 67.9444,
-        "close": 69.1401
+        "open": 71.2234
       },
       {
+        "close": 68.0098,
         "date": "2026-10-19",
-        "open": 69.7847,
         "high": 70.0024,
         "low": 67.4679,
-        "close": 68.0098
+        "open": 69.7847
       },
       {
+        "close": 68.9907,
         "date": "2026-10-20",
-        "open": 67.4539,
         "high": 71.0739,
         "low": 67.3371,
-        "close": 68.9907
+        "open": 67.4539
       },
       {
+        "close": 68.673,
         "date": "2026-10-21",
-        "open": 70.0276,
         "high": 70.6909,
         "low": 68.5236,
-        "close": 68.673
+        "open": 70.0276
       },
       {
+        "close": 67.6361,
         "date": "2026-10-22",
-        "open": 67.8323,
         "high": 69.7894,
         "low": 66.6832,
-        "close": 67.6361
+        "open": 67.8323
       },
       {
+        "close": 65.4687,
         "date": "2026-10-23",
-        "open": 66.3375,
         "high": 67.0849,
         "low": 64.2823,
-        "close": 65.4687
+        "open": 66.3375
       },
       {
+        "close": 64.9176,
         "date": "2026-10-26",
-        "open": 65.4687,
         "high": 65.7864,
         "low": 64.5065,
-        "close": 64.9176
+        "open": 65.4687
       },
       {
+        "close": 67.8977,
         "date": "2026-10-27",
-        "open": 66.8887,
         "high": 68.6217,
         "low": 65.6836,
-        "close": 67.8977
+        "open": 66.8887
       },
       {
+        "close": 68.4955,
         "date": "2026-10-28",
-        "open": 68.0098,
         "high": 68.8599,
         "low": 66.814,
-        "close": 68.4955
+        "open": 68.0098
       },
       {
+        "close": 69.9155,
         "date": "2026-10-29",
-        "open": 67.6921,
         "high": 71.186,
         "low": 66.9821,
-        "close": 69.9155
+        "open": 67.6921
       },
       {
+        "close": 68.6357,
         "date": "2026-10-30",
-        "open": 68.9159,
         "high": 69.2644,
         "low": 66.3656,
-        "close": 68.6357
+        "open": 68.9159
       },
       {
+        "close": 68.7384,
         "date": "2026-11-02",
-        "open": 69.5419,
         "high": 72.8022,
         "low": 68.6917,
-        "close": 68.7384
+        "open": 69.5419
       },
       {
+        "close": 67.2344,
         "date": "2026-11-03",
-        "open": 68.3648,
         "high": 69.028,
         "low": 67.0569,
-        "close": 67.2344
+        "open": 68.3648
       },
       {
+        "close": 70.6162,
         "date": "2026-11-04",
-        "open": 67.2344,
         "high": 72.4846,
         "low": 67.2344,
-        "close": 70.6162
+        "open": 67.2344
       },
       {
+        "close": 65.0764,
         "date": "2026-11-05",
-        "open": 70.9992,
         "high": 72.167,
         "low": 63.6704,
-        "close": 65.0764
+        "open": 70.9992
       },
       {
+        "close": 63.6284,
         "date": "2026-11-06",
-        "open": 61.7039,
         "high": 67.0522,
         "low": 61.6759,
-        "close": 63.6284
+        "open": 61.7039
       },
       {
+        "close": 63.5536,
         "date": "2026-11-09",
-        "open": 63.7498,
         "high": 65.2072,
         "low": 63.0305,
-        "close": 63.5536
+        "open": 63.7498
       },
       {
+        "close": 61.6105,
         "date": "2026-11-10",
-        "open": 62.498,
         "high": 63.647,
         "low": 60.3026,
-        "close": 61.6105
+        "open": 62.498
       },
       {
+        "close": 63.3761,
         "date": "2026-11-11",
-        "open": 62.4606,
         "high": 64.6466,
         "low": 61.4844,
-        "close": 63.3761
+        "open": 62.4606
       },
       {
+        "close": 61.5077,
         "date": "2026-11-12",
-        "open": 62.0496,
         "high": 62.4046,
         "low": 60.9566,
-        "close": 61.5077
+        "open": 62.0496
       },
       {
+        "close": 60.8258,
         "date": "2026-11-13",
-        "open": 61.6572,
         "high": 63.0865,
         "low": 60.2372,
-        "close": 60.8258
+        "open": 61.6572
       },
       {
+        "close": 58.5837,
         "date": "2026-11-16",
-        "open": 59.6113,
         "high": 60.0691,
         "low": 57.7803,
-        "close": 58.5837
+        "open": 59.6113
       },
       {
+        "close": 55.5288,
         "date": "2026-11-17",
-        "open": 58.2847,
         "high": 58.537,
         "low": 54.8469,
-        "close": 55.5288
+        "open": 58.2847
       },
       {
+        "close": 55.0337,
         "date": "2026-11-18",
-        "open": 55.8745,
         "high": 56.2482,
         "low": 54.6414,
-        "close": 55.0337
+        "open": 55.8745
       },
       {
+        "close": 53.1653,
         "date": "2026-11-19",
-        "open": 55.4728,
         "high": 56.3977,
         "low": 52.7403,
-        "close": 53.1653
+        "open": 55.4728
       },
       {
+        "close": 50.4468,
         "date": "2026-11-20",
-        "open": 52.3899,
         "high": 53.7445,
         "low": 50.0544,
-        "close": 50.4468
+        "open": 52.3899
       },
       {
+        "close": 54.5666,
         "date": "2026-11-23",
-        "open": 54.3097,
         "high": 55.5849,
         "low": 53.6791,
-        "close": 54.5666
+        "open": 54.3097
       },
       {
+        "close": 55.5288,
         "date": "2026-11-24",
-        "open": 53.8847,
         "high": 56.2575,
         "low": 53.6931,
-        "close": 55.5288
+        "open": 53.8847
       },
       {
+        "close": 56.5378,
         "date": "2026-11-25",
-        "open": 53.4643,
         "high": 56.9301,
         "low": 51.3063,
-        "close": 56.5378
+        "open": 53.4643
       },
       {
+        "close": 57.8036,
         "date": "2026-11-27",
-        "open": 58.4716,
         "high": 58.4809,
         "low": 56.5191,
-        "close": 57.8036
+        "open": 58.4716
       },
       {
+        "close": 58.8733,
         "date": "2026-11-30",
-        "open": 58.92,
         "high": 59.261,
         "low": 57.2478,
-        "close": 58.8733
+        "open": 58.92
       },
       {
+        "close": 61.2181,
         "date": "2026-12-01",
-        "open": 59.3217,
         "high": 61.9094,
         "low": 58.4342,
-        "close": 61.2181
+        "open": 59.3217
       },
       {
+        "close": 62.4046,
         "date": "2026-12-02",
-        "open": 60.9706,
         "high": 63.3378,
         "low": 60.4614,
-        "close": 62.4046
+        "open": 60.9706
       },
       {
+        "close": 59.8916,
         "date": "2026-12-03",
-        "open": 60.7604,
         "high": 61.0033,
         "low": 58.3875,
-        "close": 59.8916
+        "open": 60.7604
       },
       {
+        "close": 58.7612,
         "date": "2026-12-04",
-        "open": 59.4618,
         "high": 60.396,
         "low": 58.0699,
-        "close": 58.7612
+        "open": 59.4618
       },
       {
+        "close": 58.8359,
         "date": "2026-12-07",
-        "open": 57.472,
         "high": 59.602,
         "low": 57.472,
-        "close": 58.8359
+        "open": 57.472
       },
       {
+        "close": 59.2843,
         "date": "2026-12-08",
-        "open": 58.8733,
         "high": 59.8168,
         "low": 57.1637,
-        "close": 59.2843
+        "open": 58.8733
       },
       {
+        "close": 58.2941,
         "date": "2026-12-09",
-        "open": 59.4245,
         "high": 60.2092,
         "low": 57.0609,
-        "close": 58.2941
+        "open": 59.4245
       },
       {
+        "close": 57.5841,
         "date": "2026-12-10",
-        "open": 57.4066,
         "high": 58.2941,
         "low": 56.1734,
-        "close": 57.5841
+        "open": 57.4066
       },
       {
+        "close": 61.816,
         "date": "2026-12-11",
-        "open": 59.5553,
         "high": 62.7035,
         "low": 58.3529,
-        "close": 61.816
+        "open": 59.5553
       },
       {
+        "close": 60.34,
         "date": "2026-12-14",
-        "open": 62.9838,
         "high": 63.7685,
         "low": 59.63,
-        "close": 60.34
+        "open": 62.9838
       },
       {
+        "close": 60.0691,
         "date": "2026-12-15",
-        "open": 60.4754,
         "high": 61.3676,
         "low": 59.5833,
-        "close": 60.0691
+        "open": 60.4754
       },
       {
+        "close": 61.7973,
         "date": "2026-12-16",
-        "open": 60.7791,
         "high": 61.9842,
         "low": 59.6487,
-        "close": 61.7973
+        "open": 60.7791
       },
       {
+        "close": 63.9927,
         "date": "2026-12-17",
-        "open": 63.0118,
         "high": 64.628,
         "low": 62.3485,
-        "close": 63.9927
+        "open": 63.0118
       },
       {
+        "close": 63.8152,
         "date": "2026-12-18",
-        "open": 63.8152,
         "high": 65.5808,
         "low": 63.5443,
-        "close": 63.8152
+        "open": 63.8152
       },
       {
+        "close": 63.3201,
         "date": "2026-12-21",
-        "open": 64.4972,
         "high": 64.7868,
         "low": 63.0959,
-        "close": 63.3201
+        "open": 64.4972
       },
       {
+        "close": 62.2551,
         "date": "2026-12-22",
-        "open": 62.6708,
         "high": 63.3761,
         "low": 61.6955,
-        "close": 62.2551
+        "open": 62.6708
       },
       {
+        "close": 64.4505,
         "date": "2026-12-23",
-        "open": 62.2551,
         "high": 64.5065,
         "low": 61.4704,
-        "close": 64.4505
+        "open": 62.2551
       },
       {
+        "close": 64.2916,
         "date": "2026-12-24",
-        "open": 65.2726,
         "high": 66.3002,
         "low": 63.9834,
-        "close": 64.2916
+        "open": 65.2726
       }
     ],
-    "Chart_EUR_Per_Native": 0.9342000228076177,
+    "Check_Details": "\u2713 Trend (P 64.3 > SMA50 62.5) \u2713 RS (Trend: Up, Val: 0.79) \u2713 RSI (57.7) \u2713 Risc la intrare 6.7%",
+    "Checks_Passed": 4,
+    "Company_Name": "Affirm Holdings, Inc.",
+    "Consensus": "Strong Buy",
+    "Contract_ID": 465119069,
+    "Country": "US",
+    "Currency": "USD",
     "Daily_Change": -0.1589,
-    "RS_vs_SPX": 0.79,
-    "RS_Benchmark": "^GSPC",
-    "RS_Status": "Positive",
+    "Data_Broker": null,
+    "Date": "2026-12-26 01:52",
+    "Days_To_Earnings": 40,
     "Decision": "BUY",
     "Decision_Color": "#4caf50",
-    "Checks_Passed": 4,
-    "Smart_Entry": 67.6605,
-    "Smart_Entry_EUR": 63.2084,
-    "Smart_Type": "LIMIT",
-    "Smart_Reason": "Fib 0.618 Golden Pocket",
-    "Strategy": "Normal",
-    "RR_Ratio": 6.26,
-    "Volume": 1826200,
-    "Avg_Volume": 4332604,
-    "Earnings_Msg": "Report in 40 days (2027-02-04)",
-    "Earnings_Danger": false,
-    "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-04",
-    "Days_To_Earnings": 40,
-    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Danger": false,
     "Earnings_Fetched_At": "2026-12-25T23:52:33+00:00",
-    "Check_Details": "\u2713 Trend (P 64.3 > SMA50 62.5) \u2713 RS (Trend: Up, Val: 0.79) \u2713 RSI (57.7) \u2713 Risc la intrare 6.7%",
-    "Date": "2026-12-26 01:52",
-    "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-25T23:52:33+00:00",
-    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
-    "Market_Data_Timing": "delayed_or_end_of_day",
-    "Data_Broker": null,
+    "Earnings_Msg": "Report in 40 days (2027-02-04)",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Status": "CLEAR",
+    "Exchange": "NASDAQ",
     "Execution_Brokers": [
       "IBKR"
     ],
+    "Finviz_ATR": null,
+    "Finviz_Status": "not_needed",
+    "History_Ticker": "AFRM",
     "IBKR_Data_Only": false,
     "IBKR_Snapshot_Groups": {},
-    "Market": "SUA",
-    "Country": "US",
-    "Exchange": "NASDAQ",
-    "Security_Type": "STK",
-    "Contract_ID": 465119069,
-    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
-    "Options_Supported": true,
+    "Industry": "Credit Services",
     "Instrument_Metadata": {
-      "market": "SUA",
-      "country": "US",
-      "exchange": "NASDAQ",
-      "security_type": "STK",
-      "currency": "USD",
       "contract_id": 465119069,
+      "country": "US",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "market": "SUA",
+      "options_supported": true,
       "sections": [
         "BAG",
         "CFD",
@@ -4731,60 +4699,97 @@
         "STK",
         "WAR"
       ],
-      "options_supported": true,
+      "security_type": "STK",
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "technical_score": 100.0,
-    "momentum_score": 65.03,
-    "research_score": 100.0,
-    "volatility_score": 69.47,
-    "liquidity_score": 50,
-    "options_score": 50.0,
-    "relative_opportunity_score": 50.0,
-    "risk_reward_score": 100.0,
-    "portfolio_fit_available": false,
-    "portfolio_fit_score": null,
-    "portfolio_adjustment_applied": false,
-    "raw_stock_score": 76.7,
-    "raw_stock_score_availability_adjusted": 79.67,
-    "options_score_observed": null,
-    "portfolio_adjusted_score": 76.7,
-    "risk_score": 57.79,
-    "volatility_regime": "elevated",
+    "Last_Analyst_Data": {
+      "Analysts": {
+        "at": "2026-12-25T23:52:33+00:00",
+        "source": "Yahoo",
+        "value": 33
+      },
+      "Consensus": {
+        "at": "2026-12-25T23:52:33+00:00",
+        "source": "Yahoo",
+        "value": "Strong Buy"
+      },
+      "Target": {
+        "at": "2026-12-25T23:52:33+00:00",
+        "source": "Yahoo",
+        "value": 89.5315
+      }
+    },
+    "Market": "SUA",
+    "Market_Data_Fetched_At": "2026-12-25T23:52:33+00:00",
+    "Market_Data_Observed_At": "2026-12-24T00:00:00+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Market_Metadata_Source": "IBKR_MCP_SEARCH_CONTRACTS",
+    "Next_Earnings_Date": "2027-02-04",
+    "Options_Cohort": "OPTIONS_UNAVAILABLE",
+    "Options_Collection_Eligible": true,
+    "Options_Collection_Rank": 1,
+    "Options_Collection_Selected": true,
+    "Options_Context": {
+      "score_available": false
+    },
+    "Options_Data_Available": false,
+    "Options_Data_Partial": false,
+    "Options_Eligibility_Reason": "eligible",
+    "Options_Score": null,
+    "Options_Supported": true,
+    "Pct_To_Target": 39.26,
+    "Plan_Version": 2,
+    "Price": 64.2916,
+    "Price_Native": 68.82,
+    "RR_Ratio": 6.26,
+    "RSI": 57.73,
+    "RSI_Status": "Neutral",
+    "RS_Benchmark": "^GSPC",
+    "RS_Status": "Positive",
+    "RS_vs_SPX": 0.79,
+    "SMA_200": 63.47,
+    "SMA_50": 62.47,
+    "Sector": "Financial Services",
+    "Security_Type": "STK",
+    "Smart_Entry": 67.6605,
+    "Smart_Entry_EUR": 63.2084,
+    "Smart_Reason": "Fib 0.618 Golden Pocket",
+    "Smart_Type": "LIMIT",
+    "Stop_Loss": 59.0029,
+    "Strategy": "Normal",
+    "Target": 89.5315,
+    "Target_Source": "Yahoo",
+    "Technical_Events_Ref": "watchlist:AFRM",
+    "Ticker": "AFRM",
+    "Trend": "Strong Bullish",
+    "VIX_Tag": "Normal",
+    "Vol_M": null,
+    "Vol_W": null,
+    "Volume": 1826200,
+    "_cached_at": 1798242753.8052595,
     "current_decision": "BUY",
     "enhanced_decision": "BUY",
     "enhanced_decision_reason": "",
     "enhanced_stop": 59.0116,
     "enhanced_stop_distance_pct": 8.21,
+    "liquidity_score": 50,
+    "momentum_score": 65.03,
+    "options_score": 50.0,
+    "options_score_observed": null,
+    "portfolio_adjusted_score": 76.7,
+    "portfolio_adjustment_applied": false,
+    "portfolio_fit_available": false,
+    "portfolio_fit_score": null,
+    "raw_stock_score": 76.7,
+    "raw_stock_score_availability_adjusted": 79.67,
+    "relative_opportunity_score": 50.0,
+    "research_score": 100.0,
+    "risk_reward_score": 100.0,
+    "risk_score": 57.79,
     "score_version": "ibkr-enhanced-v1-shadow",
-    "Last_Analyst_Data": {
-      "Analysts": {
-        "value": 33,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:52:33+00:00"
-      },
-      "Consensus": {
-        "value": "Strong Buy",
-        "source": "Yahoo",
-        "at": "2026-12-25T23:52:33+00:00"
-      },
-      "Target": {
-        "value": 89.5315,
-        "source": "Yahoo",
-        "at": "2026-12-25T23:52:33+00:00"
-      }
-    },
-    "_cached_at": 1798242753.8052595,
-    "Options_Collection_Eligible": true,
-    "Options_Eligibility_Reason": "eligible",
-    "Options_Collection_Rank": 1,
-    "Options_Collection_Selected": true,
-    "Options_Data_Available": false,
-    "Options_Data_Partial": false,
-    "Options_Cohort": "OPTIONS_UNAVAILABLE",
-    "Options_Context": {
-      "score_available": false
-    },
-    "Options_Score": null
+    "technical_score": 100.0,
+    "volatility_regime": "elevated",
+    "volatility_score": 69.47
   }
 ]
