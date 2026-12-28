@@ -45,6 +45,9 @@ def test_unresolved_eur_keeps_broker_value(monkeypatch):
     assert result['Current_Value'] == 2602.49
     assert result['Profit'] == 30.49
     assert not result['Chart_History']
+    assert result['Trend'] == result['RSI_Status'] == 'N/A'
+    assert result['RSI'] is None and result['Suggested_Stop'] is None
+    assert result['Sparkline'] == []
 
 
 def test_final_quote_requires_held_contract(monkeypatch):

@@ -4670,7 +4670,11 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                     'Profit_Pct': round((price / buy_price_native - 1) * 100, 2) if price and buy_price_native else None,
                     'Valuation_Source': 'IBKR snapshot', 'Market_Data_Source': 'IBKR snapshot',
                     'Entry_Date': row.get('entry_date'), 'Trail_Pct': trail_pct,
-                    'Trail_Stop': row.get('trail_stop_ibkr'), 'Status': 'N/A',
+                    'Trail_Stop': positive_number(row.get('trail_stop_ibkr')), 'Status': 'N/A',
+                    'Trend': 'N/A', 'RSI_Status': 'N/A', 'RSI': None, 'Sparkline': [],
+                    'Target': None, 'Max_Profit': None, 'Suggested_Stop': None,
+                    'Consensus': '-', 'Analysts': 0, 'Daily_Change': None,
+                    'Date': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
                     'Chart_History': [], 'Chart_Dates': [], 'Chart_OHLC': [],
                 }
             if listing:
@@ -9574,9 +9578,13 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         if isinstance(trail_stop_val, (int, float)): trail_stop_val = f"{trail_stop_val:.2f}"
 
         # RSI Tooltip Logic (Matches Watchlist)
-        rsi_val = row['RSI']
-        rsi_tooltip = ""
-        if rsi_val >= 70:
+        rsi_val = _safe_float_text(row.get('RSI'))
+        rsi_display = f'{rsi_val:.0f}' if rsi_val is not None else '—'
+        suggested = positive_number(row.get('Suggested_Stop'))
+        suggested_display = f'€{suggested:.2f}' if suggested else '—'
+        if rsi_val is None:
+            rsi_tooltip = "Istoric indisponibil pentru această listare."
+        elif rsi_val >= 70:
             rsi_tooltip = "<strong>RSI: Overbought (>70)</strong><br>Supra-cumpărat. Prețul a crescut foarte rapid.<br>⚠️ <strong>Acțiune:</strong> Risc crescut de corecție (scădere). Nu cumpăra la vârf."
         elif 50 <= rsi_val < 70:
             rsi_tooltip = "<strong>RSI: Bullish (50-70)</strong><br>Momentum pozitiv. Cumpărătorii controlează piața.<br>✅ <strong>Acțiune:</strong> Zonă bună pentru trend following."
@@ -9658,7 +9666,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <!-- Trail Stop -->
                         <td>{f"€{trail_stop_val}" if isinstance(trail_stop_val, (int, float)) or (isinstance(trail_stop_val, str) and trail_stop_val) else "-"}</td>
                         
-                        <td>€{row['Suggested_Stop']:.2f}</td>
+                        <td>{suggested_display}</td>
                         <td>€{row['Investment']:,.2f}</td>
                         <td>€{row['Current_Value']:,.2f}</td>
                         <td class="{profit_cls}">€{row['Profit']:,.2f}</td>
@@ -9675,7 +9683,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <td class="trend-{trend_cls}">{row['Trend']}</td>
                         
                         <!-- RSI Value -->
-                        <td style="font-weight: bold; cursor: help;" onmousemove="showTooltip(event, '{rsi_tooltip}')" onmouseout="hideTooltip()">{row['RSI']:.0f}</td>
+                        <td style="font-weight: bold; cursor: help;" onmousemove="showTooltip(event, '{rsi_tooltip}')" onmouseout="hideTooltip()">{rsi_display}</td>
                         
                         <!-- RS vs SPX -->
                         <td style="color: {'#4caf50' if row.get('RS_vs_SPX', 0) and row.get('RS_vs_SPX', 0) > 0 else '#f44336'}; font-weight: bold;">{row.get('RS_vs_SPX', '-') if row.get('RS_vs_SPX') is not None else '-'}%</td>
