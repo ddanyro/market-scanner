@@ -8016,7 +8016,7 @@ def generate_swing_trading_html(data=None, return_signal=False):
                 </div>
             </div>
             <div style="font-size:13px;line-height:1.5;margin-bottom:12px;"><b>Intrarea pe acțiune:</b> trigger propriu, stop, risc/recompensă, lichiditate și cash verificate separat. WAIT pe indice nu interzice cercetarea într-un regim favorabil sau selectiv.</div>
-            <div style="font-size:12px;color:#616161;line-height:1.5;margin-bottom:20px;"><b>Calitatea/prospețimea datelor:</b> {data_quality_text} Toleranța de transport de 96h include weekendul; nu validează profitabilitatea modelului.</div>
+            <div style="font-size:12px;color:#616161;line-height:1.5;margin-bottom:20px;"><b>Calitatea/prospețimea datelor:</b> {data_quality_text} După 96 de ore, ultima bară zilnică a indicilor rămâne valabilă doar până la redeschiderea pieței SUA.</div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;">
                 <div style="padding:14px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;">

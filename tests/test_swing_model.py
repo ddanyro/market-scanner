@@ -138,3 +138,29 @@ def test_boolean_numbers_and_malformed_tide_do_not_confirm_entry():
     data = international_data()
     data['SPX_Price'] = True
     assert evaluate_international(data, now=NOW)['regime'] == 'UNKNOWN'
+
+
+@pytest.mark.parametrize("session,preopen", [
+    ("2026-12-24", "2026-12-28T13:40:35+00:00"),
+    ("2026-09-04", "2026-09-08T13:29:59+00:00"),
+    ("2026-12-31", "2027-01-04T14:29:00+00:00"),
+])
+def test_long_weekend_last_daily_bar_valid_until_reopening(session, preopen):
+    now = datetime.fromisoformat(preopen)
+    data = international_data()
+    data["Breadth_Observed_At"] = preopen
+    for key in ("SPX", "NDX", "VIX"):
+        data[key + "_Observed_At"] = session + "T00:00:00-05:00"
+    quality = evaluate_international(data, now=now)["data_quality"]
+    assert quality["status"] != "UNKNOWN" and not quality.get("manual_refresh_needed")
+    reopened = now.replace(minute=30, second=0) + (timedelta(hours=1) if now.minute >= 30 else timedelta())
+    assert evaluate_international(data, now=reopened)["data_quality"]["manual_refresh_needed"]
+
+
+@pytest.mark.parametrize("stamp", ["2026-12-23T00:00:00-05:00", "2026-12-24T01:00:00-05:00", "bad"])
+def test_long_weekend_does_not_hide_missing_session_or_expired_timestamp(stamp):
+    now = "2026-12-28T13:40:35+00:00"
+    data = international_data()
+    data.update(SPX_Observed_At=stamp, NDX_Observed_At=now, VIX_Observed_At=now, Breadth_Observed_At=now)
+    quality = evaluate_international(data, now=now)["data_quality"]
+    assert quality["manual_refresh_needed"] and len(quality["issues"]) == 1

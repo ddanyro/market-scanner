@@ -5,7 +5,8 @@ Continuation is an unvalidated research setup, never an execution permission.
 96 hours is a data transport tolerance for weekends, not a trading parameter.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 import math
 
 MAX_DATA_AGE_HOURS = 96
@@ -38,6 +39,38 @@ def _fresh(timestamp, now):
         return -1 <= age <= MAX_DATA_AGE_HOURS
     except (TypeError, ValueError, OverflowError):
         return False
+
+
+# Regular equity sessions, https://www.nyse.com/trade/hours-calendars
+# Unknown years keep the existing transport limit. Early closes are sessions.
+_US_CLOSED = {
+    2026: "01-01 01-19 02-16 04-03 05-25 06-19 07-03 09-07 11-26 12-25".split(),
+    2027: "01-01 01-18 02-15 03-26 05-31 06-18 07-05 09-06 11-25 12-24".split(),
+    2028: "01-17 02-21 04-14 05-29 06-19 07-04 09-04 11-23 12-25".split(),
+    2029: "01-01 01-15 02-19 03-30 05-28 06-19 07-04 09-03 11-22 12-25".split(),
+}
+
+
+def _us_daily_fresh(timestamp, now):
+    """A daily bar is labelled at midnight, before the actual session."""
+    if _fresh(timestamp, now):
+        return True
+    try:
+        bar = datetime.fromisoformat(str(timestamp).replace('Z', '+00:00'))
+    except (TypeError, ValueError, OverflowError):
+        return False
+    local = now.astimezone(ZoneInfo('America/New_York'))
+    if bar.time() != time.min or bar.date() >= local.date():
+        return False
+    # Only extend the last daily bar while the exchange has not reopened.
+    day = local.date()
+    if local.time() < time(9, 30):
+        day -= timedelta(days=1)
+    while day.year in _US_CLOSED:
+        if day.weekday() < 5 and day.strftime('%m-%d') not in _US_CLOSED[day.year]:
+            return day == bar.date()
+        day -= timedelta(days=1)
+    return False
 
 
 def _now(value):
@@ -116,7 +149,7 @@ def evaluate_international(data, now=None):
             issues.append(f'{prefix}: preț sau medii lipsă/invalide.')
         if not data.get(f'{prefix}_Observed_At'):
             issues.append(f'{prefix}: lipsește data observației ({prefix}_Observed_At).')
-        elif not _fresh(data.get(f'{prefix}_Observed_At'), now):
+        elif not _us_daily_fresh(data.get(f'{prefix}_Observed_At'), now):
             manual_refresh_needed = True
             issues.append(f'{prefix}: data observației este veche sau invalidă.')
     vix = _number(data.get('VIX_Current'), positive=True)
@@ -125,7 +158,7 @@ def evaluate_international(data, now=None):
         issues.append('VIX: valoare lipsă sau invalidă.')
     if not data.get('VIX_Observed_At'):
         issues.append('VIX: lipsește data observației (VIX_Observed_At).')
-    elif not _fresh(data.get('VIX_Observed_At'), now):
+    elif not _us_daily_fresh(data.get('VIX_Observed_At'), now):
         manual_refresh_needed = True
         issues.append('VIX: data observației este veche sau invalidă.')
     breadth_observed = data.get('Breadth_Observed_At')
