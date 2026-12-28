@@ -72,7 +72,7 @@ def canonical_metadata(
 ) -> dict[str, Any]:
     """Return canonical metadata fields for one instrument observation."""
     contract = contract if isinstance(contract, dict) else {}
-    symbol = _symbol(item)
+    symbol = item.get("IBKR_Listing") or _symbol(item)
     embedded = item.get("Instrument_Metadata")
     embedded = embedded if isinstance(embedded, dict) else {}
     country = _text(
@@ -80,7 +80,7 @@ def canonical_metadata(
         or embedded.get("country")
         or item.get("Country")
         or item.get("country")
-    ).upper() or _suffix_country(symbol)
+    ).upper() or (None if item.get("Valuation_Source") == "IBKR snapshot" else _suffix_country(symbol))
     exchange = _text(
         contract.get("exchange")
         or embedded.get("exchange")

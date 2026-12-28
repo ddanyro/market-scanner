@@ -945,6 +945,69 @@ def _instrument_data_attribution(symbol, instrument, *, fetched_at=None,
     }
 
 
+def _position_contract_id(value):
+    number = _safe_float_text(value)
+    return int(number) if number and number > 0 and number.is_integer() else None
+
+
+def _matches_position(instrument, contract_id, currency):
+    contract = (instrument or {}).get('contract') or {}
+    actual = _position_contract_id(contract.get('conId') or contract.get('contract_id'))
+    quoted = contract.get('currency') or (instrument or {}).get('currency')
+    return (not contract_id or actual == contract_id) and (
+        not quoted or str(quoted).upper() == currency
+    )
+
+
+async def _resolve_euro_positions(requests):
+    """A bare IBKR ticker can refer to an unrelated US security."""
+    import ibkr_mcp
+    result = {}
+    async with ibkr_mcp.ReadOnlyMCPSession() as session:
+        for symbol, cid in requests:
+            response = await session.call('search_contracts', {'query': symbol})
+            for hit in response.get('results', []):
+                if _position_contract_id(hit.get('underlying_contract_id')) != cid:
+                    continue
+                suffix = etf_history.EUROPE.get(hit.get('exchange'), (None,))[0]
+                if (suffix in {'MI', 'DE', 'PA', 'AS', 'MC'}
+                        and hit.get('symbol') == symbol and hit.get('currency') in (None, '', 'EUR')):
+                    result[cid] = f'{symbol}.{suffix}'
+    return result
+
+
+def _qualify_portfolio_listings(frame):
+    if 'contract_id' not in frame or 'currency' not in frame:
+        return frame
+    requests = {}
+    for idx, row in frame.iterrows():
+        symbol = str(row.get('symbol', '')).strip().upper()
+        cid = _position_contract_id(row.get('contract_id'))
+        if (cid and row['currency'] == 'EUR' and symbol and '.' not in symbol
+                and ownership(row)['Broker'].upper() == 'IBKR'):
+            requests[idx] = (symbol, cid)
+    if not requests:
+        return frame
+    import ibkr_mcp
+    cached = ibkr_mcp.get_cached_contract_metadata_map(
+        [f'{symbol}.{suffix}' for symbol, _ in requests.values()
+         for suffix in ('MI', 'DE', 'PA', 'AS', 'MC')])
+    listings = {v['contract_id']: k for k, v in cached.items()
+                if v.get('currency') in (None, '', 'EUR')}
+    missing = [(sym, cid) for sym, cid in requests.values() if cid not in listings]
+    if (missing and os.getenv('IBKR_MCP_MARKET_DATA_ENABLED', '1').lower()
+            not in {'0', 'false', 'no', 'off'} and ibkr_mcp.runtime_enabled()):
+        try:
+            listings.update(asyncio.run(_resolve_euro_positions(missing)))
+        except Exception as exc:
+            print(f'  [IBKR] Listare neconfirmată ({type(exc).__name__}).')
+    frame = frame.copy()
+    frame['ibkr_listing'] = ''
+    for idx, (_, cid) in requests.items():
+        frame.at[idx, 'ibkr_listing'] = listings.get(cid, '')
+    return frame
+
+
 def _refresh_portfolio_quotes_before_save(
     state, rates, *, additional_symbols=None,
 ):
@@ -958,7 +1021,7 @@ def _refresh_portfolio_quotes_before_save(
         if isinstance(item, dict)
     ]
     held_symbols = [
-        str(item.get('Symbol') or '').strip().upper()
+        str(item.get('IBKR_Listing') or item.get('Symbol') or '').strip().upper()
         for item in positions if str(item.get('Symbol') or '').strip()
     ]
     symbols = list(dict.fromkeys([
@@ -985,11 +1048,11 @@ def _refresh_portfolio_quotes_before_save(
     refreshed = 0
     now_text = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
     for item in positions:
-        if item.get('Valuation_Source') == 'Tradeville snapshot':
+        if item.get('Valuation_Source') in ('Tradeville snapshot', 'IBKR snapshot'):
             # The owning broker's position snapshot is the valuation authority.
             # IBKR research quotes must not overwrite it after analysis.
             continue
-        symbol = str(item.get('Symbol') or '').strip().upper()
+        symbol = str(item.get('IBKR_Listing') or item.get('Symbol') or '').strip().upper()
         if symbol not in updated_symbols:
             continue
         instrument = _load_mcp_market_instrument(symbol)
@@ -1001,6 +1064,8 @@ def _refresh_portfolio_quotes_before_save(
             (rates or {}).get(currency)
         )
         if not rate or rate <= 0:
+            continue
+        if not _matches_position(instrument, _position_contract_id(item.get('Contract_ID')), currency):
             continue
         current_price = price_native * rate
         shares = _safe_float_text(item.get('Shares')) or 0
@@ -1273,11 +1338,16 @@ def _load_bvb_yahoo_history(
     return combined
 
 
-def _load_analysis_history(ticker, download_ticker, period='1y'):
+def _load_analysis_history(ticker, download_ticker, period='1y', *, position_conid=None, currency=None):
     """Pentru BVB îmbină sursele, cu IBKR prioritar pe aceeași dată."""
     normalized_ticker = str(ticker or '').upper()
     mcp_instrument = _load_mcp_market_instrument(ticker)
     tws_instrument = _load_tws_instrument(ticker)
+    if position_conid:
+        if not _matches_position(mcp_instrument, position_conid, currency):
+            mcp_instrument = None
+        if not _matches_position(tws_instrument, position_conid, currency):
+            tws_instrument = None
     is_bvb = normalized_ticker.endswith('.RO')
 
     if is_bvb:
@@ -1442,9 +1512,9 @@ def _load_analysis_history(ticker, download_ticker, period='1y'):
     # accidentală cu numai una-două ședințe. Contractul IBKR oferă aliasul
     # listării corecte, iar rezultatul scurt rămâne doar ultimul fallback.
     best_short_history = pd.DataFrame()
-    for yahoo_symbol in _preferred_yahoo_history_symbols(
-        ticker, download_ticker
-    ):
+    yahoo_symbols = ([ticker] if position_conid and currency == 'EUR'
+                     else _preferred_yahoo_history_symbols(ticker, download_ticker))
+    for yahoo_symbol in yahoo_symbols:
         try:
             candidate = _download_yahoo_history(
                 yahoo_symbol, period=period
@@ -1473,6 +1543,8 @@ def _load_analysis_history(ticker, download_ticker, period='1y'):
         datetime.timezone.utc
     ).isoformat(timespec='seconds')
     metadata_only = _load_tws_instrument_metadata(ticker)
+    if position_conid and not _matches_position(metadata_only, position_conid, currency):
+        metadata_only = None
     if metadata_only:
         # Expired contract metadata still resolves names/listings, but its
         # quote and bars failed the freshness gate above. Never reuse them.
@@ -1822,7 +1894,7 @@ def _canonicalize_instrument_items(items, context_by_symbol=None):
     """Apply one metadata contract to watchlist, portfolio and snapshots."""
     rows = [dict(item) for item in (items or []) if isinstance(item, dict)]
     symbols = [
-        str(item.get('Ticker') or item.get('Symbol') or item.get('symbol') or '')
+        str(item.get('IBKR_Listing') or item.get('Ticker') or item.get('Symbol') or item.get('symbol') or '')
         for item in rows
     ]
     contracts = {}
@@ -1835,10 +1907,16 @@ def _canonicalize_instrument_items(items, context_by_symbol=None):
     result = []
     for item in rows:
         symbol = str(
-            item.get('Ticker') or item.get('Symbol') or item.get('symbol') or ''
+            item.get('IBKR_Listing') or item.get('Ticker') or item.get('Symbol') or item.get('symbol') or ''
         ).upper()
         context = context_by_symbol.get(symbol, {})
         contract = context.get('instrument_metadata') or contracts.get(symbol)
+        cid = _position_contract_id(item.get('Contract_ID'))
+        if item.get('Valuation_Source') == 'IBKR snapshot':
+            contract = None
+        if cid and contract and (_position_contract_id(contract.get('contract_id')) != cid
+                                 or contract.get('currency') not in (None, '', item.get('Currency'))):
+            contract = None
         result.append(instrument_metadata.apply_metadata(item, contract))
     return result
 
@@ -3239,7 +3317,7 @@ def _portfolio_market_data_symbols(portfolio_data):
         )
         if symbol_column:
             for _, row in portfolio_data.dropna(subset=[symbol_column]).iterrows():
-                symbol = str(row[symbol_column]).strip().upper()
+                symbol = str(row.get('ibkr_listing') or row[symbol_column]).strip().upper()
                 if str(row.get('currency', row.get('Currency', ''))).upper() == 'RON' and not symbol.endswith('.RO'):
                     symbol += '.RO'
                 symbols.append(symbol)
@@ -4571,6 +4649,33 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         if currency == 'EUR': rate = 1.0
 
         history_symbol = ticker
+        cid = _position_contract_id(row.get('contract_id')) if ownership(row)['Broker'].upper() == 'IBKR' else None
+        listing = row.get('ibkr_listing') or ''
+        if currency == 'EUR' and (cid or (ownership(row)['Broker'].upper() == 'IBKR'
+                                         and positive_number(row.get('current_price')))):
+
+            if not listing and '.' not in ticker:
+                # No exchange confirmed. Keep the broker valuation without
+                # borrowing prices, indicators or targets from a US namesake.
+                price = positive_number(row.get('current_price'))
+                print(f'  [IBKR] {ticker}: listare neconfirmată, folosim doar poziția IBKR.')
+                return {
+                    'Symbol': ticker, **ownership(row), 'Position_ID': position_key(row),
+                    'Contract_ID': cid, 'Currency': currency, 'Shares': shares,
+                    'Current_Price': round(price, 2) if price else None,
+                    'Price_Native': price, 'Buy_Price': buy_price_native,
+                    'Investment': round(buy_price_native * shares, 2),
+                    'Current_Value': round(price * shares, 2) if price else None,
+                    'Profit': round((price - buy_price_native) * shares, 2) if price else None,
+                    'Profit_Pct': round((price / buy_price_native - 1) * 100, 2) if price and buy_price_native else None,
+                    'Valuation_Source': 'IBKR snapshot', 'Market_Data_Source': 'IBKR snapshot',
+                    'Entry_Date': row.get('entry_date'), 'Trail_Pct': trail_pct,
+                    'Trail_Stop': row.get('trail_stop_ibkr'), 'Status': 'N/A',
+                    'Chart_History': [], 'Chart_Dates': [], 'Chart_OHLC': [],
+                }
+            if listing:
+                history_symbol = download_ticker = actual_download_ticker = listing
+                valuation_fields['IBKR_Listing'] = listing
         if currency == 'RON' and not is_bvb_position:
             is_bvb_position = True
             history_symbol = download_ticker = actual_download_ticker = ticker + '.RO'
@@ -4595,12 +4700,13 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             tws_instrument,
             data_attribution,
         ) = _load_analysis_history(
-            history_symbol, download_ticker, period='1y'
+            history_symbol, download_ticker, period='1y',
+            **({'position_conid': cid, 'currency': currency} if cid else {}),
         )
         # Chiar când OHLCV vine direct din MCP/TWS, cererile auxiliare și
         # proveniența trebuie să folosească listarea Yahoo calificată exact.
         # Pentru 3USL, metadata contractului rezolvă generic 3USL.MI.
-        actual_download_ticker = _preferred_yahoo_history_symbols(
+        actual_download_ticker = listing or _preferred_yahoo_history_symbols(
             history_symbol, actual_download_ticker
         )[0]
         earnings_snapshot = get_earnings_snapshot(
@@ -4614,7 +4720,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         elif download_ticker in ticker_cache and ticker_cache[download_ticker] is not None:
              df = ticker_cache[download_ticker]
              # print(f"  [Cache] Used cached data for {download_ticker}")
-        elif not is_bvb_position and tradeville_price is None:
+        elif not is_bvb_position and tradeville_price is None and not cid:
             # A broker-valued position must not be paired with a guessed
             # foreign listing whose currency can differ from its snapshot.
             time.sleep(2)
@@ -4683,7 +4789,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             tws_price_avail = False
             tws_price_native = 0.0
             tws_file = 'tws_positions.csv'
-            if os.path.exists(tws_file):
+            if not cid and os.path.exists(tws_file):
                 mtime = os.path.getmtime(tws_file)
                 if time.time() - mtime < 300:  # 5 minute
                     try:
@@ -4701,6 +4807,8 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                         
             if tradeville_price is not None:
                 current_price_native = tradeville_price
+            elif cid and positive_number(row.get('current_price')) and (listing or not tws_price_avail):
+                current_price_native = float(row['current_price'])
             elif tws_price_avail:
                 current_price_native = tws_price_native
                 print(f"    [TWS API] Fallback to live TWS price for {ticker}: {tws_price_native}")
@@ -4730,6 +4838,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 **ownership(row),
                 'Position_ID': position_key(row),
                 'Shares': int(shares),
+                'Contract_ID': cid,
                 'Current_Price': round(current_price, 2),
                 'Price_Native': round(current_price_native, 2),
                 'Buy_Price': round(buy_price, 2),
@@ -4787,7 +4896,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         tws_price_native = _tws_instrument_market_price(tws_instrument)
         tws_price_avail = bool(tws_price_native)
         tws_file = 'tws_positions.csv'
-        if not tws_price_avail and os.path.exists(tws_file):
+        if not cid and not tws_price_avail and os.path.exists(tws_file):
             mtime = os.path.getmtime(tws_file)
             if time.time() - mtime < 300:  # 5 minute
                 try:
@@ -4806,6 +4915,8 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         if tradeville_price is not None:
             current_price_native = tradeville_price
             print(f"  [Tradeville snapshot] Preț evaluare {ticker}: {current_price_native}")
+        elif cid and positive_number(row.get('current_price')) and (listing or not tws_price_avail):
+            current_price_native = float(row['current_price'])
         elif tws_price_avail:
             current_price_native = tws_price_native
             print(f"  [TWS API] Using live TWS price for {ticker}: {current_price_native}")
@@ -5189,7 +5300,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
         enhanced_market_fields = _ibkr_enhanced_market_fields(
             selected_market_instrument
         )
-        history_ticker = _preferred_yahoo_history_symbols(
+        history_ticker = listing or _preferred_yahoo_history_symbols(
             history_symbol, actual_download_ticker
         )[0]
         technical_events_result = technical_events.analyze(
@@ -5215,7 +5326,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             'Current_Price': round(current_price, 2),
             'Price_Native': round(current_price_native, 2),
             'Currency': currency,
-            'Contract_ID': row.get('contract_id'),
+            'Contract_ID': cid,
             'Asset_Class': row.get('asset_class'),
             'Market_Value_IBKR': row.get('market_value_ibkr'),
             'Daily_PnL_IBKR': row.get('daily_pnl_ibkr'),
@@ -6304,7 +6415,9 @@ def _preserve_portfolio_chart_history(previous_items, updated_items):
         item = dict(raw_item)
         symbol = str(item.get('Symbol') or '').upper()
         previous = previous_by_symbol.get(position_key(item))
-        if not previous:
+        if not previous or item.get('Valuation_Source') == 'IBKR snapshot' or (item.get('IBKR_Listing') and (
+                previous.get('History_Ticker') != item['IBKR_Listing']
+                or previous.get('Contract_ID') != item.get('Contract_ID'))):
             merged_items.append(item)
             continue
 
@@ -13156,7 +13269,7 @@ def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
         except Exception as e:
             print(f"Sincronizare IBKR a eșuat sau nu este disponibilă: {e}")
         
-    portfolio_data = load_portfolio()
+    portfolio_data = _qualify_portfolio_listings(load_portfolio())
     _prefetch_ibkr_mcp_market_data(
         _portfolio_market_data_symbols(portfolio_data),
         label='portofoliu + TVBETETF',
@@ -13280,7 +13393,7 @@ def update_portfolio_positions_only(state, rates, vix_val):
     snapshot valid, iar fiecare simbol procesat provine exclusiv din portfolio.
     """
     print("\n=== Actualizare strictă a pozițiilor deținute ===")
-    portfolio_data = load_portfolio()
+    portfolio_data = _qualify_portfolio_listings(load_portfolio())
     _prefetch_ibkr_mcp_market_data(
         _portfolio_market_data_symbols(portfolio_data),
         label='portofoliu + TVBETETF',
