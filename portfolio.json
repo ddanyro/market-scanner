@@ -8,8 +8,8 @@
     "History_Ticker": "MU",
     "Company_Name": "MICRON TECHNOLOGY INC",
     "Shares": 2,
-    "Current_Price": 712.45,
-    "Price_Native": 760.19,
+    "Current_Price": 697.28,
+    "Price_Native": 744.0,
     "Currency": "USD",
     "Contract_ID": 9939,
     "Asset_Class": null,
@@ -19,7 +19,7 @@
     "Buy_Price": 683.28,
     "Target": 1206.52,
     "Target_Source": "Yahoo",
-    "Trail_Stop": 596.94,
+    "Trail_Stop": 596.97,
     "Suggested_Stop": 608.22,
     "ATR_Native": 55.608571,
     "Finviz_Status": "not_needed",
@@ -29,9 +29,9 @@
     "Trail_Pct": 14.0,
     "Investment": 1366.55,
     "Entry_Date": "-",
-    "Current_Value": 1424.9,
-    "Profit": 58.35,
-    "Profit_Pct": 4.27,
+    "Current_Value": 1394.55,
+    "Profit": 28.0,
+    "Profit_Pct": 2.05,
     "Max_Profit": 1046.5,
     "Consensus": "Strong Buy",
     "Analysts": 46,
@@ -860,32 +860,32 @@
       }
     ],
     "Daily_Change": -10.1593,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 21:22",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-03-24",
     "Days_To_Earnings": 86,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:18:59+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-28T17:49:04.654387+00:00",
-    "Market_Data_Observed_At": "2026-12-28T17:49:02+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T19:22:18.131419+00:00",
+    "Market_Data_Observed_At": "2026-12-28T19:22:16+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 738.96,
-    "Ask": 739.1800000000001,
-    "Spread_Pct": 0.02976713978378601,
+    "Bid": 743.94,
+    "Ask": 744.0500000000001,
+    "Spread_Pct": 0.014785045598426553,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 24777845464.0,
+    "Avg_90D_USD_Volume": 24944291051.0,
     "Historical_Vol": 1.0223659301189572,
-    "Implied_Volatility": 0.5327297480589066,
+    "Implied_Volatility": 0.5379558463470949,
     "IV_Percentile": 0.11599999666213989,
-    "YTD_Change_IBKR": 453.91298828125,
+    "YTD_Change_IBKR": 458.81298828125,
     "Dividend_Yield_IBKR": 0.09,
     "IBKR_Misc_Statistics": {
       "high_13w": 1108.5400390625,
@@ -897,9 +897,6 @@
       "open_52w": 290.5060119628906
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -919,6 +916,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -954,17 +954,17 @@
       "Analysts": {
         "value": 46,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Target": {
         "value": 1206.52,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       }
     }
   },
@@ -3395,16 +3395,16 @@
       }
     ],
     "Daily_Change": 0.0655,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 20:19",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:00+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T18:19:00+00:00",
     "Market_Data_Observed_At": "2026-12-28T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -5867,16 +5867,16 @@
       }
     ],
     "Daily_Change": 0.0655,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 20:19",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:01+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T18:19:01+00:00",
     "Market_Data_Observed_At": "2026-12-28T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -5921,8 +5921,8 @@
     "History_Ticker": "QLYS",
     "Company_Name": "QUALYS INC",
     "Shares": 2,
-    "Current_Price": 222.93,
-    "Price_Native": 237.87,
+    "Current_Price": 226.74,
+    "Price_Native": 241.93,
     "Currency": "USD",
     "Contract_ID": 114814349,
     "Asset_Class": null,
@@ -5942,9 +5942,9 @@
     "Trail_Pct": 9.94,
     "Investment": 418.93,
     "Entry_Date": "2026-12-17",
-    "Current_Value": 445.86,
-    "Profit": 26.94,
-    "Profit_Pct": 6.43,
+    "Current_Value": 453.47,
+    "Profit": 34.54,
+    "Profit_Pct": 8.25,
     "Max_Profit": -34.93,
     "Consensus": "Hold",
     "Analysts": 18,
@@ -6827,32 +6827,32 @@
       }
     ],
     "Daily_Change": 1.8932,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 21:22",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-02",
     "Days_To_Earnings": 36,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-28T18:18:53+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:01+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-28T17:49:04.654569+00:00",
-    "Market_Data_Observed_At": "2026-12-28T17:17:27+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T19:22:18.131609+00:00",
+    "Market_Data_Observed_At": "2026-12-28T19:11:56+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 239.5,
-    "Ask": 240.02,
-    "Spread_Pct": 0.21688355021688782,
+    "Bid": 241.67000000000002,
+    "Ask": 242.05,
+    "Spread_Pct": 0.1571156867609342,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 194865280.0,
+    "Avg_90D_USD_Volume": 196237344.0,
     "Historical_Vol": 0.7083983260867576,
-    "Implied_Volatility": 0.6518472134943303,
-    "IV_Percentile": 0.9039999842643738,
-    "YTD_Change_IBKR": 107.54000610351562,
+    "Implied_Volatility": 0.6461008357343576,
+    "IV_Percentile": 0.8920000195503235,
+    "YTD_Change_IBKR": 109.03000610351563,
     "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 255.97999572753906,
@@ -6864,9 +6864,6 @@
       "open_52w": 139.69000244140625
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -6886,6 +6883,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -6920,17 +6920,17 @@
       "Analysts": {
         "value": 18,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Consensus": {
         "value": "Hold",
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Target": {
         "value": 192.0,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       }
     }
   },
@@ -6943,8 +6943,8 @@
     "History_Ticker": "RDDT",
     "Company_Name": "REDDIT INC-CL A",
     "Shares": 53,
-    "Current_Price": 108.03,
-    "Price_Native": 115.27,
+    "Current_Price": 104.67,
+    "Price_Native": 111.68,
     "Currency": "USD",
     "Contract_ID": 692025016,
     "Asset_Class": null,
@@ -6964,9 +6964,9 @@
     "Trail_Pct": 6.75,
     "Investment": 5470.37,
     "Entry_Date": "-",
-    "Current_Value": 5725.65,
-    "Profit": 255.27,
-    "Profit_Pct": 4.67,
+    "Current_Value": 5547.32,
+    "Profit": 76.95,
+    "Profit_Pct": 1.41,
     "Max_Profit": 1430.11,
     "Consensus": "Buy",
     "Analysts": 30,
@@ -7822,32 +7822,32 @@
       }
     ],
     "Daily_Change": -0.1781,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 21:22",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-04",
     "Days_To_Earnings": 38,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-28T18:18:54+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:01+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-28T17:49:05.882065+00:00",
-    "Market_Data_Observed_At": "2026-12-28T17:48:38+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T19:22:19.485026+00:00",
+    "Market_Data_Observed_At": "2026-12-28T19:20:11+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 111.09,
-    "Ask": 111.19,
-    "Spread_Pct": 0.08997660608241345,
+    "Bid": 111.73,
+    "Ask": 111.79,
+    "Spread_Pct": 0.053686471009307686,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 599346504.0,
+    "Avg_90D_USD_Volume": 602716800.0,
     "Historical_Vol": 0.5903396110844334,
-    "Implied_Volatility": 0.5403701643938221,
+    "Implied_Volatility": 0.5406176235678802,
     "IV_Percentile": 0.019999999552965164,
-    "YTD_Change_IBKR": -118.76999511718749,
+    "YTD_Change_IBKR": -118.1899951171875,
     "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 164.72000122070312,
@@ -7859,9 +7859,6 @@
       "open_52w": 225.7899932861328
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -7881,6 +7878,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -7916,17 +7916,17 @@
       "Analysts": {
         "value": 30,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Consensus": {
         "value": "Buy",
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Target": {
         "value": 130.2,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       }
     }
   },
@@ -7939,8 +7939,8 @@
     "History_Ticker": "RELY",
     "Company_Name": "REMITLY GLOBAL INC",
     "Shares": 70,
-    "Current_Price": 25.67,
-    "Price_Native": 27.39,
+    "Current_Price": 25.49,
+    "Price_Native": 27.2,
     "Currency": "USD",
     "Contract_ID": 516382772,
     "Asset_Class": null,
@@ -7960,9 +7960,9 @@
     "Trail_Pct": 8.64,
     "Investment": 1795.21,
     "Entry_Date": "-",
-    "Current_Value": 1796.89,
-    "Profit": 1.69,
-    "Profit_Pct": 0.09,
+    "Current_Value": 1784.43,
+    "Profit": -10.78,
+    "Profit_Pct": -0.6,
     "Max_Profit": 257.0,
     "Consensus": "Strong Buy",
     "Analysts": 12,
@@ -8809,32 +8809,32 @@
       }
     ],
     "Daily_Change": 0.0,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 21:22",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-17",
     "Days_To_Earnings": 51,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2026-12-28T18:18:54+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:02+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-28T17:49:06.115038+00:00",
-    "Market_Data_Observed_At": "2026-12-28T17:48:43+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T19:22:19.621018+00:00",
+    "Market_Data_Observed_At": "2026-12-28T19:21:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
       "IBKR"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 27.03,
-    "Ask": 27.04,
-    "Spread_Pct": 0.03698908821896804,
+    "Bid": 27.18,
+    "Ask": 27.22,
+    "Spread_Pct": 0.14705882352940863,
     "Quote_Status": "REALTIME",
-    "Avg_90D_USD_Volume": 90895508.0,
+    "Avg_90D_USD_Volume": 91450264.0,
     "Historical_Vol": 0.5306117752371502,
-    "Implied_Volatility": 0.5579887865031072,
-    "IV_Percentile": 0.5680000185966492,
-    "YTD_Change_IBKR": 13.229999809265138,
+    "Implied_Volatility": 0.5323025071239191,
+    "IV_Percentile": 0.515999972820282,
+    "YTD_Change_IBKR": 13.399999809265136,
     "Dividend_Yield_IBKR": 0.0,
     "IBKR_Misc_Statistics": {
       "high_13w": 28.408000946044922,
@@ -8846,9 +8846,6 @@
       "open_52w": 14.279999732971191
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -8868,6 +8865,9 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -8901,17 +8901,17 @@
       "Analysts": {
         "value": 12,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       },
       "Target": {
         "value": 29.32,
         "source": "Yahoo",
-        "at": "2026-12-28T18:18:56+00:00"
+        "at": "2026-12-28T18:19:05+00:00"
       }
     }
   },
@@ -8924,8 +8924,8 @@
     "History_Ticker": "WCBR.MI",
     "Company_Name": "WT CYBERSECURITY-USD ACC",
     "Shares": 50,
-    "Current_Price": 51.96,
-    "Price_Native": 51.96,
+    "Current_Price": 52.17,
+    "Price_Native": 52.17,
     "Currency": "EUR",
     "Contract_ID": 468067214,
     "Asset_Class": null,
@@ -8945,9 +8945,9 @@
     "Trail_Pct": 8.53,
     "Investment": 2572.0,
     "Entry_Date": "-",
-    "Current_Value": 2598.0,
-    "Profit": 26.0,
-    "Profit_Pct": 1.01,
+    "Current_Value": 2608.5,
+    "Profit": 36.5,
+    "Profit_Pct": 1.42,
     "Max_Profit": 364.79,
     "Consensus": "-",
     "Analysts": 0,
@@ -8958,7 +8958,7 @@
     "VIX_Tag": "Normal",
     "Sell_Decision": "HOLD",
     "Sell_Reason": "Trend UP (P 52.0 > SMA200 33.4), RSI 68, Risk 7.9%",
-    "RS_vs_SPX": null,
+    "RS_vs_SPX": 31.89,
     "Chart_History": [
       32.935,
       32.805,
@@ -9776,17 +9776,17 @@
       }
     ],
     "Daily_Change": -0.17,
-    "Date": "2026-12-28 20:18",
+    "Date": "2026-12-28 21:22",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2026-12-28T18:18:55+00:00",
+    "Earnings_Fetched_At": "2026-12-28T18:19:03+00:00",
     "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2026-12-28T17:49:06.472145+00:00",
-    "Market_Data_Observed_At": "2026-12-28T17:23:56+00:00",
+    "Market_Data_Fetched_At": "2026-12-28T19:22:20.191630+00:00",
+    "Market_Data_Observed_At": "2026-12-28T19:04:18+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -9797,7 +9797,7 @@
     "Quote_Status": "DELAYED",
     "Avg_90D_USD_Volume": 9891406.0,
     "Historical_Vol": 0.5904443828363515,
-    "YTD_Change_IBKR": 28.633000411987304,
+    "YTD_Change_IBKR": 28.513000411987306,
     "Perf_1D_IBKR": 5.55,
     "Perf_1W_IBKR": 12.86,
     "Perf_1M_IBKR": 1.81,
@@ -9814,9 +9814,6 @@
       "open_52w": 23.8700008392334
     },
     "IBKR_Snapshot_Groups": {
-      "display": [
-        "dividend_yield"
-      ],
       "quote": [
         "last",
         "bid_ask",
@@ -9839,6 +9836,9 @@
       "risk": [
         "historical_vol",
         "misc_statistics"
+      ],
+      "display": [
+        "dividend_yield"
       ]
     },
     "IBKR_Listing": "WCBR.MI",
