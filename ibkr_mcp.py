@@ -12,6 +12,7 @@ import base64
 import datetime
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -19,7 +20,7 @@ import secrets
 import stat
 import time
 import webbrowser
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, asynccontextmanager
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -209,6 +210,45 @@ def _market_failure(error: Any) -> dict[str, Any]:
         "error": message[:500],
         "transient": _is_transient_mcp_error(message),
     }
+
+
+_RETRYABLE_HTTP = {500, 502, 503, 504}
+
+
+def _compact_mcp_log(record):
+    # The SDK logs notification failures itself instead of propagating them.
+    if record.msg == "Error in post_writer" and record.exc_info:
+        response = getattr(record.exc_info[1], "response", None)
+        if (getattr(response, "status_code", None) in _RETRYABLE_HTTP
+                and str(response.url) == MCP_URL):
+            record.msg = f"IBKR MCP temporar indisponibil (HTTP {response.status_code})."
+            record.args = ()
+            record.exc_info = record.exc_text = None
+    return True
+
+
+logging.getLogger("mcp.client.streamable_http").addFilter(_compact_mcp_log)
+
+
+def _market_http_client(httpx, **options):
+    """Retry a refused read-only MCP POST once, before consuming the stream."""
+    class MarketClient(httpx.AsyncClient):
+        @asynccontextmanager
+        async def stream(self, method, url, **kwargs):
+            async with super().stream(method, url, **kwargs) as response:
+                retry = response.headers.get("Retry-After", "1").strip()
+                if (response.status_code not in _RETRYABLE_HTTP or method != "POST"
+                        or str(url) != MCP_URL or "json" not in kwargs
+                        or retry not in {"0", "1", "2"}):
+                    yield response
+                    return
+            # Longer delays or HTTP dates are left to the normal fallback.
+            print(f"  [IBKR MCP] HTTP {response.status_code}, reîncercăm o dată.")
+            await asyncio.sleep(int(retry))
+            async with super().stream(method, url, **kwargs) as response:
+                yield response
+
+    return MarketClient(**options)
 
 
 def _load_sdk():
@@ -626,7 +666,8 @@ class ReadOnlyMCPSession:
             token = await ReadOnlyOAuthClient(FileTokenStorage()).access_token(
                 interactive=self.interactive
             )
-            http_client = self.sdk["httpx"].AsyncClient(
+            http_client = _market_http_client(
+                self.sdk["httpx"],
                 headers={
                     "Authorization": f"Bearer {token}",
                     "User-Agent": USER_AGENT,
@@ -668,8 +709,10 @@ class ReadOnlyMCPSession:
                 cause = transport_error or exc
                 while isinstance(cause, BaseExceptionGroup) and cause.exceptions:
                     cause = cause.exceptions[0]
+                status = getattr(getattr(cause, "response", None), "status_code", None)
+                detail = f"HTTP {status}" if status else type(cause).__name__
                 raise IBKRMCPConnectionInterrupted(
-                    f"Conexiunea IBKR MCP s-a întrerupt ({type(cause).__name__})."
+                    f"Conexiunea IBKR MCP s-a întrerupt ({detail})."
                 ) from cause
         elif exc is None and transport_error is not None:
             raise transport_error

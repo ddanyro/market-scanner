@@ -784,3 +784,56 @@ class TestIBKRMCPTransport(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await task
         self.assertEqual(client.__aexit__.await_count, 1)
+
+    async def test_503_retry_is_bounded_and_respects_retry_after(self):
+        import httpx
+
+        for codes, delay in [([503, 200], "0"), ([503, 503], "0"),
+                             ([500, 200], "0"), ([502, 200], "0"), ([504, 200], "0"),
+                             ([503], "60"), ([401], "0")]:
+            requests = []
+
+            def respond(request):
+                requests.append(request.content)
+                return httpx.Response(codes[len(requests)-1], headers={"Retry-After": delay})
+
+            async with ibkr_mcp._market_http_client(
+                httpx, transport=httpx.MockTransport(respond)
+            ) as client:
+                async with client.stream("POST", ibkr_mcp.MCP_URL, json={"method": "initialize"}) as response:
+                    self.assertEqual(response.status_code, codes[-1])
+            self.assertEqual(len(requests), len(codes))
+            self.assertEqual(len(set(requests)), 1)
+
+    async def test_503_notification_log_is_compact_only_for_ibkr(self):
+        import logging
+        import httpx
+
+        logger = logging.getLogger("mcp.client.streamable_http")
+        with self.assertLogs(logger, level="ERROR") as logs:
+            for code in (503, 500, 401):
+                try:
+                    httpx.Response(code, request=httpx.Request("POST", ibkr_mcp.MCP_URL)).raise_for_status()
+                except httpx.HTTPStatusError:
+                    logger.exception("Error in post_writer")
+        self.assertIn("HTTP 503", logs.output[0])
+        self.assertNotIn("Traceback", logs.output[0])
+        self.assertIn("HTTP 500", logs.output[1])
+        self.assertNotIn("Traceback", logs.output[1])
+        self.assertIn("Traceback", logs.output[2])
+
+    async def test_503_during_initialize_preserves_http_status(self):
+        import asyncio
+        import httpx
+
+        async def fail():
+            httpx.Response(503, request=httpx.Request("POST", ibkr_mcp.MCP_URL)).raise_for_status()
+
+        async def initialize():
+            self.group.start_soon(fail)
+            await asyncio.Event().wait()
+
+        self.sdk(initialize)
+        with self.assertRaisesRegex(ibkr_mcp.IBKRMCPConnectionInterrupted, "HTTP 503"):
+            async with ibkr_mcp.ReadOnlyMCPSession():
+                self.fail("failed transport should not open")
