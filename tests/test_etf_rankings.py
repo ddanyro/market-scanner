@@ -195,3 +195,20 @@ def test_shorter_yahoo_series_does_not_hide_broker_diagnostic(monkeypatch):
     scanner._etf_features("TEST.DE", instrument, "IBKR MCP", diagnostics=diagnostics)
     scanner._etf_features("TEST.DE", diagnostics=diagnostics)
     assert diagnostics["TEST.DE"] == dict(source="IBKR MCP · ALT (Milano, EUR)", sessions=54)
+
+
+@pytest.mark.parametrize("symbol", ["ZPDE.DE", "KSTR.MI"])
+def test_euro_etf_watchlist_price(monkeypatch, symbol):
+    import market_scanner as scanner
+
+    bars = pd.DataFrame(dict(Open=49., High=51., Low=48., Close=50., Volume=10000),
+                        index=pd.bdate_range("2025-01-01", periods=220))
+    monkeypatch.setattr(scanner, "_load_analysis_history",
+                        lambda *a, **kw: (bars.copy(), None, None, {}))
+    monkeypatch.setattr(scanner, "_download_yahoo_history", lambda *a, **kw: bars.copy())
+    monkeypatch.setattr(scanner, "_get_yahoo_info", lambda *a, **kw: {"longName": "Test ETF"})
+    monkeypatch.setattr(scanner, "get_earnings_snapshot", lambda *a, **kw: {"status": "N/A"})
+    monkeypatch.setattr(scanner, "_target_and_finviz_data", lambda *a, **kw: (None, {}, {}))
+    row = scanner.process_watchlist_ticker(symbol, 18, {"USD": 0.9, "EUR": 1})
+    assert row["Currency"] == "EUR"
+    assert row["Price"] == row["Price_Native"] == 50

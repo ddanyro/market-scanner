@@ -5437,7 +5437,7 @@ def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
         # Detect Currency
         currency = 'USD'
         if '.RO' in ticker: currency = 'RON'
-        elif '.PA' in ticker or '.DE' in ticker or '.AS' in ticker or '.FR' in ticker or 'LQQ' in ticker: currency = 'EUR'
+        elif ticker.endswith(('.PA', '.DE', '.AS', '.FR', '.MI')) or 'LQQ' in ticker: currency = 'EUR'
         elif '.L' in ticker: currency = 'GBP'
         
         rate = rates.get(currency, rates['USD'])
