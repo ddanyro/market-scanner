@@ -238,3 +238,37 @@ def test_push_canonicalizes_json_before_hashing_and_upload(
     descriptor = manifest["artifacts"]["dashboard-state"]
     assert Path("dashboard_state.json").read_bytes() == expected
     assert gzip.decompress(client.get(descriptor["key"])) == expected
+
+
+def test_concurrent_staged_upload_survives_publish(tmp_path, monkeypatch, r2_config):
+    monkeypatch.chdir(tmp_path)
+    write_runtime_files(tmp_path)
+    client = MemoryR2()
+    store.push_runtime(config=r2_config, client=client)
+    pending = f"{store.PREFIX}/watchlist-details/versions/in-flight.gz"
+    client.put(pending, b"another publisher")
+    store.push_runtime(config=r2_config, client=client)
+    assert client.exists(pending)
+
+
+def test_unchanged_details_are_repaired_if_missing(tmp_path, monkeypatch, r2_config):
+    monkeypatch.chdir(tmp_path)
+    files = write_runtime_files(tmp_path)
+    client = MemoryR2()
+    manifest = store.push_runtime(config=r2_config, client=client)
+    key = manifest["artifacts"]["watchlist-details"]["key"]
+    client.delete(key)
+    store.push_runtime(config=r2_config, client=client)
+    assert gzip.decompress(client.get(key)) == files["watchlist_details.json"]
+
+
+def test_missing_inherited_dashboard_blocks_publish(tmp_path, monkeypatch, r2_config):
+    monkeypatch.chdir(tmp_path)
+    write_runtime_files(tmp_path)
+    client = MemoryR2()
+    manifest = store.push_runtime(config=r2_config, client=client, publish_loader=True)
+    client.delete(manifest["artifacts"]["dashboard-html"]["key"])
+    old = client.get(store.MANIFEST_KEY)
+    with pytest.raises(RuntimeError, match="dashboard-html"):
+        store.push_runtime(config=r2_config, client=client)
+    assert client.get(store.MANIFEST_KEY) == old

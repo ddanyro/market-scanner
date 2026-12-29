@@ -150,19 +150,24 @@ def _previous_version_keys(previous_descriptor, current_key):
     return retained
 
 
-def _prune_runtime_versions(client, artifacts):
-    """Delete unreferenced runtime versions, never shadow snapshot datasets."""
+def _prune_runtime_versions(client, previous, artifacts):
+    """Only expire versions displaced by this publication.
+
+    A prefix listing also contains uploads from concurrent runs that have
+    not published their manifest yet. Never delete those staged objects.
+    """
     pruned = []
     for name, descriptor in artifacts.items():
         prefix = f"{PREFIX}/{name}/versions/"
-        retained = {
-            descriptor.get("key"),
-            *(descriptor.get("previous_keys") or []),
-        }
-        for key in client.list_keys(prefix):
-            if key not in retained:
-                client.delete(key)
-                pruned.append(key)
+        retained = {descriptor["key"], *descriptor.get("previous_keys", [])}
+        old = previous.get("artifacts", {}).get(name, {})
+        for key in old.get("previous_keys", []):
+            if not key.startswith(prefix) or key in retained:
+                continue
+            if _read_manifest(client).get("artifacts") != artifacts:
+                return pruned
+            client.delete(key)
+            pruned.append(key)
     return pruned
 
 
@@ -187,7 +192,8 @@ def push_runtime(*, publish_loader=False, config=None, client=None):
             continue
         digest = _sha256(raw)
         previous_descriptor = artifacts.get(name) or {}
-        if previous_descriptor.get("sha256") == digest:
+        if (previous_descriptor.get("sha256") == digest
+                and client.exists(previous_descriptor["key"])):
             unchanged.append(name)
             continue
         compressed = gzip.compress(raw, compresslevel=9, mtime=0)
@@ -207,6 +213,10 @@ def push_runtime(*, publish_loader=False, config=None, client=None):
         }
         uploaded.append(name)
 
+    # This also covers inherited descriptors (optional files and Pages loader).
+    for name, descriptor in artifacts.items():
+        if not client.exists(descriptor["key"]):
+            raise RuntimeError(f"Publicare anulată. Lipsește versiunea R2 pentru {name}.")
     manifest = {
         "schema": "market-scanner.runtime-r2.v1",
         "generated_at": generated_at,
@@ -219,7 +229,7 @@ def push_runtime(*, publish_loader=False, config=None, client=None):
     )
     retention_warning = None
     try:
-        pruned = _prune_runtime_versions(client, artifacts)
+        pruned = _prune_runtime_versions(client, previous, artifacts)
     except Exception as exc:
         # The new manifest is already valid. A retention failure must not make
         # the freshly published runtime unavailable; retry on the next push.
