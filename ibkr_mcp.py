@@ -19,6 +19,7 @@ import secrets
 import stat
 import time
 import webbrowser
+from contextlib import AsyncExitStack
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -139,12 +140,18 @@ class IBKRMCPError(RuntimeError):
     """Raised when the official IBKR MCP source cannot be used."""
 
 
+class IBKRMCPConnectionInterrupted(IBKRMCPError):
+    """An MCP worker interrupted a pending request."""
+
+
 class IBKRMCPAuthorizationRequired(IBKRMCPError):
     """Raised when IBKR requires a new interactive OAuth authorisation."""
 
 
 def _is_transient_mcp_error(error: Any) -> bool:
     """Distinguish retryable IBKR/service failures from permanent data gaps."""
+    if isinstance(error, IBKRMCPConnectionInterrupted):
+        return True
     message = str(error or "").casefold()
     permanent_markers = (
         "no market data permissions",
@@ -610,9 +617,7 @@ class ReadOnlyMCPSession:
     def __init__(self, *, interactive: bool = False):
         self.interactive = interactive
         self.sdk: dict[str, Any] | None = None
-        self.http_client = None
-        self.stream_context = None
-        self.session_context = None
+        self._stack = AsyncExitStack()
         self.session = None
 
     async def __aenter__(self):
@@ -621,7 +626,7 @@ class ReadOnlyMCPSession:
             token = await ReadOnlyOAuthClient(FileTokenStorage()).access_token(
                 interactive=self.interactive
             )
-            self.http_client = self.sdk["httpx"].AsyncClient(
+            http_client = self.sdk["httpx"].AsyncClient(
                 headers={
                     "Authorization": f"Bearer {token}",
                     "User-Agent": USER_AGENT,
@@ -629,34 +634,45 @@ class ReadOnlyMCPSession:
                 follow_redirects=True,
                 timeout=60,
             )
-            await self.http_client.__aenter__()
-            self.stream_context = self.sdk["streamable_http_client"](
-                MCP_URL, http_client=self.http_client
+            await self._stack.enter_async_context(http_client)
+            stream = self.sdk["streamable_http_client"](
+                MCP_URL, http_client=http_client
             )
-            read_stream, write_stream, _ = await self.stream_context.__aenter__()
-            self.session_context = self.sdk["ClientSession"](
-                read_stream, write_stream
+            read_stream, write_stream, _ = await self._stack.enter_async_context(stream)
+            self.session = await self._stack.enter_async_context(
+                self.sdk["ClientSession"](read_stream, write_stream)
             )
-            self.session = await self.session_context.__aenter__()
             await self.session.initialize()
             return self
-        except BaseException:
-            await self._close(None, None, None)
+        except BaseException as exc:
+            await self._close(exc)
             raise
 
     async def __aexit__(self, exc_type, exc, traceback):
-        await self._close(exc_type, exc, traceback)
+        await self._close(exc)
 
-    async def _close(self, exc_type, exc, traceback):
-        for context in (
-            self.session_context, self.stream_context, self.http_client,
-        ):
-            if context is None:
-                continue
-            try:
-                await context.__aexit__(exc_type, exc, traceback)
-            except BaseException:
-                pass
+    async def _close(self, exc):
+        # A failing AnyIO worker cancels the task waiting for MCP. Its real
+        # exception surfaces only when the enclosing task group is closed.
+        # Unwind on the same task before checking for caller cancellation.
+        transport_error = None
+        try:
+            await self._stack.aclose()
+        except Exception as error:
+            transport_error = error
+
+        if isinstance(exc, asyncio.CancelledError):
+            if asyncio.current_task().cancelling():
+                return  # Ctrl+C, timeout or caller cancellation must propagate.
+            if transport_error is not None or "cancel scope" in str(exc).lower():
+                cause = transport_error or exc
+                while isinstance(cause, BaseExceptionGroup) and cause.exceptions:
+                    cause = cause.exceptions[0]
+                raise IBKRMCPConnectionInterrupted(
+                    f"Conexiunea IBKR MCP s-a întrerupt ({type(cause).__name__})."
+                ) from cause
+        elif exc is None and transport_error is not None:
+            raise transport_error
 
     async def call(self, name: str, arguments=None) -> dict[str, Any]:
         if name not in ALLOWED_READ_ONLY_TOOLS:

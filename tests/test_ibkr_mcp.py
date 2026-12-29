@@ -727,3 +727,60 @@ class TestIBKRMCPBuildSnapshot(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestIBKRMCPTransport(unittest.IsolatedAsyncioTestCase):
+    def sdk(self, initialize):
+        from contextlib import asynccontextmanager
+        import anyio
+
+        @asynccontextmanager
+        async def stream(*args, **kwargs):
+            async with anyio.create_task_group() as group:
+                self.group = group
+                yield None, None, None
+
+        sdk = ibkr_mcp._load_sdk()
+        sdk["streamable_http_client"] = stream
+        client = mock.MagicMock()
+        client.__aenter__.return_value.initialize = initialize
+        sdk["ClientSession"] = mock.Mock(return_value=client)
+        self.enterContext(mock.patch.object(ibkr_mcp, "_load_sdk", return_value=sdk))
+        token = mock.patch.object(ibkr_mcp.ReadOnlyOAuthClient, "access_token",
+                                  new=mock.AsyncMock(return_value="test"))
+        self.enterContext(token)
+        return client
+
+    async def test_transport_failure_retries_then_allows_fallback(self):
+        import asyncio
+
+        async def fail():
+            raise ConnectionError("socket closed")
+
+        async def initialize():
+            self.group.start_soon(fail)
+            await asyncio.Event().wait()
+
+        client = self.sdk(initialize)
+        with self.assertRaises(ibkr_mcp.IBKRMCPConnectionInterrupted) as caught:
+            await ibkr_mcp.build_account_snapshot()
+        self.assertIsInstance(caught.exception.__cause__, ConnectionError)
+        self.assertEqual(client.__aexit__.await_count, 2)
+        self.assertEqual(asyncio.current_task().cancelling(), 0)
+
+    async def test_external_cancel_during_initialization_propagates(self):
+        import asyncio
+
+        started = asyncio.Event()
+
+        async def initialize():
+            started.set()
+            await asyncio.Event().wait()
+
+        client = self.sdk(initialize)
+        task = asyncio.create_task(ibkr_mcp.build_account_snapshot())
+        await started.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertEqual(client.__aexit__.await_count, 1)
