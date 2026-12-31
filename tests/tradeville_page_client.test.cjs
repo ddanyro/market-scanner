@@ -50,12 +50,14 @@ test('reads order details and complete activity under the correct account', asyn
   assert.equal(result.snapshot.accounts[0].order_details[0].obs,'P<54');
   assert.equal(result.snapshot.accounts[1].order_details[0].obs,'P<55');
   assert.equal(result.snapshot.accounts[0].transactions[0].op,'cump');
+  assert.ok(result.snapshot.accounts.every(a => a.account_info.length === 0));
+  assert.ok(!sent.some(request => request.cmd === 'infocont'));
   const activity = sent.filter(x=>x.cmd === 'activit');
   assert.equal(activity.length,2);
   assert.equal(activity[0].prm.opt,'toate');
   assert.equal(activity[0].prm.d1,'2025-09-16');
   assert.deepEqual([...new Set(sent.map(x=>x.cmd))].sort(),
-    ['activit','cursbnr','get_Sume_inDecontare','graf_pers_brut','infocont','login','ordine','ordineActive','persoana','portof'].sort());
+    ['activit','cursbnr','get_Sume_inDecontare','graf_pers_brut','login','ordine','ordineActive','persoana','portof'].sort());
 });
 
 test('optional detail failure preserves positions and reports missing enrichment', async () => {
@@ -73,7 +75,7 @@ test('progress reports ordered stages for both accounts without financial data',
   assert.equal(progress.at(-1).stage, 'delivery');
   for (const account of [1, 2]) {
     assert.deepEqual(progress.filter(p => p.account === account).map(p => p.stage),
-      ['persoana', 'portof', 'ordineActive', 'infocont', 'get_Sume_inDecontare',
+      ['persoana', 'portof', 'ordineActive', 'get_Sume_inDecontare',
        'ordine', 'activit', 'graf_pers_brut', 'complete']);
   }
   assert.ok(progress.every(p => !p.snapshot && !p.token && !p.person));

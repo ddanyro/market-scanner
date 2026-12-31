@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const PAGE_CLIENT_VERSION = 5;
+  const PAGE_CLIENT_VERSION = 6;
   const BRIDGE_VERSION = 2;
   if (window.__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION) return;
   window.__marketScannerTradevilleBridgeInstalled = true;
@@ -12,7 +12,7 @@
   const WS_URL = "wss://portal.tradeville.ro";
   const WS_PROTOCOL = "pf4";
   const COMMANDS = new Set([
-    "login", "persoana", "portof", "ordineActive", "infocont",
+    "login", "persoana", "portof", "ordineActive",
     "get_Sume_inDecontare", "activecurente", "cursbnr", "graf_pers_brut",
     "ordine", "activit"
   ]);
@@ -148,10 +148,6 @@
     const orders = usableResponse(await sendAndWait(
       connection, { cmd: "ordineActive" }
     ), "ordineActive");
-    const accountInfo = usableResponse(await sendAndWait(
-      connection, { cmd: "infocont", prm: {} },
-      response => !response.prm || Object.keys(response.prm).length === 0
-    ), "infocont");
     const settlement = usableResponse(await sendAndWait(
       connection, { cmd: "get_Sume_inDecontare" }
     ), "get_Sume_inDecontare");
@@ -249,7 +245,8 @@
       transactions,
       transactions_request: { starts_at: activityStart, ends_at: activityEnd, complete: transactionsComplete },
       enrichment_errors: enrichmentErrors,
-      account_info: decodeRows(accountInfo.data),
+      // Cash and NAV come from portof. Keep the legacy field for snapshot readers.
+      account_info: [],
       settlement: decodeRows(settlement.data),
       // Keep this payload lossless: it can be an already computed point
       // series or the four raw parallel-array tables used by the portal.

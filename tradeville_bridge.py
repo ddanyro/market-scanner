@@ -885,7 +885,7 @@ def persist_snapshot(
                            for item in validated['accounts']
                            for error in item.get('enrichment_errors', [])]
     if validated.get('enrichment_version') != 1:
-        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.5.0 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
+        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.5.1 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
     status = _status_payload(
         True,
         fetched_at=validated["fetched_at"],
