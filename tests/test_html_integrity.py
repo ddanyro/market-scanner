@@ -729,9 +729,9 @@ class TestHtmlIntegrity(unittest.TestCase):
         with open(file_path, 'r', encoding='utf-8') as handle:
             content = handle.read()
         self.assertIn('<h3>Ordine cumpărare</h3>', content)
-        self.assertIn('<h3>P/L luna curentă</h3>', content)
+        self.assertIn('__MONTHLY_PNL_CARD__', content)
         self.assertIn('_active_buy_orders_total_eur(', content)
-        self.assertIn('_current_month_portfolio_change(', content)
+        self.assertIn('swing_v2_dashboard.monthly_pnl_card(', content)
 
     def test_watchlist_mini_chart_opens_detail_window(self):
         """Mini-graficul watchlistului deschide aceeași fereastră OHLC, fără a schimba click-ul simbolului."""

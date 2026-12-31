@@ -1,13 +1,25 @@
 """Private monthly results and order risk. No persistence or broker calls."""
 from datetime import timedelta
 
+from bvb_cache import trading_day as bvb_trading_day
+from swing_model import _US_CLOSED
 from market_scanner_analysis import _broker_account_kind, _broker_history_date
 from portfolio_identity import text
 from swing_v2 import num
 from volatility_metrics import positive_number
 
 
-def _tradeville_results(account, first, today):
+def _last_session(day, kind):
+    while True:
+        if kind == "tradeville":
+            if bvb_trading_day(day):
+                return day
+        elif day.weekday() < 5 and day.strftime("%m-%d") not in _US_CLOSED.get(day.year, ()):
+            return day
+        day -= timedelta(days=1)
+
+
+def _tradeville_results(account, first, today, *, historical=False):
     series = {}
     for point in account.get("adjusted_nav_history") or []:
         day = _broker_history_date(point.get("date"))
@@ -16,11 +28,43 @@ def _tradeville_results(account, first, today):
     baseline = max((day for day in series if day < first), default=None)
     if not baseline or (first - baseline).days > 7 or series[baseline] is None:
         raise ValueError("lipsește soldul ajustat de la sfârșitul lunii trecute")
+    if historical and baseline < _last_session(first - timedelta(days=1), "tradeville"):
+        raise ValueError("lipsește valoarea ajustată de deschidere")
     return {day: (value - series[baseline], "istoric ajustat")
             for day, value in series.items() if day >= first and value is not None}
 
 
-def _ibkr_results(account, performance, first, today):
+def _historic_period(periods, first, end):
+    """Rebase daily cumulative IBKR returns to the prior month-end NAV."""
+    for key in ("1Y", "YTD"):
+        period = periods.get(key) or {}
+        if period.get("frequency") != "D":
+            continue
+        days, nav, cps = (period.get(k) or [] for k in ("dates", "nav", "cps"))
+        if not days or not len(days) == len(nav) == len(cps):
+            continue
+        dates = [_broker_history_date(d) for d in days]
+        if None in dates or dates != sorted(set(dates)):
+            continue
+        indices = [i for i, day in enumerate(dates) if first <= day <= end]
+        if not indices or indices[0] == 0 or (end - dates[indices[-1]]).days > 4:
+            continue
+        base = indices[0] - 1
+        if dates[base] < _last_session(first - timedelta(days=1), "ibkr"):
+            continue
+        initial = num(cps[base])
+        if initial is None or initial <= -1:
+            continue
+        returns = [num(cps[i]) for i in indices]
+        if None in returns:
+            continue
+        return dict(frequency="D", start_date=days[base], start_nav=nav[base],
+                    dates=[days[i] for i in indices], nav=[nav[i] for i in indices],
+                    cps=[(1 + r) / (1 + initial) - 1 for r in returns])
+    return {}
+
+
+def _ibkr_results(account, performance, first, today, *, historical=False):
     results = {}
     # Exact month-to-date Flex with an explicit net transfer amount.
     report = account.get("flex_monthly") or {}
@@ -31,7 +75,8 @@ def _ibkr_results(account, performance, first, today):
         results[end] = (amount, "Flex")
     records = performance.get("accounts") or {}
     record = records.get(str(account.get("account_id", ""))) or {}
-    period = (record.get("periods") or {}).get("MTD") or {}
+    periods = record.get("periods") or {}
+    period = _historic_period(periods, first, today) if historical else periods.get("MTD") or {}
     if (performance.get("portfolio_measure") != "TWR" or record.get("base_currency") != "EUR"
             or period.get("frequency") != "D"):
         return results, "lipsește raportul lunar IBKR în EUR"
@@ -58,7 +103,7 @@ def _ibkr_results(account, performance, first, today):
     return results, ""
 
 
-def monthly_result(liquidity, data, today, *, warnings=None):
+def monthly_result(liquidity, data, today, *, warnings=None, historical=False):
     """Reconcile accounts on a common day. Same-day cached graphs can support a separate simulation."""
     if not data or liquidity.get("privacy_mode") != "exact":
         return None, None, [], ["P&L lunar incomplet · lipsesc istoricele conturilor"]
@@ -80,16 +125,26 @@ def monthly_result(liquidity, data, today, *, warnings=None):
             if account.get("base_currency") != "EUR":
                 raise ValueError("lipsește istoricul în EUR")
             if kind == "tradeville":
-                series = _tradeville_results(account, first, today)
+                series = _tradeville_results(account, first, today, historical=historical)
                 problem = "lipsește istoricul ajustat din luna curentă"
             else:
                 performance = data.get("account_performance") or {}
-                series, problem = _ibkr_results(account, performance, first, today)
+                series, problem = _ibkr_results(account, performance, first, today, historical=historical)
                 if problem and series and (series[max(series)][1] != "Flex" or max(series) < today):
+                    if historical:
+                        raise ValueError(problem)
                     errors.append(f"{label} · {problem}")
             if not series:
                 raise ValueError(problem)
-            if status.get("stale", True):
+            if historical:
+                # Closed month: each broker must cover its own last session.
+                # A holiday at one exchange must not drop the other's final day.
+                last_day = max(series)
+                if last_day < _last_session(today, kind):
+                    raise ValueError("lipsește închiderea lunii")
+                value, source = series[last_day]
+                series = {today: (value, f"{source} · {last_day:%d.%m.%Y}")}
+            elif status.get("stale", True):
                 errors.append(f"{label} · sold neactualizat")
             elif (account.get("history_metadata") or {}).get("stale"):
                 if (warnings is not None and kind == "tradeville" and max(series) == today

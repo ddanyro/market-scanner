@@ -259,3 +259,52 @@ def test_simulated_sizes_require_opt_in_and_respect_risk_cap(monkeypatch):
     assert simulated and 0 < simulated[0]["risk"] <= ctx["budget"]
     ctx["simulation_room"] = 0
     assert dash.sizes(plan, ctx, simulate=True) == []
+
+
+def monthly_panels(data, today=TODAY):
+    snapshot = dict(account_liquidity=analysis._normalize_tws_account_data(data, now=NOW))
+    card = BeautifulSoup(dash.monthly_pnl_card(snapshot, data, today), "html.parser")
+    assert [x.text for x in card.select("option")] == ["P/L luna curentă", "P/L luna trecută"]
+    panels = card.select("[data-month-panel]")
+    assert not panels[0].has_attr("hidden") and panels[1].has_attr("hidden")
+    return [x.get_text(" ") for x in panels]
+
+
+def closed_month_data():
+    data = accounts()
+    periods = data["account_performance"]["accounts"]["A"]["periods"]
+    periods["1Y"] = dict(frequency="D", dates=["20261030","20261127","20261130","20261201"],
+                         nav=[1200, 1210, 1220, 9999], cps=[.20, .21, .22, .23])
+    for row, baseline in zip(data["accounts"][1:], [790, 505]):
+        row["adjusted_nav_history"].insert(0, dict(date="2026-10-30", nav=baseline, currency="EUR"))
+    data["accounts"][2]["adjusted_nav_history"][1]["date"] = "2026-11-27"
+    return data
+
+
+def test_card_matches_swing_and_keeps_us_session_on_bvb_holiday(monkeypatch):
+    monkeypatch.delenv("SWING_V2_POLICY", raising=False)
+    data = closed_month_data()
+    current, previous = monthly_panels(data)
+    assert current == f'{dash.fmt(context(data)["pnl"])} € Până la 21.12.2026'
+    assert previous == "25,00 € Lună încheiată · 11.2026"
+
+
+@pytest.mark.parametrize("flow", [-100, 1000])
+def test_month_card_excludes_external_flows(flow):
+    data = closed_month_data()
+    periods = data["account_performance"]["accounts"]["A"]["periods"]
+    periods["1Y"]["nav"][1] += flow
+    assert "N/D" in monthly_panels(data)[1]
+    data["accounts"][0]["flex_monthly"] = dict(start="20261101", end="20261130", pnl_eur=20)
+    assert "25,00 €" in monthly_panels(data)[1]
+
+
+def test_previous_december_in_january_and_missing_close():
+    data = accounts()
+    periods = data["account_performance"]["accounts"]["A"]["periods"]
+    periods["1Y"] = dict(frequency="D", dates=["20261130", "20261231"], nav=[1000, 1010], cps=[0, .01])
+    for row in data["accounts"][1:]:
+        row["adjusted_nav_history"][-1]["date"] = "2026-12-30"
+    assert "-10,00 € Lună încheiată · 12.2026" in monthly_panels(data, date(2027,1,1))[1]
+    data["accounts"][1]["adjusted_nav_history"].pop()
+    assert "N/D" in monthly_panels(data, date(2027,1,1))[1]

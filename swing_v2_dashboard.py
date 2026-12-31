@@ -40,14 +40,56 @@ def private_policy(today):
     return policy
 
 
+def _current_result(liquidity, account_data, today, policy, warnings):
+    realized = model.num(policy.get("realized"))
+    floating = model.num(policy.get("unrealized_change"))
+    if realized is not None and floating is not None:
+        return realized + floating, today, ["P&L consolidat introdus manual pentru azi."], []
+    return monthly_result(liquidity, account_data, today, warnings=warnings)
+
+
+def monthly_pnl_card(snapshot, account_data, today):
+    liquidity = snapshot.get("account_liquidity") or {}
+    previous = today.replace(day=1) - timedelta(days=1)
+    panels = []
+    for index, end in enumerate((today, previous)):
+        try:
+            if index == 0:
+                amount, day, _, errors = _current_result(
+                    liquidity, account_data, today, private_policy(today), [])
+            else:
+                amount, day, _, errors = monthly_result(
+                    liquidity, account_data, end, historical=True)
+        except (TypeError, KeyError, ValueError, AttributeError, ArithmeticError):
+            amount, day, errors = None, None, []
+        color = ""
+        value = "N/D"
+        detail = f"Istoric incomplet · {end:%m.%Y}"
+        if amount is not None and day:
+            color = "positive" if amount >= 0 else "negative"
+            value = fmt(amount) + " €"
+            detail = f"Până la {day:%d.%m.%Y}" if not index else f"Lună încheiată · {end:%m.%Y}"
+        elif any("Flex" in reason for reason in errors):
+            detail = "Transferuri IBKR de verificat"
+        hidden = " hidden" if index else ""
+        panels.append(f'<div data-month-panel{hidden}><div class="value {color}">{value}</div>'
+                      f'<small>{detail}</small></div>')
+    return f"""<div class="summary-card monthly-pnl" title="P&amp;L cumulat IBKR și Tradeville, fără alimentări și retrageri">
+        <h3><select aria-label="Luna pentru profit și pierdere"
+            onchange="this.closest('.monthly-pnl').querySelectorAll('[data-month-panel]').forEach((p,i)=>p.hidden=i!==this.selectedIndex)">
+            <option>P/L luna curentă</option>
+            <option>P/L luna trecută</option>
+        </select></h3>
+        <div aria-live="polite">{''.join(panels)}</div>
+    </div>"""
+
+
 def risk_context(snapshot, rates, policy, rows, today, account_data=None):
     risk, uncovered = current_risk(snapshot)
     rates = dict(rates, EUR=1)
     limit = positive_number(policy.get("loss_limit", 2000))
     tolerance = model.num(policy.get("tolerance", 500))
     budget = positive_number(policy.get("risk", 100))
-    realized = model.num(policy.get("realized"))
-    floating = model.num(policy.get("unrealized_change"))
     pending = snapshot.get("active_buy_orders") or []
     errors, warnings = [], []
     if not limit or not budget or tolerance is None or tolerance < 0:
@@ -55,12 +97,8 @@ def risk_context(snapshot, rates, policy, rows, today, account_data=None):
     if uncovered:
         errors.append("Stopuri neconfirmate sau parțiale")
     liquidity = snapshot.get("account_liquidity") or {}
-    if realized is not None and floating is not None:
-        pnl, pnl_day = realized + floating, today
-        notes = ["P&L consolidat introdus manual pentru azi."]
-    else:
-        pnl, pnl_day, notes, missing = monthly_result(liquidity, account_data, today, warnings=warnings)
-        errors.extend(missing)
+    pnl, pnl_day, notes, missing = _current_result(liquidity, account_data, today, policy, warnings)
+    errors.extend(missing)
     sectors, held = {}, set()
     for pos in snapshot.get("positions", []):
         code, _, sector, _ = instrument(pos, rows)

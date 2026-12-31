@@ -7359,29 +7359,6 @@ def _active_buy_orders_total_eur(
     return round(total_eur, 2)
 
 
-def _current_month_portfolio_change(history, now=None):
-    """Variația valorii totale între primul și ultimul snapshot din lună."""
-    current_time = now or datetime.datetime.now().astimezone()
-    points = []
-    for item in history or []:
-        if not isinstance(item, dict):
-            continue
-        timestamp = _parse_snapshot_timestamp(item.get('timestamp'))
-        value = _safe_float_text(item.get('net_liquidation'))
-        if timestamp is None or value is None:
-            continue
-        local_timestamp = timestamp.astimezone(current_time.tzinfo)
-        if (
-            local_timestamp.year == current_time.year
-            and local_timestamp.month == current_time.month
-        ):
-            points.append((local_timestamp, value))
-    if len(points) < 2:
-        return None
-    points.sort(key=lambda point: point[0])
-    return round(points[-1][1] - points[0][1], 2)
-
-
 def _previous_weekday(day):
     candidate = day - datetime.timedelta(days=1)
     while candidate.weekday() >= 5:
@@ -7785,6 +7762,19 @@ def generate_html_dashboard(
         .summary-card:nth-child(5) { animation-delay: 0.5s; }
         .summary-card:nth-child(6) { animation-delay: 0.6s; }
         
+        .monthly-pnl select {
+            max-width: 100%;
+            color: var(--text-secondary);
+            font: inherit;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 4px;
+            cursor: pointer;
+        }
+        .monthly-pnl small { display: block; margin-top: 5px; color: var(--text-secondary); }
+        .monthly-pnl [hidden] { display: none; }
+
         .summary-card:hover {
             box-shadow: var(--shadow-md);
             transform: translateY(-4px) scale(1.02);
@@ -9467,10 +9457,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                         <h3>Ordine cumpărare</h3>
                         <div class="value">__ACTIVE_BUY_ORDERS_TOTAL_EUR__</div>
                     </div>
-                    <div class="summary-card" title="Variația valorii totale de la primul snapshot al lunii; transferurile externe pot influența rezultatul.">
-                        <h3>P/L luna curentă</h3>
-                        <div class="value __CURRENT_MONTH_PL_CLASS__">__CURRENT_MONTH_PL_EUR__</div>
-                    </div>
+                    __MONTHLY_PNL_CARD__
 
                 </div>
                 
@@ -10348,9 +10335,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         sector_rotation=us_sector_rotation,
         us_market_regime=us_market_regime,
     )
+    today_v2 = datetime.datetime.now(ZoneInfo('Europe/Bucharest'))
     v2_html = '<h3>Oportunități Swing V2</h3><p>Date indisponibile.</p>'
     try:
-        now_v2 = datetime.datetime.now(ZoneInfo('America/New_York'))
+        now_v2 = today_v2.astimezone(ZoneInfo('America/New_York'))
         previous_v2 = full_state.get('swing_v2_market', {})
         market_v2 = analysis.swing_v2_market(
             research_frames, swing_data, previous_v2, now_v2
@@ -10359,7 +10347,6 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             market_v2 = previous_v2 or {'regime': 'UNKNOWN', 'reason': 'Lipsesc indicii.'}
         if market_v2.get('day') and (now_v2.date() - datetime.date.fromisoformat(market_v2['day'])).days > 4:
             market_v2 = {'regime': 'UNKNOWN', 'reason': 'Datele indicilor au expirat.'}
-        today_v2 = now_v2.astimezone(ZoneInfo('Europe/Bucharest'))
         enriched_v2 = 0
         if run_mode in ('all','international','watchlist') and not os.environ.get('PYTEST_CURRENT_TEST'):
             enriched_v2 = swing_v2_dashboard.enrich(full_state, today_v2, yf.Ticker)
@@ -13221,25 +13208,12 @@ drawIndicatorDetail(detail,initialCount);
         portfolio_df=portfolio_df,
         watchlist_df=watchlist_df,
     )
-    current_month_pl = _current_month_portfolio_change(
-        broker_totals_history
-    )
-    current_month_pl_display = (
-        f"€{current_month_pl:,.2f}"
-        if current_month_pl is not None else 'N/D'
-    )
-    current_month_pl_class = (
-        'positive' if current_month_pl is not None and current_month_pl >= 0
-        else 'negative' if current_month_pl is not None
-        else ''
-    )
     html_head = html_head.replace(
         '__ACTIVE_BUY_ORDERS_TOTAL_EUR__',
         f'€{active_buy_total_eur:,.2f}',
     ).replace(
-        '__CURRENT_MONTH_PL_EUR__', current_month_pl_display
-    ).replace(
-        '__CURRENT_MONTH_PL_CLASS__', current_month_pl_class
+        '__MONTHLY_PNL_CARD__',
+        swing_v2_dashboard.monthly_pnl_card(sizing_snapshot, tws_account_data, today_v2.date()),
     )
 
     full_html = html_head + html_footer
