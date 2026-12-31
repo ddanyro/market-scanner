@@ -4096,8 +4096,8 @@ def _render_portfolio_ai_html(snapshot, result=None, source_label='Reguli de ris
             }
             history_button = (
                 "<button id='brokerTotalsHistoryButton' type='button' "
-                "aria-label='Deschide istoricul valorii totale și al cash-ului' "
-                "title='Deschide istoricul valorii totale și al cash-ului' "
+                "aria-label='Deschide evoluția portofoliului, a numerarului și a P&amp;L' "
+                "title='Deschide evoluția portofoliului, a numerarului și a P&amp;L' "
                 f"data-history='{history_json}' data-currency='{currency}' "
                 f"data-ibkr-nav-history='{nav_history_json}' "
                 f"data-ibkr-cash-history='{cash_history_json}' "

@@ -8613,6 +8613,8 @@ def generate_html_dashboard(
                 const portfolioAi = document.getElementById('portfolio-ai-container');
                 if (portfolioAi) {
                     portfolioAi.innerHTML = data.portfolio_ai_html || '';
+                    const evolution = portfolioAi.querySelector('#brokerTotalsHistoryButton');
+                    if (evolution) evolution.portfolioPnl = data.portfolio_pnl;
                 }
                 const swingV2 = document.getElementById('swing-v2-container');
                 if (swingV2) {
@@ -9175,13 +9177,15 @@ def generate_html_dashboard(
 
             function openBrokerTotalsDetail(element) {
                 const history = parseBrokerTotalsHistory(element);
+                const pnl = element.portfolioPnl || {points: [], asOf: new Date().toISOString().slice(0,10)};
+                const pnlPayload = JSON.stringify(pnl).replace(/</g, '\\\\u003c');
                 const ibkrNavHistory = parseIBKRNavHistory(element);
                 const ibkrCashHistory = parseIBKRCashHistory(element);
                 const tradevilleNavHistory = parseTradevilleHistory(element, 'tradevilleNavHistory', 'nav');
                 const tradevilleAdjustedNavHistory = parseTradevilleHistory(element, 'tradevilleAdjustedNavHistory', 'nav');
                 const tradevilleCashHistory = parseTradevilleHistory(element, 'tradevilleCashHistory', 'cash');
                 const tradevilleProfitHistory = parseTradevilleHistory(element, 'tradevilleProfitHistory', 'profit');
-                if (!history.length && !ibkrNavHistory.length && !ibkrCashHistory.length &&
+                if (!pnl.points.length && !history.length && !ibkrNavHistory.length && !ibkrCashHistory.length &&
                     !tradevilleNavHistory.length && !tradevilleAdjustedNavHistory.length &&
                     !tradevilleCashHistory.length && !tradevilleProfitHistory.length) return;
                 const rawCurrency = String(element.dataset.currency || 'EUR').toUpperCase();
@@ -9229,17 +9233,19 @@ def generate_html_dashboard(
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#121827;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .page{max-width:1500px;margin:0 auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
 h1{margin:0;font-size:clamp(27px,4vw,44px)}.sub{color:#7760f9;font-weight:700;margin-top:6px}.close{border:1px solid #dfe3ea;background:#fff;padding:10px 16px;border-radius:10px;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:14px;margin-bottom:18px}.stat,.panel{background:#fff;border:1px solid #e1e5ec;border-radius:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat,.panel{background:#fff;border:1px solid #e1e5ec;border-radius:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
 .stat{padding:18px}.label{font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em}.value{font-size:clamp(23px,4vw,34px);font-weight:750;margin-top:7px}
 .panel{padding:20px}.chart-toolbar{display:flex;justify-content:flex-end;margin:0 0 12px}.range-controls{display:flex;flex-wrap:wrap;gap:7px}.range-btn{border:1px solid #dfe3ea;background:#fff;color:#4b5563;padding:7px 10px;border-radius:9px;font:700 12px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.range-btn:hover{border-color:#9b8cff;color:#5b46d9}.range-btn.active{background:#7760f9;border-color:#7760f9;color:#fff}.chart-wrap{height:min(70vh,720px);min-height:430px;position:relative}.chart-wrap canvas{width:100%!important;height:100%!important}.note{margin:12px 0 0;color:#6b7280;font-size:12px}
 @media(max-width:640px){.page{padding:14px}.top{flex-wrap:wrap}.stats{grid-template-columns:1fr}.panel{padding:14px}.chart-toolbar{justify-content:flex-start}.range-controls{gap:6px}.range-btn{padding:7px 9px}.chart-wrap{height:58vh;min-height:360px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"><\\/script>
 </head><body><main class="page">
-<div class="top"><div><h1>Evoluție portofoliu</h1><div class="sub">Istoric IBKR + Tradeville: NAV, cash și performanță · ${currency}</div></div><button class="close" onclick="window.close()">Închide</button></div>
+<div class="top"><div><h1>Evoluție portofoliu</h1><div class="sub">Istoric IBKR + Tradeville: NAV, cash și P&amp;L · ${currency}</div></div><button class="close" onclick="window.close()">Închide</button></div>
 <section class="stats"><div class="stat"><div class="label">Valoare totală / NAV disponibil</div><div class="value">${formatMoney(latestTotalValue)}</div></div>
-<div class="stat"><div class="label">Cash disponibil</div><div class="value">${formatMoney(latestCashValue)}</div></div></section>
-<section class="panel"><div class="chart-toolbar"><div class="range-controls" role="group" aria-label="Interval grafic"><button class="range-btn" data-range="mtd">MTD</button><button class="range-btn" data-range="ytd">YTD</button><button class="range-btn" data-range="1w">1S</button><button class="range-btn" data-range="1m">1L</button><button class="range-btn" data-range="3m">3L</button><button class="range-btn" data-range="6m">6L</button><button class="range-btn" data-range="1y">1A</button><button class="range-btn active" data-range="all">Tot</button></div></div><div class="chart-wrap"><canvas id="brokerTotalsChart"></canvas></div>
+<div class="stat"><div class="label">Cash disponibil</div><div class="value">${formatMoney(latestCashValue)}</div></div>
+<div class="stat" aria-live="polite"><div class="label" style="color:#036e81">P&amp;L cumulat · fără transferuri</div><div class="value" id="pnlValue">N/D</div><small id="pnlPeriod"></small></div></section>
+<section class="panel"><div class="chart-toolbar"><div class="range-controls" role="group" aria-label="Interval grafic"><button class="range-btn" data-range="mtd">MTD</button><button class="range-btn" data-range="previous">Luna trecută</button><button class="range-btn" data-range="ytd">YTD</button><button class="range-btn" data-range="1w">1S</button><button class="range-btn" data-range="1m">1L</button><button class="range-btn" data-range="3m">3L</button><button class="range-btn" data-range="6m">6L</button><button class="range-btn" data-range="1y">1A</button><button class="range-btn" data-range="all">Tot</button></div></div><div class="chart-wrap"><canvas id="brokerTotalsChart"></canvas></div>
+<p class="note"><strong style="color:#036e81">P&amp;L cumulat · axa din dreapta.</strong> Linia arată profitul sau pierderea din intervalul afișat, fără alimentări și retrageri. Sunt incluse doar zilele reconciliate între conturi și închiderile lunare confirmate.</p>
 <p class="note">NAV-ul total este reconstruit zilnic numai din valorile disponibile la data respectivă. Cash-ul total istoric apare doar unde există și seria cash IBKR; lipsa este N/A, niciodată zero estimat. IBKR folosește PortfolioAnalyst/Flex. Tradeville folosește graf_pers_brut; NAV ajustat și profitul neutralizează transferurile după aceeași regulă ca portalul. Conversia istorică RON→EUR folosește cursul BNR curent, conform afișării portalului.</p></section>
 </main><script>
 const history=${payload};
@@ -9258,12 +9264,15 @@ if(/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/.test(raw))return raw+'T00:00:00';
 const parsed=new Date(raw);
 return Number.isNaN(parsed.getTime())?raw:parsed.toISOString();
 };
+const {asOf:pnlAsOf,points:pnlPoints}=${pnlPayload};
+const pnlHistory=pnlPoints.map(item=>({...item,time:new Date(dateKey(item.date)).getTime()}));
 const timestampKey=value=>{
 const raw=String(value||'');
 const parsed=new Date(raw);
 return Number.isNaN(parsed.getTime())?raw:parsed.toISOString();
 };
 const labels=Array.from(new Set([
+...pnlHistory.map(item=>dateKey(item.date)),
 ...history.map(item=>timestampKey(item.timestamp)),
 ...ibkrNavHistory.map(item=>dateKey(item.date)),
 ...ibkrCashHistory.map(item=>dateKey(item.date)),
@@ -9321,36 +9330,62 @@ datasets.push({label:'Cash Tradeville · '+account,data:series(items,'date','cas
 grouped(tradevilleProfitHistory).forEach((items,account)=>{
 datasets.push({label:'Profit ajustat Tradeville · '+account,data:series(items,'date','profit',dateKey),borderColor:'#ca8a04',borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.15,fill:false,spanGaps:true,yAxisID:'yProfit',hidden:true});
 });
+datasets.push({label:'P&L cumulat',isPnl:true,data:[],borderColor:'#03788c',backgroundColor:'#03788c',borderWidth:3,pointRadius:2,pointHoverRadius:5,tension:0,fill:false,spanGaps:true,yAxisID:'yProfit',order:-1});
 const chart=new Chart(document.getElementById('brokerTotalsChart'),{
 type:'line',
-data:{labels:labels.map(displayDate),datasets},
-options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top'},tooltip:{callbacks:{label:context=>context.parsed.y===null?'':context.dataset.label+': '+money(context.parsed.y)}}},scales:{x:{ticks:{maxRotation:45,minRotation:0,autoSkip:true,maxTicksLimit:10}},y:{position:'left',ticks:{callback:value=>money(value)}},yProfit:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:value=>money(value)}}}}
+data:{labels:labels.map(displayDate),datasets:datasets.map(item=>({...item}))},
+options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top'},tooltip:{callbacks:{label:context=>context.parsed.y===null?'':context.dataset.label+': '+money(context.parsed.y)}}},scales:{x:{ticks:{maxRotation:45,minRotation:0,autoSkip:true,maxTicksLimit:10}},y:{position:'left',ticks:{callback:value=>money(value)}},yProfit:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{color:'#03788c',callback:value=>money(value)}}}}
 });
 const labelTimes=labels.map(value=>{const time=new Date(value).getTime();return Number.isNaN(time)?null:time;});
-const latestTime=Math.max(...labelTimes.filter(Number.isFinite));
+const anchor=new Date(dateKey(pnlAsOf));
+const monthStart=new Date(anchor.getFullYear(),anchor.getMonth(),1).getTime();
 const rangeStart=range=>{
-if(range==='all'||!Number.isFinite(latestTime))return null;
-const end=new Date(latestTime);const start=new Date(latestTime);
-if(range==='mtd')return new Date(end.getFullYear(),end.getMonth(),1).getTime();
-if(range==='ytd')return new Date(end.getFullYear(),0,1).getTime();
+if(range==='all')return null;
+if(range==='mtd')return monthStart;
+if(range==='previous')return new Date(anchor.getFullYear(),anchor.getMonth()-1,1).getTime();
+if(range==='ytd')return new Date(anchor.getFullYear(),0,1).getTime();
+const start=new Date(anchor);
 if(range==='1w')start.setDate(start.getDate()-7);
-if(range==='1m')start.setMonth(start.getMonth()-1);
-if(range==='3m')start.setMonth(start.getMonth()-3);
-if(range==='6m')start.setMonth(start.getMonth()-6);
-if(range==='1y')start.setFullYear(start.getFullYear()-1);
+else {
+const months={'1m':1,'3m':3,'6m':6,'1y':12}[range];
+start.setDate(1);
+start.setMonth(start.getMonth()-months);
+start.setDate(Math.min(anchor.getDate(),new Date(start.getFullYear(),start.getMonth()+1,0).getDate()));
+}
 return start.getTime();
 };
 const applyRange=range=>{
 const start=rangeStart(range);
-let indices=labels.map((_,index)=>index).filter(index=>start===null||labelTimes[index]===null||labelTimes[index]>=start);
-if(!indices.length)indices=[labels.length-1];
+const end=range==='previous'?monthStart:Infinity;
+const inside=time=>time!==null&&(start===null||time>=start)&&time<end;
+const indices=labels.map((_,index)=>index).filter(index=>inside(labelTimes[index]));
+const points=pnlHistory.filter(item=>inside(item.time));
+const first=points[0], last=points.at(-1);
+const monthly=range==='mtd'||range==='previous';
+const before=start===null?null:pnlHistory.filter(item=>item.time<start).at(-1);
+const base=before?before.cumulative:0;
+const profit=item=>(monthly?item.mtd:item.cumulative-base)/100;
+const values=new Map(points.map(item=>[dateKey(item.date),profit(item)]));
+const value=document.getElementById('pnlValue');
+value.textContent=last?money(profit(last)):'N/D';
+value.style.color=last?(profit(last)<0?'#b91c1c':'#15803d'):'';
+const period=document.getElementById('pnlPeriod');
+if(last){
+const from=monthly||!before?new Date(first.time).setDate(1):before.time;
+const shortDate=time=>new Date(time).toLocaleDateString('ro-RO');
+const partial=!monthly&&start!==null&&!before&&from>start;
+period.textContent=(partial?'Istoric parțial din ':monthly||!before?'De la ':'Față de ')+shortDate(from)+' · până la '+shortDate(last.time);
+}else period.textContent='Istoric insuficient pentru interval';
 chart.data.labels=indices.map(index=>displayDate(labels[index]));
-chart.data.datasets=datasets.map(dataset=>({...dataset,data:indices.map(index=>dataset.data[index])}));
+chart.data.datasets.forEach((dataset,i)=>{
+dataset.data=indices.map(index=>dataset.isPnl?(values.get(labels[index])??null):datasets[i].data[index]);
+});
 chart.update();
 document.querySelectorAll('.range-btn').forEach(button=>{
 const active=button.dataset.range===range;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
 });
 };
+applyRange('mtd');
 document.querySelectorAll('.range-btn').forEach(button=>button.addEventListener('click',()=>applyRange(button.dataset.range)));
 window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();window.close();}});
 <\\/script></body></html>`);
@@ -10804,6 +10839,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         "buying_orders_html": buying_rows_html,
         "selling_orders_html": selling_rows_html,
         "portfolio_ai_html": portfolio_ai_html + swing_trials.portfolio_risk_html(sizing_snapshot),
+        "portfolio_pnl": {
+            "asOf": today_v2.date().isoformat(),
+            "points": swing_v2_dashboard.portfolio_pnl_history(sizing_snapshot, tws_account_data, today_v2.date()),
+        },
         "swing_v2_html": v2_html,
         "buy_recommendations_html": buy_recommendations_html,
         "sparklines": sparkline_data,

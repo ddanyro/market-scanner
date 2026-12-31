@@ -103,7 +103,7 @@ def _ibkr_results(account, performance, first, today, *, historical=False):
     return results, ""
 
 
-def monthly_result(liquidity, data, today, *, warnings=None, historical=False):
+def monthly_result(liquidity, data, today, *, warnings=None, historical=False, daily=None):
     """Reconcile accounts on a common day. Same-day cached graphs can support a separate simulation."""
     if not data or liquidity.get("privacy_mode") != "exact":
         return None, None, [], ["P&L lunar incomplet · lipsesc istoricele conturilor"]
@@ -143,7 +143,7 @@ def monthly_result(liquidity, data, today, *, warnings=None, historical=False):
                 if last_day < _last_session(today, kind):
                     raise ValueError("lipsește închiderea lunii")
                 value, source = series[last_day]
-                series = {today: (value, f"{source} · {last_day:%d.%m.%Y}")}
+                series[today] = (value, f"{source} · {last_day:%d.%m.%Y}")
             elif status.get("stale", True):
                 errors.append(f"{label} · sold neactualizat")
             elif (account.get("history_metadata") or {}).get("stale"):
@@ -166,6 +166,9 @@ def monthly_result(liquidity, data, today, *, warnings=None, historical=False):
     common = set.intersection(*(set(series) for _, series in histories))
     if not common:
         return None, None, [], errors + ["P&L lunar incomplet · nu există o zi comună în luna curentă"]
+    if daily is not None:
+        for day in sorted(common):
+            daily[day] = round(sum(series[day][0] for _, series in histories), 2)
     last = max(common)
     if (today - last).days > 4 or last < min(max(series) for _, series in histories):
         errors.append(f"Ultima zi comună de raportare este {last:%d.%m.%Y}. Actualizează istoricele.")

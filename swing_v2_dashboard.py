@@ -48,6 +48,40 @@ def _current_result(liquidity, account_data, today, policy, warnings):
     return monthly_result(liquidity, account_data, today, warnings=warnings)
 
 
+def portfolio_pnl_history(snapshot, account_data, today):
+    """Daily consolidated EUR results, limited to consecutive reconciled months."""
+    liquidity = snapshot.get("account_liquidity") or {}
+    months = []
+    end = today
+    # IBKR supplies daily observations for at most a rolling year.
+    for offset in range(13):
+        daily = {}
+        try:
+            monthly_result(liquidity, account_data, end, historical=bool(offset), daily=daily)
+            if offset == 0:
+                policy = private_policy(today)
+                realized = model.num(policy.get("realized"))
+                floating = model.num(policy.get("unrealized_change"))
+                if realized is not None and floating is not None:
+                    daily[today] = round(realized + floating, 2)
+        except (TypeError, ValueError, KeyError, AttributeError, ArithmeticError):
+            break
+        if offset and not daily:
+            break  # Never carry gains across a missing or unreconciled month.
+        months.append(daily)
+        end = end.replace(day=1) - timedelta(days=1)
+
+    points = []
+    prior_cents = 0
+    for month in reversed(months):
+        for day, value in month.items():
+            cents = round(value * 100)
+            points.append(dict(date=day.isoformat(), mtd=cents, cumulative=prior_cents + cents))
+        if month:
+            prior_cents = points[-1]["cumulative"]
+    return points
+
+
 def monthly_pnl_card(snapshot, account_data, today):
     liquidity = snapshot.get("account_liquidity") or {}
     previous = today.replace(day=1) - timedelta(days=1)

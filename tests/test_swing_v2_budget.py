@@ -308,3 +308,59 @@ def test_previous_december_in_january_and_missing_close():
     assert "-10,00 € Lună încheiată · 12.2026" in monthly_panels(data, date(2027,1,1))[1]
     data["accounts"][1]["adjusted_nav_history"].pop()
     assert "N/D" in monthly_panels(data, date(2027,1,1))[1]
+
+
+def test_pnl_history_reconciles_days_and_month_ends(monkeypatch):
+    monkeypatch.delenv("SWING_V2_POLICY", raising=False)
+    data = closed_month_data()
+    snap = dict(account_liquidity=analysis._normalize_tws_account_data(data, now=NOW))
+    points = dash.portfolio_pnl_history(snap, data, TODAY)
+    assert points == [
+        dict(date="2026-11-30", mtd=2500, cumulative=2500),
+        dict(date="2026-12-18", mtd=-1500, cumulative=1000),
+        dict(date="2026-12-21", mtd=-1000, cumulative=1500),
+    ]
+    assert dash.portfolio_pnl_history({}, data, TODAY) == []
+    data["account_performance"]["accounts"]["A"]["periods"]["MTD"]["nav"][-1] += 1000
+    assert dash.portfolio_pnl_history(snap, data, TODAY) == points[:-1]
+    data["account_performance"]["accounts"]["A"]["periods"]["1Y"]["nav"][1] -= 500
+    assert dash.portfolio_pnl_history(snap, data, TODAY) == [
+        dict(date="2026-12-18", mtd=-1500, cumulative=-1500)]
+
+
+def test_pnl_chart_ranges(monkeypatch):
+    import ast
+    from pathlib import Path
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("Node is required for the chart script")
+    monkeypatch.delenv("SWING_V2_POLICY", raising=False)
+    data = closed_month_data()
+    snap = dict(account_liquidity=analysis._normalize_tws_account_data(data, now=NOW))
+    points = dash.portfolio_pnl_history(snap, data, TODAY)
+    source = Path(scanner.__file__).read_text()
+    script = next(n.value for n in ast.walk(ast.parse(source))
+                  if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                  and "function openBrokerTotalsDetail" in n.value)
+    js = script[script.index("function parseBrokerTotalsHistory"):script.index(
+        "popup.document.close();")] + "}"
+    js += """
+    let popupHtml;
+    const window={open:()=>({document:{open(){},write(v){popupHtml=v}}}),addEventListener(){}};
+    const assert=require('node:assert/strict');
+    const input=JSON.parse(process.argv[1]);
+    openBrokerTotalsDetail({dataset:{currency:'EUR'},portfolioPnl:input});
+    const elements={};
+    const document={getElementById:id=>elements[id]??={style:{}},querySelectorAll:()=>[]};
+    class Chart {constructor(canvas,cfg){this.data=cfg.data} update(){}}
+    const inner=popupHtml.split('<script>').at(-1).split('</script>')[0];
+    eval(inner+`
+    const line=()=>chart.data.datasets.find(d=>d.isPnl).data;
+    assert.deepEqual(line(),[-15,-10]);
+    applyRange('previous'); assert.deepEqual(line(),[25]);
+    applyRange('all'); assert.deepEqual(line(),[25,10,15]);
+    applyRange('mtd'); assert.deepEqual(line(),[-15,-10]);`);
+    """
+    subprocess.run(["node", "-e", js, json.dumps(dict(points=points, asOf=str(TODAY)))], check=True)
