@@ -13615,6 +13615,99 @@ def update_watchlist_data(
     )
     return state
 
+def _sync_ibkr_portfolio(args, state):
+    # MCP este sursa primară locală read-only pentru cont. TWS, Web API și
+    # Flex rămân fallbackuri și nu pot suprascrie un snapshot MCP valid.
+    mcp_synced = False
+    mcp_enabled = (
+        not os.environ.get('GITHUB_ACTIONS')
+        and os.environ.get('IBKR_MCP_ENABLED', '1').strip().lower()
+        not in {'0', 'false', 'no', 'off'}
+    )
+    if mcp_enabled:
+        try:
+            import ibkr_mcp
+            mcp_snapshot = ibkr_mcp.sync_account_snapshot(complete_trails=args.tws)
+            mcp_synced = True
+            print(
+                "IBKR MCP read-only: ordine, poziții și solduri "
+                f"sincronizate pentru "
+                f"{len(mcp_snapshot.get('accounts', []))} cont(uri)."
+            )
+        except ibkr_mcp.IBKRMCPAuthorizationRequired as mcp_error:
+            interactive_reauth = bool(
+                getattr(sys.stdin, 'isatty', lambda: False)()
+            )
+            if interactive_reauth:
+                print(
+                    "IBKR MCP necesită reautorizare; deschidem automat "
+                    "pagina securizată IBKR..."
+                )
+                try:
+                    mcp_snapshot = ibkr_mcp.sync_account_snapshot(
+                        interactive=True, complete_trails=args.tws
+                    )
+                    mcp_synced = True
+                    print(
+                        "IBKR MCP reautorizat read-only: ordine, poziții "
+                        "și solduri sincronizate pentru "
+                        f"{len(mcp_snapshot.get('accounts', []))} "
+                        "cont(uri)."
+                    )
+                except Exception as reauth_error:
+                    print(
+                        "Reautorizarea IBKR MCP nu a reușit; încercăm "
+                        f"TWS: {reauth_error}"
+                    )
+            else:
+                print(
+                    "IBKR MCP indisponibil; încercăm TWS: "
+                    f"{mcp_error}"
+                )
+        except Exception as mcp_error:
+            print(
+                "IBKR MCP indisponibil; încercăm TWS: "
+                f"{mcp_error}"
+            )
+
+    tws_synced = False
+    if args.tws and not mcp_synced:
+        try:
+            import ib_tws_sync
+            tws_synced = bool(ib_tws_sync.fetch_active_orders(
+                research_symbols=_portfolio_ibkr_research_symbols(state, mode=args.mode),
+                sync_research_instruments=True,
+            ))
+        except Exception as exc:
+            print(f"Sincronizare TWS eșuată: {exc}")
+
+    positions_synced = mcp_synced or tws_synced
+    web_api_enabled = (
+        not positions_synced
+        and not os.environ.get('GITHUB_ACTIONS')
+        and os.environ.get('IBKR_WEB_API_ENABLED', '1').strip().lower()
+        not in {'0', 'false', 'no', 'off'}
+    )
+    if web_api_enabled:
+        try:
+            import ibkr_web_api
+            web_snapshot = ibkr_web_api.sync_account_snapshot()
+            print(
+                "IBKR Web API fallback: solduri și istoric NAV "
+                f"sincronizate pentru "
+                f"{len(web_snapshot.get('accounts', []))} cont(uri)."
+            )
+        except Exception as web_api_error:
+            print(
+                "IBKR Web API indisponibil; încercăm Flex/cache: "
+                f"{web_api_error}"
+            )
+
+    # Web API completează soldurile și NAV, fără poziții sau ordine.
+    if not ib_sync.sync_ibkr(allow_flex=not positions_synced):
+        print("Sincronizare IBKR eșuată. Folosim ultimele cantități locale.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Antigravity Market Scanner")
     parser.add_argument(
@@ -13635,7 +13728,7 @@ def main():
         and args.mode in {'all', 'portfolio'}
     ):
         if not args.tws:
-            print("Mediu Local detectat: Activare automată TWS Sync.")
+            print("Mediu Local detectat: TWS disponibil ca rezervă.")
             args.tws = True
     
     print(f"=== Rulează Market Scanner [Mod: {args.mode}] ===\n")
@@ -13658,213 +13751,8 @@ def main():
 
     # 1. Update Portfolio Data
     if args.mode in ['all', 'portfolio']:
-        # MCP este sursa primară locală read-only pentru cont. TWS, Web API și
-        # Flex rămân fallbackuri și nu pot suprascrie un snapshot MCP valid.
-        mcp_synced = False
-        mcp_enabled = (
-            not os.environ.get('GITHUB_ACTIONS')
-            and os.environ.get('IBKR_MCP_ENABLED', '1').strip().lower()
-            not in {'0', 'false', 'no', 'off'}
-        )
-        if mcp_enabled:
-            try:
-                import ibkr_mcp
-                mcp_snapshot = ibkr_mcp.sync_account_snapshot()
-                mcp_synced = True
-                print(
-                    "IBKR MCP read-only: ordine, poziții și solduri "
-                    f"sincronizate pentru "
-                    f"{len(mcp_snapshot.get('accounts', []))} cont(uri)."
-                )
-            except ibkr_mcp.IBKRMCPAuthorizationRequired as mcp_error:
-                interactive_reauth = bool(
-                    getattr(sys.stdin, 'isatty', lambda: False)()
-                )
-                if interactive_reauth:
-                    print(
-                        "IBKR MCP necesită reautorizare; deschidem automat "
-                        "pagina securizată IBKR..."
-                    )
-                    try:
-                        mcp_snapshot = ibkr_mcp.sync_account_snapshot(
-                            interactive=True
-                        )
-                        mcp_synced = True
-                        print(
-                            "IBKR MCP reautorizat read-only: ordine, poziții "
-                            "și solduri sincronizate pentru "
-                            f"{len(mcp_snapshot.get('accounts', []))} "
-                            "cont(uri)."
-                        )
-                    except Exception as reauth_error:
-                        print(
-                            "Reautorizarea IBKR MCP nu a reușit; încercăm "
-                            f"TWS: {reauth_error}"
-                        )
-                else:
-                    print(
-                        "IBKR MCP indisponibil; încercăm TWS: "
-                        f"{mcp_error}"
-                    )
-            except Exception as mcp_error:
-                print(
-                    "IBKR MCP indisponibil; încercăm TWS: "
-                    f"{mcp_error}"
-                )
+        _sync_ibkr_portfolio(args, state)
 
-        # MCP rămâne sursa primară pentru poziții și solduri. Ordinele active,
-        # în special trailing stop-ul curent calculat de IBKR, trebuie însă
-        # citite din TWS la fiecare rulare locală: snapshotul MCP poate fi
-        # valid pentru cont, dar nu actualizează întotdeauna triggerul curent.
-        tws_synced = mcp_synced
-        if args.tws:
-            if mcp_synced:
-                print(
-                    "  -> MCP păstrează pozițiile/soldurile; actualizăm "
-                    "ordinele active din TWS."
-                )
-            try:
-                import ib_tws_sync
-                tws_synced = bool(
-                    ib_tws_sync.fetch_active_orders(
-                        research_symbols=_portfolio_ibkr_research_symbols(
-                            state, mode=args.mode
-                        ),
-                        # TVBETETF este sursă de date pentru riscul BVB chiar
-                        # dacă nu este o poziție deținută la IBKR.
-                        sync_research_instruments=True,
-                    )
-                )
-                
-                # Apply TWS Orders to Local CSV immediately
-                if os.path.exists('tws_orders.csv') and os.path.exists('portfolio.csv'):
-                    print("Applying TWS Orders to portfolio.csv...")
-                    p_df = pd.read_csv('portfolio.csv')
-                    t_df = pd.read_csv('tws_orders.csv')
-                    
-                    changed = False
-                    for _, row in t_df.iterrows():
-                        sym = str(row.get('Symbol', ''))
-                        stop = float(row.get('Calculated_Stop', 0))
-                        pct = float(row.get('Trail_Pct', 0))
-                        
-                        mask = p_df['Symbol'] == sym
-                        mask &= p_df.apply(lambda item: same_owner(item, dict(row, Broker='IBKR')), axis=1)
-                        if mask.any():
-                            if stop > 0:
-                                # TWS este sursa live pentru triggerul unui
-                                # trailing stop; păstrăm și câmpul IBKR ca
-                                # analiza să nu aleagă un nivel manual vechi.
-                                p_df.loc[mask, 'Trail_Stop'] = stop
-                                p_df.loc[mask, 'Trail_Stop_IBKR'] = stop
-                                changed = True
-                            if pct > 0:
-                                p_df.loc[mask, 'Trail_Pct'] = pct
-                                changed = True
-                    
-                    if changed:
-                        p_df.to_csv('portfolio.csv', index=False)
-                        print("Portfolio CSV updated with live orders.")
-
-                # Apply TWS Positions to Local CSV (Sync Size & Entry)
-                if False and os.path.exists('tws_positions.csv'): # Logic moved to update_portfolio_data
-                    print("Merging TWS Positions (Shares/AvgPrice) into portfolio.csv...")
-                    try:
-                        pos_df = pd.read_csv('tws_positions.csv')
-                        # Load portfolio again to be fresh
-                        p_df = pd.read_csv('portfolio.csv') if os.path.exists('portfolio.csv') else pd.DataFrame(columns=['Symbol', 'Shares', 'Buy_Price', 'Currency', 'Trail_Pct', 'Trail_Stop'])
-                        
-                        p_changed = False
-                        
-                        # 1. Update Existing & Add New
-                        for _, row in pos_df.iterrows():
-                            sym = str(row.get('Symbol', ''))
-                            shares = float(row.get('Shares', 0))
-                            price = float(row.get('Buy_Price', 0))
-                            curr = str(row.get('Currency', 'USD'))
-                            
-                            if shares == 0: continue # Ignore closed
-                            
-                            mask = p_df['Symbol'] == sym
-                            if sym == 'AMPX':
-                                 print(f"DEBUG MERGE AMPX: TWS Price={price}, TWS Shares={shares}")
-                                 if mask.any():
-                                     print(f"DEBUG MERGE AMPX: CSV Price={p_df.loc[mask, 'Buy_Price'].values[0]}")
-                            if mask.any():
-                                # Update existing
-                                current_shares = float(p_df.loc[mask, 'Shares'].values[0])
-                                current_price = float(p_df.loc[mask, 'Buy_Price'].values[0])
-                                
-                                # Update only if different
-                                if abs(current_shares - shares) > 0.0001 or abs(current_price - price) > 0.01:
-                                     p_df.loc[mask, 'Shares'] = shares
-                                     p_df.loc[mask, 'Buy_Price'] = price  # Re-enabled: TWS AvgPrice is correct (native currency)
-                                     p_df.loc[mask, 'Currency'] = curr # Optional
-                                     p_changed = True
-                                     print(f"  Updated {sym}: {shares} shares @ {price}")
-                            else:
-                                # Add New Position
-                                new_row = {
-                                    'Symbol': sym, 
-                                    'Shares': shares, 
-                                    'Buy_Price': price, 
-                                    'Currency': curr,
-                                    'Trail_Pct': 15,    # Default
-                                    'Trail_Stop': 0, 
-                                    'Investment': shares * price 
-                                }
-                                # Align columns
-                                for col in p_df.columns:
-                                    if col not in new_row: new_row[col] = 0
-                                    
-                                p_df = pd.concat([p_df, pd.DataFrame([new_row])], ignore_index=True)
-                                p_changed = True
-                                print(f"  Added New Pos {sym}: {shares} shares @ {price}")
-
-                        # 2. (Optional) Mark closed positions? 
-                        # For now, we only update active TWS positions. We don't delete positions not in TWS to be safe.
-                        
-                        if p_changed:
-                            p_df.to_csv('portfolio.csv', index=False)
-                            print("Portfolio CSV positions synchronized.")
-                            
-                    except Exception as e:
-                        print(f"Error merging TWS positions: {e}")
-                        
-            except ImportError:
-                print("Cannot import ib_tws_sync. Skipping TWS sync.")
-            except Exception as e:
-                print(f"TWS Sync Error: {e}")
-        elif mcp_synced:
-            print("  -> TWS nu este necesar: snapshotul MCP este valid.")
-
-        web_api_enabled = (
-            not tws_synced
-            and not os.environ.get('GITHUB_ACTIONS')
-            and os.environ.get('IBKR_WEB_API_ENABLED', '1').strip().lower()
-            not in {'0', 'false', 'no', 'off'}
-        )
-        if web_api_enabled:
-            try:
-                import ibkr_web_api
-                web_snapshot = ibkr_web_api.sync_account_snapshot()
-                print(
-                    "IBKR Web API fallback: solduri și istoric NAV "
-                    f"sincronizate pentru "
-                    f"{len(web_snapshot.get('accounts', []))} cont(uri)."
-                )
-            except Exception as web_api_error:
-                print(
-                    "IBKR Web API indisponibil; încercăm Flex/cache: "
-                    f"{web_api_error}"
-                )
-
-        # Flex este fallback pentru cloud sau când TWS local nu răspunde.
-        if not ib_sync.sync_ibkr(allow_flex=not tws_synced):
-             print("Sync IBKR eșuat sau config lipsă. Se folosesc datele locale existente pentru cantități.")
-        
-        # Procesare Portfolio Tickers (Price update) = market_utils.load_state()
-    
     # 2. Portofoliul actualizează cursurile separat de indicatorii pieței.
     rates = state.get('rates', {'EUR': 1.0, 'USD': 0.95, 'RON': 0.20, 'GBP': 1.15})
     market_indicators = state.get('market_indicators', {})

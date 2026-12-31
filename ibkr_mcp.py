@@ -2096,7 +2096,7 @@ def _order_symbol(item: dict[str, Any]) -> str:
     return (match.group(1) if match else description).strip().replace(" ", ".")
 
 
-def _normalise_orders(payload: dict[str, Any]) -> list[dict[str, Any]]:
+def _normalise_orders(payload: dict[str, Any], *, defer_link=False) -> list[dict[str, Any]]:
     type_map = {
         "LIMIT": "LMT",
         "STOP": "STP",
@@ -2121,7 +2121,7 @@ def _normalise_orders(payload: dict[str, Any]) -> list[dict[str, Any]]:
             r"(?:STP|STOP)\s+([\d.]+)", details, re.IGNORECASE
         )
         trail_pct = _number(trail_match.group(1)) if trail_match else 0.0
-        stop_price = _number(item.get("stop_price")) if order_type in {"STP", "STP LMT", "TRAIL"} else 0.0
+        stop_price = _number(item.get("stop_price")) if order_type in {"STP", "STP LMT"} or order_type.startswith("TRAIL") else 0.0
         if not stop_price and trail_match and trail_match.group(2):
             stop_price = _number(trail_match.group(2))
         elif not stop_price and stop_match:
@@ -2144,7 +2144,49 @@ def _normalise_orders(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "Trail_Pct": trail_pct,
             "Calculated_Stop": stop_price,
         })
-    return link_buy_protection(rows)
+    return rows if defer_link else link_buy_protection(rows)
+
+
+def _complete_trailing_stops(rows):
+    """Only fill missing triggers for uniquely identified IBKR orders."""
+    missing = [r for r in rows if r["OrderType"].startswith("TRAIL")
+               and _number(r.get("Stop_Price")) <= 0]
+    if not missing:
+        return
+
+    print(f"IBKR MCP: {len(missing)} ordine trailing fără prag. Verificăm doar ordinele TWS.")
+    live = []
+    try:
+        import ib_tws_sync
+        if not ib_tws_sync.fetch_active_orders(orders_only=live):
+            print("TWS indisponibil. Păstrăm datele MCP cu pragurile lipsă.")
+            return
+    except Exception as exc:
+        print(f"Completare TWS indisponibilă ({type(exc).__name__}). Păstrăm datele MCP.")
+        return
+
+    def identity(row):
+        return tuple(str(row.get(k) if row.get(k) is not None else "").strip().upper()
+                     for k in ("_owner", "_client", "_id", "Symbol", "Action"))
+
+    filled = 0
+    for row in missing:
+        key = identity(row)
+        if not all(key) or key[2] == "0" or sum(identity(r) == key for r in rows) != 1:
+            continue
+        matches = [r for r in live if identity(r) == key]
+        if len(matches) != 1:
+            continue
+        other = matches[0]
+        if (not other["OrderType"].startswith("TRAIL")
+                or (row["Currency"] and row["Currency"] != other["Currency"])
+                or row["Total_Qty"] != _number(other["Total_Qty"])):
+            continue
+        stop = _number(other.get("Stop_Price"))
+        if stop > 0:
+            row["Calculated_Stop"] = row["Stop_Price"] = stop
+            filled += 1
+    print(f"TWS a completat {filled} din {len(missing)} praguri trailing lipsă.")
 
 
 def _normalise_nav_history(
@@ -2336,7 +2378,7 @@ def _normalise_trades(payload: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-async def build_account_snapshot(*, interactive: bool = False) -> dict[str, Any]:
+async def build_account_snapshot(*, interactive: bool = False, defer_link=False) -> dict[str, Any]:
     """Read the authorised account without exposing any mutation tools."""
     last_error: Exception | None = None
     for attempt in range(2):
@@ -2360,6 +2402,10 @@ async def build_account_snapshot(*, interactive: bool = False) -> dict[str, Any]
             await asyncio.sleep(1)
     else:  # pragma: no cover - defensive; loop either breaks or raises
         raise IBKRMCPError(f"IBKR MCP cont indisponibil: {last_error}")
+
+    for data, field in ((positions, "positions"), (orders, "orders")):
+        if not isinstance(data.get(field), list):
+            raise IBKRMCPError(f"Răspuns incomplet IBKR MCP: {field}")
 
     base_currency = str(summary.get("currency", "EUR")).upper() or "EUR"
     account_id, nav_history = _normalise_nav_history(
@@ -2423,17 +2469,20 @@ async def build_account_snapshot(*, interactive: bool = False) -> dict[str, Any]
         "account_performance": performance,
         "trade_journal": _normalise_trades(trades),
         "_position_rows": _normalise_positions(positions),
-        "_order_rows": _normalise_orders(orders),
+        "_order_rows": _normalise_orders(orders, defer_link=defer_link),
     }
 
 
 def sync_account_snapshot(
-    password: str | None = None, *, interactive: bool = False,
+    password: str | None = None, *, interactive: bool = False, complete_trails=False,
 ) -> dict[str, Any]:
     """Persist MCP account, position and order snapshots for the dashboard."""
-    payload = asyncio.run(build_account_snapshot(interactive=interactive))
+    payload = asyncio.run(build_account_snapshot(interactive=interactive, defer_link=True))
     position_rows = payload.pop("_position_rows")
     order_rows = payload.pop("_order_rows")
+    if complete_trails:
+        _complete_trailing_stops(order_rows)
+    order_rows = link_buy_protection(order_rows)
 
     import pandas as pd
     import ibkr_web_api

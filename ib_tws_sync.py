@@ -629,6 +629,7 @@ def fetch_active_orders(
     output_file='tws_orders.csv',
     research_symbols=None,
     sync_research_instruments=True,
+    orders_only=None,
 ):
     """
     Se conectează la TWS local (Port 7497 sau 4001 Gateway) și extrage ordinele active (Stop, Trail).
@@ -684,7 +685,7 @@ def fetch_active_orders(
             order = t.order
             
             # Keep every pending purchase, including MIDPRICE, for exposure checks.
-            if order.orderType in ['TRAIL', 'STP', 'STP LMT', 'LMT'] or order.action == 'BUY':
+            if order.orderType in ['TRAIL', 'TRAIL LIMIT', 'STP', 'STP LMT', 'LMT'] or order.action == 'BUY':
                 sym = contract.symbol
                 
                 def clean_val(v):
@@ -710,7 +711,7 @@ def fetch_active_orders(
                     'Total_Qty': order.totalQuantity,
                     'Aux_Price': aux_price,
                     'Limit_Price': lmt_price,
-                    'Stop_Price': trail_stop_price if order.orderType == 'TRAIL' else (aux_price if order.orderType in ['STP', 'STP LMT'] else 0.0),
+                    'Stop_Price': trail_stop_price if order.orderType in ('TRAIL', 'TRAIL LIMIT') else (aux_price if order.orderType in ['STP', 'STP LMT'] else 0.0),
                     'Trail_Pct': trail_pct,
                 }
                 
@@ -719,7 +720,7 @@ def fetch_active_orders(
                 # Dacă e STP simplu, e 'auxPrice'.
                 
                 calc_stop = 0.0
-                if order.orderType == 'TRAIL':
+                if order.orderType in ('TRAIL', 'TRAIL LIMIT'):
                     calc_stop = trail_stop_price
                 elif order.orderType in ['STP', 'STP LMT']:
                     calc_stop = aux_price
@@ -728,6 +729,11 @@ def fetch_active_orders(
                 
                 orders_data.append(data)
                 print(f"  -> {sym}: {order.orderType} (Stop: {calc_stop})")
+
+        if orders_only is not None:
+            # Completare MCP în memorie. Nu scriem niciun fișier TWS.
+            orders_only.extend(orders_data)
+            return True
 
         _write_active_orders_snapshot(link_buy_protection(orders_data), output_file)
         if orders_data:

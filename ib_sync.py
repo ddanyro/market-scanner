@@ -105,7 +105,7 @@ def sync_ibkr(allow_flex=True):
         mtime = os.path.getmtime(TWS_FILE_POS)
         age = time.time() - mtime
         if _can_use_local_tws_snapshot(TWS_FILE_POS):
-            print(f"  -> Găsit fișier TWS recent ({int(age)}s). Folosim ca Sursă PRIMARĂ.")
+            print(f"  -> Snapshot local IBKR recent ({int(age)}s). Folosim ca Sursă PRIMARĂ.")
             use_tws_primary = True
         elif os.environ.get('GITHUB_ACTIONS') == 'true':
             print(
@@ -147,7 +147,7 @@ def sync_ibkr(allow_flex=True):
                       'Daily_PnL_IBKR': float(r.get('Daily_PnL_IBKR', 0) or 0),
                       'Unrealized_PnL_IBKR': float(r.get('Unrealized_PnL_IBKR', 0) or 0),
                   })
-             print(f"  -> Încărcate {len(positions)} poziții din TWS.")
+             print(f"  -> Încărcate {len(positions)} poziții din snapshotul local IBKR.")
         except Exception as ex:
              print(f"Eroare citire TWS Backup: {ex}. Revert to Flex.")
              use_tws_primary = False
@@ -423,7 +423,7 @@ def sync_ibkr(allow_flex=True):
             except Exception as e:
                 print(f"Eroare conexiune API: {e}")
     elif use_tws_primary:
-        print("  -> Flex omis: TWS este sursa primară și are date recente.")
+        print("  -> Flex omis: pozițiile IBKR au fost sincronizate.")
 
     # === Enrich TWS Positions with Flex Metadata (Entry Dates & Trail Stops) ===
     if use_tws_primary:
@@ -445,6 +445,9 @@ def sync_ibkr(allow_flex=True):
                     p['Trail_Pct'] = orders_map[sym].get('trail_pct', 0)
                     p['Trail_Stop_IBKR'] = orders_map[sym].get('trail_stop', 0)
 
+    preserve_ibkr = (allow_flex and not use_tws_primary and not positions
+                     and os.path.exists(PORTFOLIO_FILE)
+                     and os.environ.get("GITHUB_ACTIONS") != "true")
     # === Integrare snapshot WebSocket Tradeville ===
     MANUAL_FILE = 'tradeville_portfolio.csv'
     if os.path.exists(MANUAL_FILE):
@@ -623,7 +626,7 @@ def sync_ibkr(allow_flex=True):
     # === Integrare TWS Orders (Live Stops) ===
     TWS_ORDERS_FILE = 'tws_orders.csv'
     if os.path.exists(TWS_ORDERS_FILE):
-        print(f"Integrare date ordine live din {TWS_ORDERS_FILE}...")
+        print(f"Integrare ordine IBKR din {TWS_ORDERS_FILE}...")
         try:
             tws_df = pd.read_csv(TWS_ORDERS_FILE)
             # Mapăm Symbol -> Stop/Trail
@@ -719,6 +722,24 @@ def sync_ibkr(allow_flex=True):
         removed = original_count - len(new_df)
         if removed > 0:
             print(f"  -> Cleaned up {removed} sold positions (not in TWS anymore)")
+
+    if preserve_ibkr:
+        # Un Flex indisponibil sau fără poziții nu confirmă închiderea lor.
+        # Păstrăm doar IBKR, astfel încât Tradeville să se poată actualiza.
+        try:
+            previous = pd.read_csv(PORTFOLIO_FILE, dtype={"Account_ID": str, "Account": str})
+            if not previous.empty:
+                cached = previous[previous.apply(
+                    lambda row: ownership(row)["Broker"].upper() == "IBKR", axis=1
+                )]
+                if not cached.empty:
+                    print(f"IBKR fără confirmare. Păstrăm {len(cached)} poziții din cache.")
+                    new_df = pd.concat([new_df, cached], ignore_index=True)
+        except pd.errors.EmptyDataError:
+            pass
+        except (OSError, ValueError) as exc:
+            print(f"Portofoliul anterior nu poate fi citit. Păstrăm fișierul: {exc}")
+            return False
 
     positions_written = _persist_portfolio_positions(new_df)
     if positions_written:

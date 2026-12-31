@@ -509,7 +509,7 @@ class TestHtmlIntegrity(unittest.TestCase):
             content.index('IBKR Web API fallback:'),
         )
         self.assertIn(
-            'ib_sync.sync_ibkr(allow_flex=not tws_synced)',
+            'ib_sync.sync_ibkr(allow_flex=not positions_synced)',
             content,
         )
         self.assertIn('sync_before_load=False', content)
