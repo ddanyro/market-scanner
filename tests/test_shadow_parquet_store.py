@@ -161,6 +161,21 @@ def test_r2_request_uses_sigv4_without_exposing_secret():
     assert "secret" not in headers["Authorization"]
 
 
+def test_manifest_read_requests_strong_etag(monkeypatch):
+    client = store.R2Client(config(), session=RecordingSession())
+    response = requests.Response()
+    response._content = b"{}"
+    response.headers["ETag"] = '"initial"'
+    def read(method, key, headers):
+        assert method == "GET" and headers["Accept-Encoding"] == "identity"
+        return response
+    monkeypatch.setattr(client, "_request", read)
+    assert client.get_with_etag("manifest.json") == (b"{}", '"initial"')
+    response.headers["ETag"] = 'W/"initial"'
+    with pytest.raises(RuntimeError, match="ETag"):
+        client.get_with_etag("manifest.json")
+
+
 def test_r2_conditional_manifest_write():
     session = RecordingSession()
     client = store.R2Client(config(), session=session)

@@ -408,8 +408,13 @@ class R2Client:
         raise last_error
 
     def get_with_etag(self, key):
-        response = self._request("GET", key)
-        return response.content, response.headers["ETag"]
+        # Transparent compression can weaken the ETag. If-Match requires
+        # the strong validator for the actual stored representation.
+        response = self._request("GET", key, headers={"Accept-Encoding": "identity"})
+        etag = response.headers.get("ETag")
+        if not etag or etag.startswith("W/"):
+            raise RuntimeError("R2 nu a furnizat un ETag puternic pentru publicare.")
+        return response.content, etag
 
     def put_if_current(self, key, content, etag):
         """Commit a small JSON pointer only if the version read is still current."""
