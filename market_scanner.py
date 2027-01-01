@@ -7136,6 +7136,91 @@ def _write_portable_account_snapshot(path, payload, password):
     return True
 
 
+def _build_watchlist_details(full_state, watchlist_df, dashboard_rates,
+                             valuation_panel, enhanced_candidate_by_symbol):
+    """Swing V2 also uses held tickers hidden from the visible watchlist table.
+
+    Only read watchlist quotes here. Portfolio chart details contain private
+    position data and must stay inside the encrypted portfolio.
+    """
+    rows = full_state.get('watchlist') or watchlist_df.to_dict('records')
+    watchlist_detail_data = {}
+    for row in rows:
+        ticker = str(row['Ticker'])
+        enhanced_candidate = enhanced_candidate_by_symbol.get(
+            ticker.upper(), {}
+        )
+        native_detail = _chart_detail_native_payload(
+            row,
+            ticker,
+            'Price',
+            rates=dashboard_rates,
+        )
+        to_native = native_detail['to_native']
+        target_value = to_native(row.get('Target'))
+        target_description = _format_native_price_text(
+            target_value,
+            native_detail['currency'],
+        )
+        stop_value = to_native(row.get('Stop_Loss', 0))
+        watchlist_levels = []
+        entry_value = row.get('Smart_Entry', 0)
+        if (
+            row.get('Decision') == 'BUY'
+            and (pd.isna(entry_value) or not entry_value)
+            and pd.notna(row.get('Smart_Entry_EUR'))
+            and row.get('Smart_Entry_EUR')
+        ):
+            entry_value = to_native(row.get('Smart_Entry_EUR'))
+        if (
+            row.get('Decision') == 'BUY'
+            and pd.notna(entry_value)
+            and float(entry_value) > 0
+        ):
+            entry_type = row.get('Smart_Type') or 'LIMIT'
+            watchlist_levels.append({
+                'label': f'Entry recomandat · {entry_type}',
+                'value': float(entry_value),
+                'color': '#2563eb'
+            })
+        if pd.notna(stop_value) and float(stop_value) > 0:
+            watchlist_levels.append({
+                'label': 'Stop recomandat',
+                'value': float(stop_value),
+                'color': '#dc2626'
+            })
+        watchlist_detail_data[ticker] = {
+            'kind': 'watchlist',
+            'valuation': valuation_panel.detail(ticker, row),
+            'historicalMetrics': history_guard.metric_note(row),
+            'riskCalculator': _risk_calculator_defaults(row, native_detail, dashboard_rates),
+            'name': row.get('Company_Name', ticker),
+            'ticker': ticker,
+            'currency': native_detail['currency'],
+            'value': native_detail['value'],
+            'change': native_detail['change'],
+            'status': row.get('Decision', '—'),
+            'rangeDescription': row.get('Trend', '—'),
+            'explanation': (
+                f"Acțiune din watchlist. RSI {float(row.get('RSI', 0)):.1f}; "
+                f"consens {row.get('Consensus', '—')}; "
+                f"target {target_description}."
+            ),
+            'ohlc': native_detail['ohlc'],
+            'series': native_detail['series'],
+            'seriesDates': native_detail['seriesDates'],
+            'levels': watchlist_levels,
+            'enhanced': (
+                _enhanced_ui_detail(enhanced_candidate)
+                if enhanced_candidate else None
+            ),
+            'technicalEvents': _technical_events_ui_detail(
+                row.get('Technical_Events')
+            ),
+        }
+    return watchlist_detail_data
+
+
 def _write_runtime_json(path, payload):
     """Scrie atomic JSON-ul public consumat progresiv de dashboard."""
     encoded = json.dumps(
@@ -12292,81 +12377,9 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             'dataStale': bool(indicator.get('data_stale', False))
         }
     indicator_detail_json = json.dumps(indicator_detail_data, ensure_ascii=False).replace('</', '<\\/')
-    watchlist_detail_data = {}
-    if not watchlist_df.empty:
-        for _, row in watchlist_df.iterrows():
-            ticker = str(row['Ticker'])
-            enhanced_candidate = enhanced_candidate_by_symbol.get(
-                ticker.upper(), {}
-            )
-            native_detail = _chart_detail_native_payload(
-                row,
-                ticker,
-                'Price',
-                rates=dashboard_rates,
-            )
-            to_native = native_detail['to_native']
-            target_value = to_native(row.get('Target'))
-            target_description = _format_native_price_text(
-                target_value,
-                native_detail['currency'],
-            )
-            stop_value = to_native(row.get('Stop_Loss', 0))
-            watchlist_levels = []
-            entry_value = row.get('Smart_Entry', 0)
-            if (
-                row.get('Decision') == 'BUY'
-                and (pd.isna(entry_value) or not entry_value)
-                and pd.notna(row.get('Smart_Entry_EUR'))
-                and row.get('Smart_Entry_EUR')
-            ):
-                entry_value = to_native(row.get('Smart_Entry_EUR'))
-            if (
-                row.get('Decision') == 'BUY'
-                and pd.notna(entry_value)
-                and float(entry_value) > 0
-            ):
-                entry_type = row.get('Smart_Type') or 'LIMIT'
-                watchlist_levels.append({
-                    'label': f'Entry recomandat · {entry_type}',
-                    'value': float(entry_value),
-                    'color': '#2563eb'
-                })
-            if pd.notna(stop_value) and float(stop_value) > 0:
-                watchlist_levels.append({
-                    'label': 'Stop recomandat',
-                    'value': float(stop_value),
-                    'color': '#dc2626'
-                })
-            watchlist_detail_data[ticker] = {
-                'kind': 'watchlist',
-                'valuation': valuation_panel.detail(ticker, row),
-                'historicalMetrics': history_guard.metric_note(row),
-                'riskCalculator': _risk_calculator_defaults(row, native_detail, dashboard_rates),
-                'name': row.get('Company_Name', ticker),
-                'ticker': ticker,
-                'currency': native_detail['currency'],
-                'value': native_detail['value'],
-                'change': native_detail['change'],
-                'status': row.get('Decision', '—'),
-                'rangeDescription': row.get('Trend', '—'),
-                'explanation': (
-                    f"Acțiune din watchlist. RSI {float(row.get('RSI', 0)):.1f}; "
-                    f"consens {row.get('Consensus', '—')}; "
-                    f"target {target_description}."
-                ),
-                'ohlc': native_detail['ohlc'],
-                'series': native_detail['series'],
-                'seriesDates': native_detail['seriesDates'],
-                'levels': watchlist_levels,
-                'enhanced': (
-                    _enhanced_ui_detail(enhanced_candidate)
-                    if enhanced_candidate else None
-                ),
-                'technicalEvents': _technical_events_ui_detail(
-                    row.get('Technical_Events')
-                ),
-            }
+    watchlist_detail_data = _build_watchlist_details(
+        full_state, watchlist_df, dashboard_rates, valuation_panel, enhanced_candidate_by_symbol
+    )
     _write_runtime_json('watchlist_details.json', watchlist_detail_data)
     runtime_data_url = os.environ.get(
         'MARKET_SCANNER_DATA_URL',
@@ -12487,8 +12500,12 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 try {
                     popup.document.body.textContent = 'Se încarcă graficul…';
                     const detail = plan.etfChart ? JSON.parse(plan.etfChart) : (await ensureWatchlistDetailsLoaded())[plan.symbol];
-                    if (!detail || detail.currency !== plan.currency) {
-                        throw new Error('Lipsesc datele în moneda scenariului.');
+                    if (!detail) {
+                        throw new Error('Graficul pentru ' + plan.symbol + ' lipsește din datele publicate.');
+                    }
+                    if (detail.currency !== plan.currency) {
+                        throw new Error('Moneda graficului pentru ' + plan.symbol + ' (' +
+                            (detail.currency || 'necunoscută') + ') diferă de moneda scenariului (' + plan.currency + ').');
                     }
                     const entry = Number(plan.entry), stop = Number(plan.stop);
                     const source = plan.strategy + ' · ' + plan.status + ' · doar simulare';

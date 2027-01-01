@@ -5626,3 +5626,25 @@ class TestPortfolioChatDataQuality(unittest.TestCase):
 if __name__ == '__main__':
     # Run tests with verbose output
     unittest.main(verbosity=2)
+
+
+def test_swing_charts_include_held_tickers_without_private_position_data():
+    rows = [
+        dict(Ticker=ticker, Currency=currency, Price=90, Price_Native=100,
+             Chart_History=[81, 90], Chart_Dates=['2026-12-29', '2026-12-30'],
+             Chart_OHLC=[dict(date='2026-12-30', open=81, high=99, low=72, close=90)])
+        for ticker, currency in [('QLYS', 'USD'), ('TEST.RO', 'RON')]
+    ]
+    state = dict(watchlist=rows, portfolio=[dict(Symbol='QLYS', Account='PRIVATE', Shares=123)])
+    panel = market_scanner.company_valuation.Comparisons(rows)
+    for visible in [pd.DataFrame(rows[1:]), pd.DataFrame()]:
+        details = market_scanner._build_watchlist_details(state, visible, {}, panel, {})
+        assert set(details) == {'QLYS', 'TEST.RO'}
+        assert details['QLYS']['currency'] == 'USD'
+        assert details['QLYS']['series'] == [90, 100]
+        assert details['QLYS']['ohlc'][0]['close'] == 100
+        assert details['TEST.RO']['currency'] == 'RON'
+        assert 'PRIVATE' not in json.dumps(details)
+        assert 'Shares' not in json.dumps(details)
+        assert details['QLYS']['kind'] == 'watchlist'
+        assert visible.empty or 'QLYS' not in visible['Ticker'].values
