@@ -494,8 +494,8 @@ def test_missing_session_retry_only_for_matching_listing(prices, monkeypatch, ro
     monkeypatch.setattr(tv, "fetch_history", lambda *a, **kw: (prices["AMT"], dict(symbol="OTHER.RO")))
     monkeypatch.setattr(scanner.etf_history, "tradeville_bars", lambda *a: [dict(date=DAY)])
     monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: prices["AMT"])
-    monkeypatch.setattr(scanner, "_load_mcp_market_instrument",
-                        lambda _: dict(contract=dict(conId=123 if calls else 456)))
+    monkeypatch.setattr(scanner, "_swing_mcp_history",
+                        lambda *_: dict(contract=dict(conId=123 if calls else 456)))
     monkeypatch.setattr(scanner, "_prefetch_ibkr_mcp_market_data",
                         lambda symbols, **kw: calls.append((symbols, kw["required_session"])))
     args = state, market, bvb, {"^GSPC": prices["^GSPC"]}, NOW
@@ -511,3 +511,27 @@ def test_missing_session_retry_only_for_matching_listing(prices, monkeypatch, ro
     state.pop("swing_v2_aligned")
     monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: prices["AMT"].iloc[:-1])
     assert not scanner._align_swing_sessions(*args, "all")
+
+
+def test_swing_uses_closed_r2_bars_without_reusing_expired_quote(prices, monkeypatch, tmp_path):
+    import market_scanner as scanner
+
+    cache = tmp_path / "cache.json"
+    monkeypatch.setattr(scanner, "IBKR_MCP_MARKET_CACHE_FILE", cache)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(scanner, "_prefetch_ibkr_mcp_market_data", lambda *a, **k: pytest.fail("live MCP"))
+    bars = [dict(date=str(d.date()), **{k.lower(): float(r[k]) for k in
+                 ("Open", "High", "Low", "Close", "Volume")}) for d, r in prices["AMT"].iterrows()]
+    entry = dict(contract=dict(conId=123), bars=bars, market_data=dict(market_price=999),
+                 fetched_at="2026-12-19T02:00:00Z", history_fetched_at="2026-12-18T20:59:00Z")
+    cache.write_text(json.dumps(dict(instruments=dict(QLYS=entry))))
+    assert scanner._swing_mcp_history("QLYS", DAY) is None
+    entry["history_fetched_at"] = "2026-12-18T21:01:00Z"
+    cache.write_text(json.dumps(dict(instruments=dict(QLYS=entry))))
+    assert scanner._load_mcp_market_instrument("QLYS", now=NOW) is None
+    assert "market_data" not in scanner._swing_mcp_history("QLYS", DAY)
+    row = dict(Ticker="QLYS", History_Ticker="QLYS", Currency="USD", Contract_ID=123,
+               Market_Data_Source="Yahoo Finance", Swing_V2=dict(session="2026-12-17"))
+    state = dict(watchlist=[row], portfolio=[dict(Symbol="QLYS")])
+    assert scanner._align_swing_sessions(state, dict(day=DAY), {}, {"^GSPC": prices["^GSPC"]}, NOW, "portfolio")
+    assert dashboard._aligned_row(state, row)["Price_Native"] == bars[-1]["close"]

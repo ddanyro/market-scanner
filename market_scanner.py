@@ -718,6 +718,21 @@ def _load_mcp_market_instrument(symbol, now=None):
     )
 
 
+def _swing_mcp_history(symbol, session):
+    """Read only daily bars from the private local/R2 cache, never a live quote."""
+    item = _load_tws_instrument_metadata(symbol, path=IBKR_MCP_MARKET_CACHE_FILE)
+    if not item or not item.get('bars'):
+        return None
+    # A quote refresh can leave the historical series untouched. Require a
+    # history download after close, even if the cached quote is still fresh.
+    fetched = _parse_snapshot_timestamp(item.get('history_fetched_at') or item.get('fetched_at'))
+    close = datetime.datetime.combine(datetime.date.fromisoformat(session), datetime.time(16),
+                                      tzinfo=ZoneInfo('America/New_York'))
+    if not fetched or fetched < close:
+        return None
+    return {key: item.get(key) for key in ('contract', 'currency', 'bars')}
+
+
 def _prefetch_ibkr_mcp_market_data(
     symbols, label='watchlist', *, force_quotes=False, required_session='',
 ):
@@ -4651,7 +4666,7 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
                     return False
                 source = info['data_provider']
             else:
-                info = _load_mcp_market_instrument(symbol)
+                info = _swing_mcp_history(symbol, days[False])
                 if not info:
                     return False
                 contract = info.get('contract') or {}
@@ -4662,7 +4677,7 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
                                         or contract.get('local_symbol') != symbol)):
                     return False
                 frame = _tws_instrument_history_frame(info)
-                source = 'IBKR MCP'
+                source = 'IBKR MCP (istoric din cache)'
             if frame.empty:
                 return False
             complete = _completed_sessions(frame, ro)
