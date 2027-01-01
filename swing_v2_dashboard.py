@@ -300,9 +300,58 @@ def market_day(context, ro):
         return ""
 
 
+# Only market fields may leave a broker row. Keep accounts, positions and orders
+# out of the shared research universe, charts and forward ledger.
+_POSITION_FIELDS = (
+    "History_Ticker", "Currency", "Contract_ID", "Company_Name", "Sector",
+    "Swing_V2", "Swing_Closed_Through", "Technical_Events", "Price_Native",
+    "Next_Earnings_Date", "Earnings_Status", "Data_Refresh_Status",
+    "Market_Data_Observed_At", "Market_Data_Source", "Chart_OHLC",
+    "Chart_EUR_Per_Native", "BVB_Metadata", "Liquidity_Observations_20D",
+    "Active_Days_20D", "Median_Turnover_20D_RON", "Relative_Volume_20D",
+)
+
+
+def _listing(row):
+    code = str(row.get("Ticker") or row.get("Symbol") or "").strip().upper()
+    if code and row.get("Currency") == "RON" and not code.endswith(".RO"):
+        code += ".RO"
+    return code
+
+
+def stock_rows(state):
+    """One observation per supported listing. Prefer the watchlist on equal sessions."""
+    selected = {}
+    ranks = {}
+    for section in ("watchlist", "external_buy_research", "portfolio"):
+        for raw in state.get(section) or []:
+            code = _listing(raw)
+            if not code or raw.get("Currency") != ("RON" if code.endswith(".RO") else "USD"):
+                continue
+            if section == "portfolio":
+                row = {key: raw[key] for key in _POSITION_FIELDS if key in raw}
+                liquidity = raw.get("Swing_V2_Liquidity") or {}
+                row.update({key: liquidity[key] for key in _POSITION_FIELDS if key in liquidity})
+                row["Decision"] = "—"
+            else:
+                row = raw
+            row = dict(row, Ticker=code)
+            session = _session(row.get("Swing_V2") or {})
+            confirmed = row.get("History_Ticker") == code
+            rank = (confirmed, bool(session) and row.get("Data_Refresh_Status") != "stale_cache",
+                    session or date.min, model.num(row.get("_cached_at")) or 0)
+            if code not in ranks or rank > ranks[code]:
+                if section != "watchlist":
+                    row["_v2_local_chart"] = True
+                selected[code], ranks[code] = row, rank
+    return list(selected.values())
+
+
 def _aligned_row(state, row):
     patch = (state.get("swing_v2_aligned") or {}).get(row.get("Ticker"))
     if not patch or patch["currency"] != row.get("Currency"):
+        return row
+    if patch.get("contract") and model.num(row.get("Contract_ID")) != patch["contract"]:
         return row
     f = patch["features"]
     if f["session"] <= (row.get("Swing_V2") or {}).get("session", ""):
@@ -368,7 +417,7 @@ class AnalysisHistory:
 
 def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, retail=False, history=None):
     today = now.date()
-    rows = state.get("watchlist") or []
+    rows = (state.get("watchlist") or []) if retail else stock_rows(state)
     events = json.loads(EVENT_FILE.read_text()) + list(extra) + calendar_records(calendar, str(today))
     all_plans = []
     by_market = {name: dict(scanned=0, missing=0, stale=0) for name in ("SUA", "BVB")}
@@ -499,8 +548,9 @@ def record(state, plans, market, now):
     # Retain historical membership even after a ticker disappears from the scanner.
     universe = state.setdefault("swing_v2_universe", {})
     changed = str(now.date()) not in universe
+    rows = stock_rows(state)
     if changed:
-        universe[str(now.date())] = sorted({r["Ticker"] for r in state.get("watchlist", [])})
+        universe[str(now.date())] = sorted(r["Ticker"] for r in rows)
     for p in plans:
         key = (p["symbol"], p["strategy"], p["session"])
         if key not in seen:
@@ -509,7 +559,7 @@ def record(state, plans, market, now):
             changed = True
     store = state.setdefault("swing_v2_bars", {})
     active = {p["symbol"] for p in ledger if (now.date() - date.fromisoformat(p["session"])).days <= 65}
-    for row in state.get("watchlist", []):
+    for row in rows:
         if row.get("Ticker") not in active or row.get("History_Ticker") != row.get("Ticker"):
             continue
         try:
@@ -676,7 +726,7 @@ def _technical_details(p):
       {components}</details>"""
 
 
-def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
+def card(p, allocations, sizing_note="", *, retail=None, simulated=False, chart_missing=False):
     f, te = p["features"], p["technical"]
     label, status = model.LABELS[p["strategy"]], p["verdict"]
     symbol, currency = text(p["symbol"]), text(p["currency"])
@@ -705,6 +755,8 @@ def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
         f'data-exposure="{p["exposure"]}" data-status="{text(status)}" data-strategy="{text(label)}" '
         f'onclick="event.preventDefault(); openSwingDetail(this)">{symbol} <span aria-hidden="true">↗</span></button>'
     )
+    if chart_missing:
+        chart = f'<span title="Istoric insuficient pentru grafic">{symbol}</span>'
     market = "BVB" if currency == "RON" else "SUA"
     description = f'<p><b>{symbol} · V2 {text(status)}</b> · Scanner principal {text(p["decision"])}</p>'
     if p.get("aligned_source"):
@@ -797,11 +849,14 @@ def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
       </div></details>"""
 
 
+def _coverage_text(stats):
+    total = stats["scanned"] + stats["missing"] + stats["stale"]
+    return (f"{stats['scanned']}/{total} simboluri evaluate · {stats['missing']} fără istoric V2 "
+            f"· {stats['stale']} cu date vechi sau neconfirmate.")
+
+
 def _coverage(stats):
-    if not stats:
-        return ""
-    return (f"<p>{stats['scanned']} simboluri evaluate · {stats['missing']} fără istoric V2 · "
-            f"{stats['stale']} cu date vechi.</p>")
+    return f"<p>{_coverage_text(stats)}</p>" if stats else ""
 
 
 def _bvb_details(market, stats):
@@ -875,9 +930,10 @@ def _budget_details(ctx):
     la prețul maxim de intrare, cu o variație valutară adversă de {pct(ctx['fx_shock'])}.</p></details>"""
 
 
-def _market_label(name, signal):
+def _market_label(name, signal, counts=None):
     regime = signal.get("regime") or "UNKNOWN"
-    return f'<span data-context="{name}">Piața {name} · <b>{text(REGIME_LABELS.get(regime, regime))}</b></span>'
+    summary = f" · {counts['scanned']}/{sum(counts.values())} evaluate" if counts else ""
+    return f'<span data-context="{name}">Piața {name} · <b>{text(REGIME_LABELS.get(regime, regime))}</b>{summary}</span>'
 
 
 def _headline(plans, scope):
@@ -1086,6 +1142,24 @@ def retail_panel(state, today, evaluate, history=None):
     Simularea nu trimite ordine.</p></section>"""
 
 
+def _scenario_chart(row, plan, rates):
+    """Only native market data, embedded once per symbol in the protected panel."""
+    try:
+        candles = sorted(_bars(row, date.fromisoformat(plan["session"])).items())
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return None
+    if len(candles) < 2 or str(candles[-1][0]) != plan["session"]:
+        return None
+    bars = [dict(date=str(day), open=o, high=h, low=l, close=c) for day, (o, h, l, c) in candles]
+    prices = [b["close"] for b in bars]
+    return dict(kind="swing", name=plan["company"], ticker=plan["symbol"], currency=plan["currency"],
+                value=prices[-1], change=prices[-1] - prices[-2], ohlc=bars,
+                ohlcAsOf=plan["session"], series=prices, seriesDates=[b["date"] for b in bars],
+                riskCalculator=dict(rate=positive_number(rates.get(plan["currency"]))),
+                rangeDescription=f'{bars[0]["date"]} – {plan["session"]}',
+                explanation="Istoric în moneda scenariului Swing V2.")
+
+
 def panel(plans, stats, market, ctx, assess, bvb=None, retail_html="", archive=""):
     bvb = bvb or {}
     coverage = stats.get("by_market", {})
@@ -1097,10 +1171,16 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html="", archive="
         note = "Bugetul de risc disponibil este zero."
     elif not note and not ctx["accounts"]:
         note = "Lipsește un sold verificat."
+    charts = {}
     for p in plans:
+        symbol = p["symbol"]
+        row = ctx["rows"].get(symbol, {})
+        if row.get("_v2_local_chart") and symbol not in charts:
+            charts[symbol] = _scenario_chart(row, p, ctx["rates"])
         counts[_group(p)] += 1
         liquidity = assess(ctx["rows"][p["symbol"]]) if p["currency"] == "RON" else None
-        cards.append(card(p, sizes(p, ctx, liquidity, simulate=simulated), note, simulated=simulated))
+        cards.append(card(p, sizes(p, ctx, liquidity, simulate=simulated), note, simulated=simulated,
+                          chart_missing=symbol in charts and not charts[symbol]))
     headlines = _headline(plans, "") + "".join(
         _headline([p for p in plans if p["currency"] == currency], name)
         for name, currency in (("SUA", "USD"), ("BVB", "RON"))
@@ -1109,7 +1189,8 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html="", archive="
     css = Path(__file__).with_name("swing_v2.css").read_text(encoding="utf-8")
     return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
     <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
-      <div class="v2-regimes">{_market_label("SUA", market)}{_market_label("BVB", bvb)}</div></div>
+      <div class="v2-regimes">{_market_label("SUA", market, coverage.get("SUA"))}{_market_label("BVB", bvb, coverage.get("BVB"))}</div></div>
+    <div hidden data-swing-charts="{escape(json.dumps(charts, separators=(',', ':')))}"></div>
     {headlines}{tools}{archive}
     <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
       {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
@@ -1123,7 +1204,7 @@ def enrich(state, now, factory, budget=8):
     sources = state.setdefault("swing_v2_sources", {})
     day = str(now.date())
     eligible = [
-        _aligned_row(state, r) for r in state.get("watchlist", [])
+        _aligned_row(state, r) for r in stock_rows(state)
         if r.get("Currency") == "USD" and r.get("Swing_V2")
     ]
 
@@ -1211,11 +1292,16 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
     stocks = AnalysisHistory(previous.get("stocks", {}))
     funds = AnalysisHistory(previous.get("funds", {}))
     plans, stats = collect(state, market, bvb, now, calendar, extra, intraday, history=stocks)
+    for market_name, counts in stats["by_market"].items():
+        print(f"[Swing V2] {market_name} · {_coverage_text(counts)}")
+    # Retain non-USD watchlist holdings for correlation and portfolio risk.
+    risk_rows = {r["Ticker"]: r for r in state.get("watchlist", [])}
+    risk_rows.update({r["Ticker"]: _aligned_row(state, r) for r in stock_rows(state)})
     ctx = risk_context(
         snapshot,
         rates,
         private_policy(now.date()),
-        {r["Ticker"]: _aligned_row(state, r) for r in state.get("watchlist", [])},
+        risk_rows,
         now.date(),
         account_data=account_data,
     )
@@ -1235,7 +1321,7 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
     changed = False
     if persist:
         changed = record(state, plans, market, now)
-        saved = dict(stocks=stocks.saved if "watchlist" in state else stocks.previous,
+        saved = dict(stocks=stocks.saved if any(k in state for k in ("watchlist", "external_buy_research", "portfolio")) else stocks.previous,
                      funds=funds.saved if state.get(etf_rankings.KEY) else funds.previous)
         if saved != previous:
             state["swing_v2_last_valid"] = saved

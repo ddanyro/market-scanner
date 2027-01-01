@@ -4775,10 +4775,9 @@ def _bvb_swing_charts(symbols, today):
 
 def _align_swing_sessions(state, market, bvb, frames, now, mode):
     """Repair lagging Swing V2 series only. Do not rewrite broker or main scanner quotes."""
-    import tradeville_market_data
     import ibkr_mcp
 
-    held = {r.get('Symbol') for r in state.get('portfolio', [])}
+    held = {swing_v2_dashboard._listing(r) for r in state.get('portfolio', [])}
     previous = state.get('swing_v2_aligned') or {}
     saved = {}
     pending = {}
@@ -4788,10 +4787,7 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
     reference = frames.get('^GSPC')
     if reference is None or reference.empty:
         reference = _portfolio_spx_history({}, state.get('market_indicators', {}).get('SPX', {}))
-    proxy = state.get('bvb_proxy') or {}
-    local = _portfolio_spx_history(
-        {'dates': proxy.get('Chart_Dates'), 'price': proxy.get('Chart_History')}, {}
-    )
+    local = _bvb_v2_benchmark(state)
 
     def recover(row, ro, frame=None):
         symbol = row['Ticker']
@@ -4810,12 +4806,8 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
                     frame = _tws_instrument_history_frame(info)
                     source = info['data_provider']
             elif ro:
-                frame, info = tradeville_market_data.fetch_history(
-                    symbol, now=now.date(), min_observations=65
-                )
-                if info.get('symbol') != symbol:
-                    return False
-                source = info['data_provider']
+                # Queue a read-only WebSocket request when the shared feed is absent.
+                return False
             else:
                 info = _swing_mcp_history(symbol, days[False])
                 if not info:
@@ -4847,7 +4839,7 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
             print(f"  [Swing V2] {symbol} · istoric alternativ indisponibil ({type(exc).__name__})")
             return False
 
-    for row in state.get('watchlist', []):
+    for row in swing_v2_dashboard.stock_rows(state):
         symbol = row.get('Ticker') or ''
         ro = symbol.endswith('.RO')
         day = days[ro]
@@ -4919,7 +4911,7 @@ def _relative_trend(stock, benchmark):
     return 'FLAT'
 
 
-def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downtrend=False, breadth_pct=50, rule4_active=False, ticker_cache=None):
+def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downtrend=False, breadth_pct=50, rule4_active=False, ticker_cache=None, bvb_benchmark=None):
     """Procesează un ticker din portofoliu cu date de ownership (Conversie EUR)."""
     try:
         ticker = row.get('symbol', 'UNKNOWN').upper()
@@ -5636,6 +5628,10 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             **ownership(row),
             'Position_ID': position_key(row),
             'History_Ticker': history_ticker,
+            'Swing_Closed_Through': str(completed.index[-1].date()) if not completed.empty else None,
+            'Swing_V2': swing_v2.features(completed, bvb_benchmark if is_bvb_position else spx_df)
+                        if currency in ('USD', 'RON') else {},
+            'Swing_V2_Liquidity': _calculate_bvb_liquidity_metrics(df) if is_bvb_position else {},
             'Company_Name': company_name,
             'Shares': int(shares),
             'Current_Price': round(current_price, 2),
@@ -12815,7 +12811,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                 }
                 try {
                     popup.document.body.textContent = 'Se încarcă graficul…';
-                    const detail = plan.etfChart ? JSON.parse(plan.etfChart) : (await ensureWatchlistDetailsLoaded())[plan.symbol];
+                    const embedded = button.closest('.swing-v2')?.querySelector('[data-swing-charts]');
+                    const localChart = embedded && JSON.parse(embedded.dataset.swingCharts)[plan.symbol];
+                    const detail = plan.etfChart ? JSON.parse(plan.etfChart) :
+                        localChart || (await ensureWatchlistDetailsLoaded())[plan.symbol];
                     if (!detail) {
                         throw new Error('Graficul pentru ' + plan.symbol + ' lipsește din datele publicate.');
                     }
@@ -13608,6 +13607,13 @@ def _save_portfolio_results(state, portfolio_results, expected):
     coverage.report('Portofoliu')
 
 
+def _bvb_v2_benchmark(state):
+    proxy = state.get('bvb_proxy') or {}
+    return _portfolio_spx_history(
+        {'dates': proxy.get('Chart_Dates'), 'price': proxy.get('Chart_History')}, {}
+    )
+
+
 def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
     """Actualizează datele de portofoliu și le salvează în state."""
     print("\n=== Actualizare Portofoliu ===")
@@ -13708,11 +13714,11 @@ def update_portfolio_data(state, rates, vix_val, sync_before_load=True):
         print(f"Procesare {len(portfolio_data)} poziții...")
         
         # Cache for redundant tickers (Lots)
-        ticker_cache = {} 
-        
+        ticker_cache = {}
+        bvb_benchmark = _bvb_v2_benchmark(state)
         for _, row in portfolio_data.iterrows():
             print(f"  > {row['symbol']}")
-            data = process_portfolio_ticker(row, vix_val, rates, spx_df, market_in_downtrend, breadth_pct, rule4_active, ticker_cache)
+            data = process_portfolio_ticker(row, vix_val, rates, spx_df, market_in_downtrend, breadth_pct, rule4_active, ticker_cache, bvb_benchmark)
             if data:
                 portfolio_results.append(data)
     
@@ -13775,11 +13781,12 @@ def update_portfolio_positions_only(state, rates, vix_val):
         "sau universuri de piață."
     )
     ticker_cache = {}
+    bvb_benchmark = _bvb_v2_benchmark(state)
     for _, row in portfolio_data.iterrows():
         print(f"  > {row['symbol']}")
         data = process_portfolio_ticker(
             row, vix_val, rates, spx_df, market_in_downtrend,
-            breadth_pct, rule4_active, ticker_cache,
+            breadth_pct, rule4_active, ticker_cache, bvb_benchmark,
         )
         if data:
             portfolio_results.append(data)
@@ -14079,11 +14086,10 @@ def _run_scanner():
     # 1. Încărcăm starea anterioară
     state = market_utils.load_state()
     global _ROMANIAN_HISTORY, _ISSUER_INFO
-    import tradeville_market_data
     _ISSUER_INFO = state.setdefault('international_issuer_cache', {})
     _ROMANIAN_HISTORY = bvb_cache.RomanianHistory(
         state.setdefault('tradeville_daily', {}), _bvb_swing_charts,
-        tradeville_market_data.fetch_history, bvb_public_market_data.fetch_history,
+        bvb_public_market_data.fetch_history,
         missing=state.setdefault("tradeville_missing_history", {}),
     ) if args.mode in ('all', 'portfolio', 'watchlist', 'ro') else None
 

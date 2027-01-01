@@ -365,7 +365,7 @@ def fetch_history(
     min_observations=DEFAULT_MIN_OBSERVATIONS,
     cache_path=_DEFAULT_CACHE,
 ):
-    """Descarcă istoricul Tradeville și revine la ultimul cache valid la eroare."""
+    """MBL necesită o sesiune explicită. Implicit folosim doar istoricul local valid."""
     bvb_symbol = normalize_bvb_symbol(symbol)
     if not bvb_symbol:
         raise TradevilleDataError("Simbol BVB lipsă")
@@ -374,6 +374,8 @@ def fetch_history(
     fetched_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
     cache_fallback = False
     try:
+        if session is None:
+            raise TradevilleDataError("Istoricul MBL anonim este dezactivat")
         listed_symbols = fetch_listed_symbols(
             session=session,
             timeout=timeout,
@@ -382,16 +384,11 @@ def fetch_history(
             raise TradevilleDataError(
                 f"{bvb_symbol} nu apare în lista publică Tradeville"
             )
-        client = session or _retry_session()
         request_kwargs = {
             "params": {"simbol": bvb_symbol, "lat": ""},
             "timeout": timeout,
         }
-        response = (
-            client.get(TRADEVILLE_CHART_URL, **request_kwargs)
-            if session is not None
-            else _throttled_get(client, TRADEVILLE_CHART_URL, **request_kwargs)
-        )
+        response = session.get(TRADEVILLE_CHART_URL, **request_kwargs)
         response.raise_for_status()
         try:
             payload = response.json()

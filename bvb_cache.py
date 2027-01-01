@@ -73,11 +73,10 @@ def issuer_info(cache, symbol, fetch, now):
 
 class RomanianHistory:
     """Per-run chart requests backed by the private dashboard state in R2."""
-    def __init__(self, cache, charts, public, official, *, missing=None):
+    def __init__(self, cache, charts, official, *, missing=None):
         self.missing = missing if missing is not None else {}
         self.cache = cache
         self.charts = charts
-        self.public = public
         self.official = official
         self.attempted = set()
         self.official_data = {}
@@ -85,7 +84,6 @@ class RomanianHistory:
 
     def prepare(self, symbols, now=None):
         import market_sessions
-        import tradeville_market_data as tv
         import pandas as pd
 
         symbols = list(dict.fromkeys(s for s in symbols if s.endswith(".RO")))
@@ -99,7 +97,7 @@ class RomanianHistory:
                     and market_sessions.quote_current(entry.get("fetched_at"), timing)
                     and (not opening or bars[-1]["date"] == local.date().isoformat()))
 
-        def accept(symbol, frame, provider):
+        def accept(symbol, frame):
             if frame.empty:
                 return
             old = self.cache.get(symbol, {})
@@ -116,7 +114,7 @@ class RomanianHistory:
             if not incoming or incoming[-1]["date"] < max(day, max(bars, default="")):
                 return
             bars.update({b["date"]: b for b in incoming})
-            entry = dict(bars=[bars[d] for d in sorted(bars)[-300:]], data_provider=provider,
+            entry = dict(bars=[bars[d] for d in sorted(bars)[-300:]], data_provider="Tradeville WebSocket",
                          data_broker="Tradeville", fetched_at=local.isoformat(), currency="RON")
             if enough(symbol, entry):
                 self.cache[symbol] = entry
@@ -131,16 +129,17 @@ class RomanianHistory:
                 self.fresh.add(symbol)
             else:
                 pending.append(symbol)
-        # Separate source clocks. A missing chart never invalidates a good series.
-        def blocked(source, symbol):
-            key = f"{source}:{symbol}"
+
+        # Only WebSocket misses suppress WebSocket requests.
+        def blocked(symbol):
+            key = f"ws:{symbol}"
             checked = market_sessions.stamp(self.missing.get(key))
             if checked and 0 <= local.timestamp() - checked.timestamp() < 86400:
                 return True
             self.missing.pop(key, None)
             return False
 
-        ws_pending = [s for s in pending if not blocked("ws", s)]
+        ws_pending = [s for s in pending if not blocked(s)]
         if pending:
             print(f"[BVB] Tradeville WebSocket · {len(ws_pending)} de verificat, "
                   f"{len(pending)-len(ws_pending)} fără istoric confirmat (cache 24h).")
@@ -153,30 +152,19 @@ class RomanianHistory:
                 if frame is None:
                     self.missing[f"ws:{symbol}"] = local.isoformat()
                 else:
-                    accept(symbol, frame, "Tradeville WebSocket")
+                    accept(symbol, frame)
         for symbol in pending:
             if symbol in self.fresh:
                 continue
-            if not blocked("public", symbol):
-                try:
-                    frame, info = self.public(symbol, now=local.date(), cache_path=None,
-                                              min_observations=65, timeout=8)
-                    if info.get("symbol") == symbol:
-                        accept(symbol, frame, "Tradeville public")
-                except tv.TradevilleNoHistory:
-                    self.missing[f"public:{symbol}"] = local.isoformat()
-                except (tv.TradevilleDataError, ValueError, OSError, RuntimeError) as exc:
-                    print(f"  [BVB] {symbol} · Tradeville public indisponibil ({type(exc).__name__})")
-            if symbol not in self.fresh:
-                try:
-                    count = 260 if symbol == "TVBETETF.RO" else 60
-                    frame, info = self.official(symbol, min_observations=count,
-                                                 **({"lookback_days": 450} if count == 260 else {}))
-                    self.official_data[symbol] = (frame, info)
-                    if (len(frame) >= count and str(frame.index[-1].date()) >= day
-                            and not opening):
-                        self.fresh.add(symbol)
-                except Exception as exc:
-                    self.official_data[symbol] = (pd.DataFrame(), None)
-                    print(f"  [BVB] {symbol} · BVB public indisponibil ({type(exc).__name__})")
+            try:
+                count = 260 if symbol == "TVBETETF.RO" else 60
+                frame, info = self.official(symbol, min_observations=count,
+                                             **({"lookback_days": 450} if count == 260 else {}))
+                self.official_data[symbol] = (frame, info)
+                if (len(frame) >= count and str(frame.index[-1].date()) >= day
+                        and not opening):
+                    self.fresh.add(symbol)
+            except Exception as exc:
+                self.official_data[symbol] = (pd.DataFrame(), None)
+                print(f"  [BVB] {symbol} · BVB public indisponibil ({type(exc).__name__})")
         return self.fresh

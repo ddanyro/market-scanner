@@ -48,22 +48,20 @@ def test_holidays_and_quote_expiry_are_independent_of_daily_bars():
     assert mcp._history_refresh_plan('QLYS', item, live + timedelta(hours=6))[0]
 
 
-@pytest.mark.parametrize('origin', ['ws', 'public', 'official'])
+@pytest.mark.parametrize('origin', ['ws', 'official'])
 def test_bvb_priority_and_private_cache(origin):
     now = datetime.fromisoformat("2027-01-01T10:00:00+02:00")
     frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
                          index=pd.bdate_range(end='2026-12-30', periods=90))
     charts = Mock(return_value=[('TLV.RO', frame)] if origin == 'ws' else [])
-    public = Mock(return_value=(frame, dict(symbol='TLV.RO' if origin == 'public' else 'OTHER.RO')))
     official = Mock(return_value=(frame, {}))
     data = {}
-    feed = bvb_cache.RomanianHistory(data, charts, public, official)
+    feed = bvb_cache.RomanianHistory(data, charts, official)
     assert 'TLV.RO' in feed.prepare(['TLV.RO'], now)
-    assert public.call_count == (origin != 'ws')
     assert official.call_count == (origin == 'official')
     if origin != 'official':
-        assert data['TLV.RO']['data_provider'] == ('Tradeville WebSocket' if origin == 'ws' else 'Tradeville public')
-        restored = bvb_cache.RomanianHistory(json.loads(json.dumps(data)), charts, public, official)
+        assert data['TLV.RO']['data_provider'] == 'Tradeville WebSocket'
+        restored = bvb_cache.RomanianHistory(json.loads(json.dumps(data)), charts, official)
         restored.prepare(['TLV.RO'], now + timedelta(days=1))
         assert charts.call_count == 1
 
@@ -129,7 +127,7 @@ def test_tws_uses_only_qualified_contracts(monkeypatch):
 def test_bvb_ready_never_requests_ibkr_or_yahoo(monkeypatch):
     frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
                          index=pd.bdate_range(end='2026-12-30', periods=90))
-    feed = bvb_cache.RomanianHistory({}, lambda *_: [('TLV.RO', frame)], Mock(), Mock())
+    feed = bvb_cache.RomanianHistory({}, lambda *_: [('TLV.RO', frame)], Mock())
     feed.prepare(['TLV.RO'], datetime.fromisoformat('2027-01-01T10:00:00+02:00'))
     monkeypatch.setattr(scanner, '_ROMANIAN_HISTORY', feed)
     monkeypatch.setattr(scanner, '_request_mcp_batch', lambda *a: pytest.fail("unexpected MCP"))
@@ -201,24 +199,20 @@ def test_tradeville_missing_by_source_expires_without_erasing_history(monkeypatc
         dict(symbol='FMAR', csv='data,deschide,maxim,minim,last,volum\n'),
         dict(symbol='PRIN', bars=[])]))
     monkeypatch.setattr(bridge, '_read_attempt', read)
-    def public_history(symbol, **kwargs):
-        if symbol == 'CICE.RO':
-            raise tv.TradevilleNoHistory()
-        raise tv.TradevilleDataError()
-    public = Mock(side_effect=public_history)
+    monkeypatch.setattr(tv, 'fetch_history', lambda *a, **kw: pytest.fail("anonymous MBL"))
     official = Mock(return_value=(pd.DataFrame(), {}))
     old = {'DTG.RO': dict(bars=[dict(date='2026-01-01')])}
-    missing = {}
+    missing = {'public:CICE.RO': '2027-01-01T12:00:00Z'}
     now = datetime.fromisoformat('2027-01-01T12:00:00Z')
     symbols = ['DTG.RO', 'CICE.RO', 'FMAR.RO', 'PRIN.RO']
     for hours in (0, 23, 24):
-        feed = bvb_cache.RomanianHistory(old, scanner._bvb_swing_charts, public, official, missing=missing)
+        feed = bvb_cache.RomanianHistory(old, scanner._bvb_swing_charts, official, missing=missing)
         assert not feed.prepare(symbols, now + timedelta(hours=hours))
         missing = json.loads(json.dumps(missing))
         assert set(missing) == {'ws:DTG.RO', 'ws:FMAR.RO', 'public:CICE.RO'}
     assert [call.kwargs['etf_symbols'] for call in read.call_args_list] == [
         ['DTG','CICE','FMAR','PRIN'], ['CICE','PRIN'], ['DTG','CICE','FMAR','PRIN']]
-    assert official.call_count == 12 and public.call_count == 11
+    assert official.call_count == 12
     assert old['DTG.RO']['bars'] == [dict(date='2026-01-01')]
 
 
@@ -246,3 +240,10 @@ def test_research_log_excludes_duplicates_blocked_and_failed(monkeypatch, tmp_pa
     log = capsys.readouterr().out
     assert 'simboluri distincte: 4 | excluse: 1 | eligibile: 3' in log
     assert '2/3 (actualizări reușite: 2, nereușite: 1)' in log
+
+
+def test_anonymous_mbl_never_opens_a_connection(monkeypatch):
+    import tradeville_market_data as tv
+    monkeypatch.setattr(tv, '_retry_session', lambda: pytest.fail('anonymous MBL'))
+    with pytest.raises(tv.TradevilleDataError, match='dezactivat'):
+        tv.fetch_history('TLV.RO', cache_path=None)

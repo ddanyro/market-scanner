@@ -369,7 +369,7 @@ def test_panel_separates_market_context_and_counts(prices):
     features = v.features(prices["AMT"], prices["^GSPC"])
     us = dict(Ticker="AMT", History_Ticker="AMT", Currency="USD", Swing_V2=features)
     ro = dict(Ticker="TEST.RO", History_Ticker="TEST.RO", Currency="RON", Swing_V2=features)
-    state = dict(watchlist=[us, ro, dict(ro, Swing_V2={}), dict(us, Data_Refresh_Status="stale_cache")])
+    state = dict(watchlist=[us, ro, dict(ro, Ticker="MISS.RO", History_Ticker="MISS.RO", Swing_V2={}), dict(us, Ticker="OLD", History_Ticker="OLD", Data_Refresh_Status="stale_cache")])
     market = dict(day=DAY, regime="DEFENSIVE", reason="Test SUA", vix=dict(level=21))
     bvb = dict(regime="FAVORABLE", reason="Test BVB", tvbetetf=dict(
         price=61.2, sma10=60, sma50=58, sma200=54, rsi=63, observed_at=DAY))
@@ -491,7 +491,7 @@ def test_missing_session_retry_only_for_matching_listing(prices, monkeypatch, ro
     monkeypatch.setenv("GITHUB_ACTIONS", "false")
     monkeypatch.setenv("TRADEVILLE_WS_SYNC_ENABLED", "true")
     monkeypatch.setattr(bridge, "_read_attempt", charts)
-    monkeypatch.setattr(tv, "fetch_history", lambda *a, **kw: (prices["AMT"], dict(symbol="OTHER.RO")))
+    monkeypatch.setattr(tv, "fetch_history", lambda *a, **kw: pytest.fail("anonymous MBL"))
     monkeypatch.setattr(scanner.etf_history, "tradeville_bars", lambda *a: [dict(date=DAY)])
     monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: prices["AMT"])
     monkeypatch.setattr(scanner, "_swing_mcp_history",
@@ -535,3 +535,59 @@ def test_swing_uses_closed_r2_bars_without_reusing_expired_quote(prices, monkeyp
     state = dict(watchlist=[row], portfolio=[dict(Symbol="QLYS")])
     assert scanner._align_swing_sessions(state, dict(day=DAY), {}, {"^GSPC": prices["^GSPC"]}, NOW, "portfolio")
     assert dashboard._aligned_row(state, row)["Price_Native"] == bars[-1]["close"]
+
+
+def test_v2_unified_coverage_charts_and_private_holdings(prices, capsys):
+    from bs4 import BeautifulSoup
+
+    features = v.features(prices["AMT"], prices["^GSPC"])
+    bars = [dict(date=day, open=9, high=11, low=8, close=10) for day in ("2026-12-17", DAY)]
+    base = dict(Currency="USD", Swing_V2=features, Swing_Closed_Through=DAY,
+                Chart_EUR_Per_Native=.5, Chart_OHLC=bars, Sector="Technology")
+    watch = dict(base, Ticker="AMT", History_Ticker="AMT", Decision="WAIT")
+    extra = dict(base, Ticker="EXT", History_Ticker="EXT", Decision="AVOID")
+    held = dict(base, Symbol="EXT", History_Ticker="EXT.RO", Currency="RON",
+                Account="private-owner", Account_ID="private-id", Shares=1234, Profit=200,
+                Swing_V2_Liquidity=dict(Active_Days_20D=16))
+    state = dict(watchlist=[watch], external_buy_research=[dict(watch), extra],
+                 portfolio=[held, dict(held, Account="private-other"),
+                            dict(held, Symbol="WCBR", History_Ticker="WCBR.MI", Currency="EUR")])
+    market = dict(day=DAY, regime="DEFENSIVE", reason="Test")
+    local = dict(market, tvbetetf=dict(observed_at=DAY))
+    rows = dashboard.stock_rows(state)
+    assert [r["Ticker"] for r in rows] == ["AMT", "EXT", "EXT.RO"]
+    assert not {"Account", "Account_ID", "Shares", "Profit"}.intersection(rows[-1])
+    assert rows[-1]["Active_Days_20D"] == 16
+    assert "Swing_V2_Liquidity" not in market_utils._lightweight_export_item(held)
+    plans, stats = dashboard.collect(state, market, local, NOW)
+    assert {p['symbol'] for p in plans} == {'AMT', 'EXT', 'EXT.RO'}
+    assert stats['scanned'] == 3 and stats['by_market']['BVB']['scanned'] == 1
+    assert len(plans) == len({(p['symbol'], p['strategy']) for p in plans})
+    html, changed = dashboard.generate(state, market, local, NOW, [], {}, {"USD": .9, "RON": .2},
+                                       lambda row: {}, persist=True)
+    log = capsys.readouterr().out
+    assert changed and 'SUA · 2/2' in log and 'BVB · 1/1' in log
+    assert "private-" not in html + json.dumps(state["swing_v2_history"])
+    assert state['swing_v2_universe'][str(NOW.date())] == ["AMT", "EXT", "EXT.RO"]
+    assert set(state["swing_v2_bars"]) == {"AMT", "EXT", "EXT.RO"}
+    page = BeautifulSoup(html, "html.parser")
+    charts = json.loads(page.select_one('[data-swing-charts]')['data-swing-charts'])
+    assert charts["EXT.RO"]["currency"] == "RON" and charts["EXT"]["currency"] == "USD"
+    assert charts["EXT"]["value"] == 20 and charts["EXT"]["riskCalculator"]["rate"] == .9
+    assert not dashboard.generate(state, market, local, NOW, [], {}, {}, lambda row: {}, True)[1]
+    assert state['watchlist'] == [watch] and 'Ticker' not in held
+
+
+def test_v2_duplicate_prefers_latest_valid_and_does_not_mix_contracts(prices):
+    features = v.features(prices["AMT"], prices["^GSPC"])
+    base = dict(Ticker="AMT", History_Ticker="AMT", Currency="USD", Contract_ID=123,
+                Swing_V2=features, Decision="WAIT")
+    state = dict(watchlist=[dict(base, Swing_V2=dict(features, session="2026-12-17"))],
+                 external_buy_research=[base, dict(base, History_Ticker="OTHER")],
+                 swing_v2_aligned={"AMT": dict(currency="USD", contract=456,
+                                              features=dict(features, session="2026-12-21"))})
+    rows = dashboard.stock_rows(state)
+    assert len(rows) == 1 and rows[0]["Swing_V2"]["session"] == DAY
+    assert dashboard._aligned_row(state, rows[0]) == rows[0]
+    state['external_buy_research'][0] = dict(base, Data_Refresh_Status='stale_cache')
+    assert dashboard.stock_rows(state)[0]["Swing_V2"]["session"] == "2026-12-17"
