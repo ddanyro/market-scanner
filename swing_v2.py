@@ -115,13 +115,32 @@ def tape(series, sectors, breadth=None, prior=None, recovery_cut=0.5):
     )
 
 
-def features(frame, benchmark=None):
-    if frame is None or len(frame) < 65:
+MIN_SESSIONS = 65
+HISTORY_REASONS = {
+    "short": "Mai puțin de 65 de ședințe",
+    "dates": "Date duplicate sau neordonate",
+    "invalid": "Prețuri sau volume invalide",
+    "no_volume": "Volum zero în ultima ședință",
+    "median": "Volum median zero în cele 20 de ședințe precedente",
+    "atr": "ATR zero",
+    "incomplete": "Date tehnice incomplete",
+}
+
+
+def features(frame, benchmark=None, *, diagnostics=None):
+    def reject(reason):
+        if diagnostics is not None:
+            diagnostics["reason"] = reason
         return {}
+
+    if diagnostics is not None:
+        diagnostics["sessions"] = len(frame) if frame is not None else 0
+    if frame is None or len(frame) < MIN_SESSIONS:
+        return reject("short")
     try:
         f = adjusted_bars(frame.tail(260))
         if not f.index.is_unique or not f.index.is_monotonic_increasing:
-            return {}
+            return reject("dates")
         bars = f[["Open", "High", "Low", "Close", "Volume"]].to_numpy(dtype=float)
         o, h, l, c, v = bars.T
         if (
@@ -130,21 +149,25 @@ def features(frame, benchmark=None):
             or np.any(h < np.maximum(o, c))
             or np.any(l > np.minimum(o, c))
             or v.min() < 0
-            or v[-1] <= 0
-            or np.median(v[-21:-1]) <= 0
         ):
-            return {}
+            return reject("invalid")
+        if v[-1] <= 0:
+            return reject("no_volume")
+        if np.median(v[-21:-1]) <= 0:
+            return reject("median")
         b = []
         if benchmark is not None and len(benchmark):
             ref = benchmark.Close.copy()
             ref.index = ref.index.tz_localize(None).normalize()
             b = ref.reindex(f.index[-21:].tz_localize(None).normalize()).to_numpy()
         result = evidence(bars, str(f.index[-1].date()), b)
-        if result and (f.index[-1] - f.index[0]).days >= 361:
+        if not result:
+            return reject("atr")
+        if (f.index[-1] - f.index[0]).days >= 361:
             result["highs"]["52w"] = float(f.High[(f.index[-1] - f.index).days < 364].max())
         return result
     except (KeyError, AttributeError, TypeError, ValueError, ArithmeticError):
-        return {}
+        return reject("incomplete")
 
 
 def evidence(bars, day, benchmark=()):

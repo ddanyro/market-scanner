@@ -304,7 +304,7 @@ def market_day(context, ro):
 # out of the shared research universe, charts and forward ledger.
 _POSITION_FIELDS = (
     "History_Ticker", "Currency", "Contract_ID", "Company_Name", "Sector",
-    "Swing_V2", "Swing_Closed_Through", "Technical_Events", "Price_Native",
+    "Swing_V2", "Swing_V2_Diagnostics", "Swing_Closed_Through", "Technical_Events", "Price_Native",
     "Next_Earnings_Date", "Earnings_Status", "Data_Refresh_Status",
     "Market_Data_Observed_At", "Market_Data_Source", "Chart_OHLC",
     "Chart_EUR_Per_Native", "BVB_Metadata", "Liquidity_Observations_20D",
@@ -421,6 +421,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
     events = json.loads(EVENT_FILE.read_text()) + list(extra) + calendar_records(calendar, str(today))
     all_plans = []
     by_market = {name: dict(scanned=0, missing=0, stale=0) for name in ("SUA", "BVB")}
+    exclusions = {name: {} for name in by_market}
     for row in rows:
         row = _aligned_row(state, row)
         symbol = row.get("Ticker", "")
@@ -439,7 +440,8 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
         if row.get("History_Ticker") != symbol:
             reason = "Listare neconfirmată."
         elif not session:
-            reason = "Lipsesc datele tehnice sau data ședinței."
+            diagnostics = row.get("Swing_V2_Diagnostics") or {}
+            reason = model.HISTORY_REASONS.get(diagnostics.get("reason"), "Date tehnice incomplete sau neconfirmate")
         elif row.get("Data_Refresh_Status") == "stale_cache":
             reason = "Actualizarea cotației a eșuat."
         elif not today - timedelta(days=4) <= session <= today:
@@ -448,6 +450,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
             reason = "Sursa a returnat o ședință anterioară."
         if reason:
             counts["stale" if session else "missing"] += 1
+            exclusions[market_name].setdefault(reason.rstrip("."), []).append(symbol)
             if history:
                 history.update(symbol, row["Currency"], market_name, None, [], reason)
             continue
@@ -492,6 +495,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
             if not history:
                 raise
             history.update(symbol, row["Currency"], market_name, None, [], "Date tehnice incomplete.")
+            exclusions[market_name].setdefault("Date tehnice incomplete", []).append(symbol)
             counts["scanned"] -= 1
             counts["missing"] += 1
             continue
@@ -517,6 +521,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
             history.update(symbol, row["Currency"], market_name, f["session"], all_plans[start:], reason)
     stats = {key: sum(counts[key] for counts in by_market.values()) for key in ("scanned", "missing", "stale")}
     stats["by_market"] = by_market
+    stats["exclusions"] = exclusions
     return sorted(all_plans, key=lambda x: (not x["verdict"].startswith("BUY"), -x["score"])), stats
 
 
@@ -851,7 +856,7 @@ def card(p, allocations, sizing_note="", *, retail=None, simulated=False, chart_
 
 def _coverage_text(stats):
     total = stats["scanned"] + stats["missing"] + stats["stale"]
-    return (f"{stats['scanned']}/{total} simboluri evaluate · {stats['missing']} fără istoric V2 "
+    return (f"{stats['scanned']}/{total} simboluri evaluate · {stats['missing']} fără istoric V2 utilizabil "
             f"· {stats['stale']} cu date vechi sau neconfirmate.")
 
 
@@ -859,7 +864,12 @@ def _coverage(stats):
     return f"<p>{_coverage_text(stats)}</p>" if stats else ""
 
 
-def _bvb_details(market, stats):
+def _bvb_details(market, stats, exclusions=None):
+    reasons = "".join(
+        f"<details><summary>{text(reason)} · {len(symbols)}</summary>"
+        f"<p>{text(', '.join(sorted(symbols)))}</p></details>"
+        for reason, symbols in sorted((exclusions or {}).items(), key=lambda pair: -len(pair[1]))
+    )
     proxy = market.get("tvbetetf") or {}
     issues = (market.get("data_quality") or {}).get("issues") or []
     reason = " ".join(issues) or market.get("reason") or "Date insuficiente pentru TVBETETF."
@@ -871,7 +881,7 @@ def _bvb_details(market, stats):
     observed = f" · {text(_quote_time(proxy['observed_at']))}" if proxy.get("observed_at") else ""
     return f"""<details class="v2-fold" data-context="BVB"><summary>Piața BVB și calitatea datelor</summary>
     <p>Reper local · TVBETETF{observed}</p><p>{text(reason)}</p>
-    {metrics}{_coverage(stats)}</details>"""
+    {metrics}{_coverage(stats)}{reasons}</details>"""
 
 
 def _market_details(market, stats):
@@ -1193,7 +1203,7 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html="", archive="
     <div hidden data-swing-charts="{escape(json.dumps(charts, separators=(',', ':')))}"></div>
     {headlines}{tools}{archive}
     <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
-      {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
+      {_bvb_details(bvb, coverage.get("BVB"), stats.get("exclusions", {}).get("BVB"))}{_budget_details(ctx)}</div>
     {'' if coverage else _coverage(stats)}
     <p class="v2-help">Scorul din 100 măsoară calitatea scenariului. Nu reprezintă șansa de câștig.
     Sursele de evenimente pot fi incomplete. Simularea este independentă de recomandări și nu trimite ordine.</p></section>{retail_html}"""
@@ -1294,6 +1304,8 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
     plans, stats = collect(state, market, bvb, now, calendar, extra, intraday, history=stocks)
     for market_name, counts in stats["by_market"].items():
         print(f"[Swing V2] {market_name} · {_coverage_text(counts)}")
+    for reason, symbols in stats["exclusions"]["BVB"].items():
+        print(f"  [Swing V2] BVB · {reason}: {len(symbols)}")
     # Retain non-USD watchlist holdings for correlation and portfolio risk.
     risk_rows = {r["Ticker"]: r for r in state.get("watchlist", [])}
     risk_rows.update({r["Ticker"]: _aligned_row(state, r) for r in stock_rows(state)})

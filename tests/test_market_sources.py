@@ -52,7 +52,7 @@ def test_holidays_and_quote_expiry_are_independent_of_daily_bars():
 def test_bvb_priority_and_private_cache(origin):
     now = datetime.fromisoformat("2027-01-01T10:00:00+02:00")
     frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
-                         index=pd.bdate_range(end='2026-12-30', periods=90))
+                         index=pd.bdate_range(end='2026-12-30', periods=150))
     charts = Mock(return_value=[('TLV.RO', frame)] if origin == 'ws' else [])
     official = Mock(return_value=(frame, {}))
     data = {}
@@ -126,7 +126,7 @@ def test_tws_uses_only_qualified_contracts(monkeypatch):
 
 def test_bvb_ready_never_requests_ibkr_or_yahoo(monkeypatch):
     frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
-                         index=pd.bdate_range(end='2026-12-30', periods=90))
+                         index=pd.bdate_range(end='2026-12-30', periods=150))
     feed = bvb_cache.RomanianHistory({}, lambda *_: [('TLV.RO', frame)], Mock())
     feed.prepare(['TLV.RO'], datetime.fromisoformat('2027-01-01T10:00:00+02:00'))
     monkeypatch.setattr(scanner, '_ROMANIAN_HISTORY', feed)
@@ -247,3 +247,63 @@ def test_anonymous_mbl_never_opens_a_connection(monkeypatch):
     monkeypatch.setattr(tv, '_retry_session', lambda: pytest.fail('anonymous MBL'))
     with pytest.raises(tv.TradevilleDataError, match='dezactivat'):
         tv.fetch_history('TLV.RO', cache_path=None)
+
+
+def test_bvb_short_websocket_extends_only_with_older_official_bars():
+    now = datetime.fromisoformat('2027-01-01T10:00:00+02:00')
+    frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
+                         index=pd.bdate_range(end='2026-12-30', periods=320))
+    ws = frame.tail(90).copy()
+    ws['Close'] = 10.5
+    official = Mock(return_value=(frame, {}))
+    cache = {}
+    feed = bvb_cache.RomanianHistory(cache, lambda *_: [('TLV.RO', ws)], official)
+    assert feed.prepare(['TLV.RO'], now) == {'TLV.RO'}
+    official.assert_called_once_with('TLV.RO', min_observations=1, target_observations=260, lookback_days=450)
+    bars = cache['TLV.RO']['bars']
+    assert len(bars) == len({b['date'] for b in bars}) == 260
+    assert bars[0]['close'] == 10 and bars[-1]['close'] == 10.5
+    assert feed.prepare(['TLV.RO'], now) == {'TLV.RO'}
+    assert official.call_count == 1
+
+
+def test_bvb_short_valid_websocket_survives_official_error():
+    frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
+                         index=pd.bdate_range(end='2026-12-30', periods=90))
+    feed = bvb_cache.RomanianHistory({}, lambda *_: [('TLV.RO', frame)], Mock(side_effect=TimeoutError))
+    assert 'TLV.RO' in feed.prepare(['TLV.RO'], datetime.fromisoformat('2027-01-01T10:00:00+02:00'))
+    assert 'TLV.RO' not in feed.official_data
+    assert 65 <= len(feed.cache['TLV.RO']['bars']) < 120
+
+
+def test_bvb_numeric_prefix_and_cache_upgrade(monkeypatch):
+    import tradeville_bridge as bridge
+    monkeypatch.setenv('GITHUB_ACTIONS', 'false')
+    monkeypatch.setenv('TRADEVILLE_WS_SYNC_ENABLED', 'true')
+    read = Mock(return_value=dict(schema='market-scanner.tradeville.etf.v1', charts=[]))
+    monkeypatch.setattr(bridge, '_read_attempt', read)
+    list(scanner._bvb_swing_charts(['4RT.RO', '2P.RO', '300750.RO'], datetime.now().date()))
+    assert read.call_args.kwargs['etf_symbols'] == ['4RT', '2P']
+    legacy = dict(Swing_V2={}, _cached_at=scanner.time.time())
+    monkeypatch.setattr(bvb_cache, 'reusable', lambda *args: True)
+    assert not scanner._reuse_scan('4RT.RO', legacy, 1)
+    assert scanner._reuse_scan('4RT.RO', dict(legacy, Swing_V2_Diagnostics={'reason':'short'}), 1)
+
+
+def test_official_history_soft_target_keeps_partial_and_protects_other_rows(monkeypatch, tmp_path):
+    import bvb_public_market_data as official
+    path = str(tmp_path / 'daily.csv')
+    days = pd.bdate_range(end='2026-10-09', periods=130)
+    def daily(day, symbol):
+        return dict(Date=str(day.date()), Symbol=symbol, Market='REGS', Open=10,
+                    High=11, Low=9, Close=10, Volume=50, Value=500)
+    pd.DataFrame([daily(d, 'TLV') for d in days[-60:]] + [daily(days[-1], 'SNP')]).to_csv(path, index=False)
+    def fetch(day, **kwargs):
+        if day < days[0].date():
+            raise official.BVBPublicDataError('offline')
+        return pd.DataFrame([daily(pd.Timestamp(day), 'TLV')])
+    monkeypatch.setattr(official, 'fetch_daily_snapshot', fetch)
+    frame, _ = official.fetch_history('TLV.RO', now=days[-1], min_observations=1,
+                                      target_observations=260, lookback_days=450, cache_path=path)
+    assert 120 <= len(frame) <= 130
+    assert 'SNP' in set(pd.read_csv(path).Symbol)

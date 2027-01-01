@@ -3571,14 +3571,12 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
             'BVB CSV public zilnic (fără autentificare)',
         )
         yahoo_download.assert_called_once_with(
-            'ALR.RO', period='1y', required_observations=60
+            'ALR.RO', period='1y', required_observations=120
         )
         bvb_fetch.assert_called_once_with(
             'ALR.RO',
             min_observations=1,
-            lookback_days=(
-                market_scanner.bvb_public_market_data.DEFAULT_LOOKBACK_DAYS
-            ),
+            lookback_days=450, target_observations=260,
         )
 
     @patch('market_scanner.bvb_public_market_data.fetch_history')
@@ -3611,7 +3609,7 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
 
         self.assertEqual(len(frame), 260)
         bvb_fetch.assert_called_once_with(
-            'TVBETETF.RO', min_observations=260, lookback_days=450
+            'TVBETETF.RO', min_observations=260, lookback_days=450, target_observations=260
         )
         yahoo_download.assert_not_called()
 

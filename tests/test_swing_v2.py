@@ -591,3 +591,32 @@ def test_v2_duplicate_prefers_latest_valid_and_does_not_mix_contracts(prices):
     assert dashboard._aligned_row(state, rows[0]) == rows[0]
     state['external_buy_research'][0] = dict(base, Data_Refresh_Status='stale_cache')
     assert dashboard.stock_rows(state)[0]["Swing_V2"]["session"] == "2026-12-17"
+
+
+def test_bvb_exclusion_reasons_match_actual_input(prices, capsys):
+    from bs4 import BeautifulSoup
+    frame = prices["AMT"].copy()
+    rows = []
+    for reason in ('short', 'median', 'no_volume', 'invalid'):
+        data = frame.copy()
+        if reason == 'short':
+            data = data.tail(64)
+        elif reason == 'median':
+            data.loc[data.index[-21:-1], 'Volume'] = 0
+        elif reason == 'no_volume':
+            data.loc[data.index[-1], 'Volume'] = 0
+        else:
+            data.loc[data.index[-1], 'Low'] = -1
+        diagnostics = {}
+        assert not v.features(data, diagnostics=diagnostics)
+        assert diagnostics == dict(reason=reason, sessions=len(data))
+        ticker = reason.upper()+'.RO'
+        rows.append(dict(Ticker=ticker, History_Ticker=ticker, Currency='RON',
+                         Swing_V2={}, Swing_V2_Diagnostics=diagnostics))
+    html, _ = dashboard.generate(dict(external_buy_research=rows), {}, {}, NOW, [], {}, {}, None)
+    panel = BeautifulSoup(html, 'html.parser').select_one('details[data-context="BVB"]')
+    log = capsys.readouterr().out
+    assert '0/4 simboluri evaluate' in log
+    for row in rows:
+        reason = v.HISTORY_REASONS[row['Swing_V2_Diagnostics']['reason']]
+        assert reason in panel.text and reason in log and row['Ticker'] in panel.text

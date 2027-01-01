@@ -102,3 +102,10 @@ test('tagged successful empty BVB charts are distinct from failures', async () =
   assert.equal(result.snapshot.charts.length, 2);
   assert.ok(result.snapshot.charts.every(chart => chart.no_history === true && !chart.error));
 });
+
+test('accepts numeric prefixes on BVB without accepting arbitrary identifiers', async () => {
+  const {result, sent} = await collect(false, ['4RT', '2P']);
+  assert.equal(result.ok, true);
+  assert.deepEqual(sent.filter(x => x.cmd === 'graficdata').map(x => x.prm.simbol), ['4RT', '2P']);
+  assert.equal((await collect(false, ['300750'])).result.ok, false);
+});

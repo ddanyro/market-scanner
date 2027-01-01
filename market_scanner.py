@@ -1454,17 +1454,14 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
             'TVBETETF', 'TVBETETF.RO',
         }
         bvb_min_observations = 260 if needs_sma200_history else 1
-        bvb_lookback_days = (
-            450
-            if needs_sma200_history
-            else bvb_public_market_data.DEFAULT_LOOKBACK_DAYS
-        )
+        bvb_lookback_days = bvb_cache.LOOKBACK_DAYS
         try:
             bvb_history, bvb_instrument = (
                 feed.official_data[normalized_ticker] if feed is not None else
                 bvb_public_market_data.fetch_history(
                     ticker,
                     min_observations=bvb_min_observations,
+                    target_observations=bvb_cache.HISTORY_TARGET,
                     lookback_days=bvb_lookback_days,
                 )
             )
@@ -1486,7 +1483,7 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
             bvb_history, tws_history, mcp_history
         )
         yahoo_history = pd.DataFrame()
-        required_combined_history = 260 if needs_sma200_history else 60
+        required_combined_history = bvb_cache.HISTORY_TARGET if needs_sma200_history else bvb_cache.HISTORY_MIN
         if (len(combined_without_yahoo) < required_combined_history or
                 (feed is not None and combined_without_yahoo.index[-1].date()
                  < market_sessions.clock(ticker)[1].date())):
@@ -3096,6 +3093,9 @@ def _external_candidate_has_reliable_levels(item):
 
 def _reuse_scan(symbol, row, ttl_hours, *, watchlist=False):
     if symbol.upper().endswith('.RO'):
+        # Re-evaluate legacy snapshots once so the exclusion comes from actual OHLCV.
+        if row and 'Swing_V2' in row and 'Swing_V2_Diagnostics' not in row:
+            return False
         return bvb_cache.reusable(row, min(1, ttl_hours) if watchlist else ttl_hours, time.time())
     if not row or row.get('Data_Refresh_Status') == 'stale_cache':
         return False
@@ -4747,7 +4747,7 @@ def _bvb_swing_charts(symbols, today):
         return
     import tradeville_bridge as bridge
     import tradeville_market_data as tv
-    codes = {s[:-3]: s for s in symbols if re.fullmatch(r'[A-Z][A-Z0-9]{0,15}\.RO', s)}
+    codes = {s[:-3]: s for s in symbols if re.fullmatch(r'(?=[A-Z0-9]*[A-Z])[A-Z0-9]{1,16}\.RO', s)}
     if not codes:
         return
     try:
@@ -5623,14 +5623,17 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
                 datetime.timezone.utc
             ).isoformat(timespec='seconds'),
         )
+        v2_diagnostics = {}
         result = {
             'Symbol': ticker,
             **ownership(row),
             'Position_ID': position_key(row),
             'History_Ticker': history_ticker,
             'Swing_Closed_Through': str(completed.index[-1].date()) if not completed.empty else None,
-            'Swing_V2': swing_v2.features(completed, bvb_benchmark if is_bvb_position else spx_df)
+            'Swing_V2': swing_v2.features(completed, bvb_benchmark if is_bvb_position else spx_df,
+                                          diagnostics=v2_diagnostics)
                         if currency in ('USD', 'RON') else {},
+            'Swing_V2_Diagnostics': v2_diagnostics,
             'Swing_V2_Liquidity': _calculate_bvb_liquidity_metrics(df) if is_bvb_position else {},
             'Company_Name': company_name,
             'Shares': int(shares),
@@ -6010,11 +6013,13 @@ def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
         )
 
         completed = _completed_sessions(df, ticker.endswith('.RO'))
+        v2_diagnostics = {}
         result = {
             'Ticker': ticker,
             'Plan_Version': 2,
             'Swing_Closed_Through': str(completed.index[-1].date()) if not completed.empty else None,
-            'Swing_V2': swing_v2.features(completed, spx_df),
+            'Swing_V2': swing_v2.features(completed, spx_df, diagnostics=v2_diagnostics),
+            'Swing_V2_Diagnostics': v2_diagnostics,
             'Swing_Setups': swing_trials.setups(completed, spx_df, ticker.endswith('.RO')),
             'History_Ticker': ticker,
             'Currency': currency,

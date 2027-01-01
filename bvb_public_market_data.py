@@ -13,6 +13,8 @@ from io import BytesIO
 
 import pandas as pd
 import requests
+
+from bvb_cache import trading_day
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -256,6 +258,7 @@ def fetch_history(
     timeout=20,
     now=None,
     min_observations=DEFAULT_MIN_OBSERVATIONS,
+    target_observations=None,
     max_age_days=DEFAULT_MAX_AGE_DAYS,
     lookback_days=DEFAULT_LOOKBACK_DAYS,
     max_consecutive_errors=DEFAULT_MAX_CONSECUTIVE_ERRORS,
@@ -269,6 +272,7 @@ def fetch_history(
         if now is not None
         else datetime.datetime.now().astimezone().date()
     )
+    target = max(int(min_observations), int(target_observations or 0))
     cache_key = os.path.abspath(cache_path)
     cache = _load_cache(cache_path)
     existing_dates = set(cache.get("Date", pd.Series(dtype=str)).astype(str))
@@ -289,6 +293,7 @@ def fetch_history(
         if cache_key in _UNAVAILABLE_CACHE_KEYS
         else _candidate_dates(current_date, lookback_days)
     )
+    candidates = [day for day in candidates if trading_day(day)]
     requested_dates = _REQUESTED_DATES.setdefault(cache_key, set())
     refresh_dates = {
         trading_date
@@ -297,7 +302,7 @@ def fetch_history(
     }
     for trading_date in candidates:
         date_text = trading_date.isoformat()
-        enough_history = len(symbol_history) >= int(min_observations)
+        enough_history = len(symbol_history) >= target
         if (
             date_text in existing_dates
             and trading_date not in refresh_dates
@@ -327,9 +332,11 @@ def fetch_history(
             continue
         consecutive_errors = 0
         downloaded_days += 1
-        cache = cache[cache["Date"].astype(str) != date_text]
         if not daily.empty:
-            cache = pd.concat([cache, daily], ignore_index=True)
+            # A partial refresh may omit valid rows for other listings on the same day.
+            cache = pd.concat([cache, daily], ignore_index=True).drop_duplicates(
+                subset=["Date", "Symbol"], keep="last"
+            )
         existing_dates.add(date_text)
         symbol_history = _symbol_frame(cache, bvb_symbol)
         if downloaded_days % 10 == 0:
@@ -337,11 +344,11 @@ def fetch_history(
                 _save_cache(cache_path, cache)
             print(
                 f"  [BVB public] Backfill: {downloaded_days} zile "
-                f"descărcate, {len(symbol_history)}/{min_observations} "
+                f"descărcate, {len(symbol_history)}/{target} "
                 f"ședințe pentru {bvb_symbol}."
             )
         if (
-            len(symbol_history) >= int(min_observations)
+            len(symbol_history) >= target
             and trading_date not in refresh_dates
         ):
             break

@@ -3,6 +3,9 @@ from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 BUCHAREST = ZoneInfo("Europe/Bucharest")
+HISTORY_MIN = 120
+HISTORY_TARGET = 260
+LOOKBACK_DAYS = 450
 OPEN = time(10)
 # Match _completed_sessions, allowing 15 minutes after the 18:00 close.
 SETTLED = time(18, 15)
@@ -86,7 +89,7 @@ class RomanianHistory:
         import market_sessions
         import pandas as pd
 
-        symbols = list(dict.fromkeys(s for s in symbols if s.endswith(".RO")))
+        symbols = list(dict.fromkeys(s for s in symbols if s.endswith(".RO") and s not in self.attempted))
         local, close, opening = timing = market_sessions.clock("TVBETETF.RO", now)
         day = close.date().isoformat()
 
@@ -97,20 +100,20 @@ class RomanianHistory:
                     and market_sessions.quote_current(entry.get("fetched_at"), timing)
                     and (not opening or bars[-1]["date"] == local.date().isoformat()))
 
-        def accept(symbol, frame):
-            if frame.empty:
-                return
-            old = self.cache.get(symbol, {})
-            bars = {b["date"]: b for b in old.get("bars", [])}
-            incoming = []
+        def valid_bars(frame):
             for idx, row in frame.tail(300).iterrows():
                 if (not trading_day(idx.date()) or idx.date() > local.date()
                         or not row.Volume > 0 or not 0 < row.Low <= min(row.Open, row.Close)
                         <= max(row.Open, row.Close) <= row.High):
                     continue
-                incoming.append(dict(date=idx.date().isoformat(), **{
+                yield dict(date=idx.date().isoformat(), **{
                     k.lower(): float(row[k]) for k in ("Open", "High", "Low", "Close", "Volume")
-                }))
+                })
+
+        def accept(symbol, frame):
+            old = self.cache.get(symbol, {})
+            bars = {b["date"]: b for b in old.get("bars", [])}
+            incoming = list(valid_bars(frame))
             if not incoming or incoming[-1]["date"] < max(day, max(bars, default="")):
                 return
             bars.update({b["date"]: b for b in incoming})
@@ -122,8 +125,6 @@ class RomanianHistory:
 
         pending = []
         for symbol in symbols:
-            if symbol in self.attempted:
-                continue
             self.attempted.add(symbol)
             if enough(symbol, self.cache.get(symbol, {})):
                 self.fresh.add(symbol)
@@ -153,18 +154,35 @@ class RomanianHistory:
                     self.missing[f"ws:{symbol}"] = local.isoformat()
                 else:
                     accept(symbol, frame)
-        for symbol in pending:
-            if symbol in self.fresh:
+        for symbol in symbols:
+            if symbol in self.official_data:
+                continue
+            ready = symbol in self.fresh
+            entry = self.cache.get(symbol, {})
+            if ready and (len(entry["bars"]) >= HISTORY_MIN or entry.get("backfill_day") == day):
                 continue
             try:
-                count = 260 if symbol == "TVBETETF.RO" else 60
-                frame, info = self.official(symbol, min_observations=count,
-                                             **({"lookback_days": 450} if count == 260 else {}))
+                count = HISTORY_TARGET if symbol == "TVBETETF.RO" else HISTORY_MIN
+                frame, info = self.official(
+                    symbol, min_observations=HISTORY_TARGET if symbol == "TVBETETF.RO" else 1,
+                    target_observations=HISTORY_TARGET, lookback_days=LOOKBACK_DAYS,
+                )
+                if ready:
+                    # Extend only before the first WebSocket bar, keeping its quotes intact.
+                    first = entry["bars"][0]["date"]
+                    older = frame[frame.index < pd.Timestamp(first)]
+                    prefix = list(valid_bars(older))
+                    if prefix:
+                        entry["bars"] = (prefix + entry["bars"])[-HISTORY_TARGET:]
+                        entry["data_provider"] = "BVB public + Tradeville WebSocket"
+                    entry["backfill_day"] = day
+                    continue
                 self.official_data[symbol] = (frame, info)
                 if (len(frame) >= count and str(frame.index[-1].date()) >= day
                         and not opening):
                     self.fresh.add(symbol)
             except Exception as exc:
-                self.official_data[symbol] = (pd.DataFrame(), None)
+                if not ready:
+                    self.official_data[symbol] = (pd.DataFrame(), None)
                 print(f"  [BVB] {symbol} · BVB public indisponibil ({type(exc).__name__})")
         return self.fresh

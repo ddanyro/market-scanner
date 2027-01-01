@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const PAGE_CLIENT_VERSION = 9;
+  const PAGE_CLIENT_VERSION = 10;
   const BRIDGE_VERSION = 2;
   if (window.__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION) return;
   window.__marketScannerTradevilleBridgeInstalled = true;
@@ -262,7 +262,7 @@
 
   async function etfCharts(connection, symbols) {
     if (!Array.isArray(symbols) || !symbols.length || symbols.length > 30 ||
-        symbols.some(s => typeof s !== "string" || !/^(?:[A-Z0-9]{1,3}\.[A-Z0-9-]{1,16}|[A-Z][A-Z0-9]{0,15})$/.test(s))) {
+        symbols.some(s => typeof s !== "string" || !/^(?:[A-Z0-9]{1,3}\.[A-Z0-9-]{1,16}|(?=[A-Z0-9]*[A-Z])[A-Z0-9]{1,16})$/.test(s))) {
       throw new Error("invalid_etf_symbols");
     }
     const charts = [];
