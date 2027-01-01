@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-31T04:32:46+00:00",
+  "generated_at": "2027-01-01T01:40:11+00:00",
   "ledger_path": "shadow_predictions.jsonl",
-  "last_snapshot_id": "e29d3192d7ae67d13b880457",
-  "snapshots": 902,
+  "last_snapshot_id": "d29e8294de86fadd39ebf62c",
+  "snapshots": 903,
   "pre_official_snapshots_excluded": 27,
-  "predictions": 6634,
-  "execution_eligible": 6113,
+  "predictions": 6637,
+  "execution_eligible": 6116,
   "options_observed": 0,
   "options_quality": {
-    "unavailable": 6436,
+    "unavailable": 6439,
     "partial": 84,
     "quote_only": 107,
     "contracts_only": 7
   },
-  "portfolio_fit_observed": 5038,
-  "locked_holdout_snapshots": 0,
+  "portfolio_fit_observed": 5041,
+  "locked_holdout_snapshots": 1,
   "performance_outcomes_evaluated": false,
   "integrity_errors": []
 }
