@@ -67,6 +67,11 @@ then atomically replaces the manifest that points to the current set:
 
 - `dashboard-state` — private scanner state, restored before a run;
 - `ibkr-market-cache` — private reusable IBKR cache, restored before a run;
+- `ibkr-earnings-targets` — optional private US analyst targets, checked every
+  24 hours. Jobs without live MCP access can read valid cached targets.
+  The dashboard state also carries validated Tradeville charts, fallback
+  TWS daily bars and selected issuer fields. No broker credentials are needed
+  to reuse these histories;
 - `enhanced-validation-dataset` — private, derived row-level validation export;
 - `watchlist-compact` — public dashboard payload served through the Worker;
 - `dashboard-html` — public generated dashboard served through the Worker.

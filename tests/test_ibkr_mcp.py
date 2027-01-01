@@ -261,7 +261,7 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
             "instruments": {"HCA": {
                 "symbol": "HCA",
                 "fetched_at": (now - dt.timedelta(hours=2)).isoformat(),
-                "history_fetched_at": (now - dt.timedelta(hours=6)).isoformat(),
+                "history_fetched_at": now.isoformat(),
                 "full_history_fetched_at": (now - dt.timedelta(days=2)).isoformat(),
                 "history_checked_session": session_key,
                 "market_data": {"market_price": 399, "quote": {}},
@@ -274,7 +274,7 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
         }
 
         _symbol, instrument, status = await ibkr_mcp._fetch_market_instrument(
-            FakeSession(), "HCA", cache
+            FakeSession(), "HCA", cache, force_quote=True
         )
 
         self.assertEqual(status, "updated")
@@ -473,7 +473,8 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
         now = __import__("datetime").datetime.now(
             __import__("datetime").timezone.utc
         ).isoformat()
-        instrument = {"fetched_at": now, "bars": [{"close": 10}]}
+        instrument = {"fetched_at": now, "bars": [{
+            "date": ibkr_mcp._latest_completed_session_date("AAPL"), "close": 10}]}
         cache = {
             "contracts": {},
             "instruments": {"AAPL": instrument},
@@ -493,7 +494,7 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
         instrument = {
             "fetched_at": now,
             "bars": [{
-                "date": "2026-09-11", "open": 10, "high": 11,
+                "date": ibkr_mcp._latest_completed_session_date("AAPL"), "open": 10, "high": 11,
                 "low": 9, "close": 10, "volume": 100,
             }],
             "market_data": {"market_price": 10},
@@ -520,7 +521,7 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session.name, "get_price_snapshot")
         self.assertEqual(result["market_data"]["market_price"], 11)
 
-    async def test_prefetch_limits_large_universe_to_rotating_batch(self):
+    async def test_prefetch_completes_all_batches(self):
         cache = {
             "contracts": {}, "instruments": {}, "failures": {},
             "rotation_cursor": 0,
@@ -551,11 +552,11 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(stats["requested"], 3)
-        self.assertEqual(stats["scheduled"], 2)
-        self.assertEqual(stats["deferred"], 1)
-        self.assertEqual(stats["updated"], 2)
-        self.assertEqual(set(cache["instruments"]), {"A", "B"})
-        self.assertEqual(cache["rotation_cursor"], 2)
+        self.assertEqual(stats["scheduled"], 3)
+        self.assertEqual(stats["deferred"], 0)
+        self.assertEqual(stats["updated"], 3)
+        self.assertEqual(set(cache["instruments"]), {"A", "B", "C"})
+
 
 
 class TestIBKRMCPBuildSnapshot(unittest.IsolatedAsyncioTestCase):

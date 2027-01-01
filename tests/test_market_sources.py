@@ -1,0 +1,140 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
+import json
+
+import pandas as pd
+import pytest
+
+import bvb_cache
+import ibkr_mcp as mcp
+import market_scanner as scanner
+import market_sessions as sessions
+
+
+def test_complete_watchlist_in_batches_prioritises_orders_and_portfolio(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    universe = [f'S{i}' for i in range(1402)]
+    batches, scanned = [], []
+    monkeypatch.setattr(scanner, 'load_watchlist', lambda: universe)
+    monkeypatch.setattr(scanner, '_active_buy_order_market_data_symbols', lambda: ['S1401'])
+    monkeypatch.setattr(mcp, 'MARKET_DATA_BATCH_SIZE', 70)
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', lambda batch, **kw: batches.append(batch))
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    monkeypatch.setattr(scanner.watchlist_delistings, 'review', lambda *args: [])
+    def scan(state, ticker, *args):
+        assert ticker in batches[-1]
+        scanned.append(ticker)
+        return dict(Ticker=ticker, Currency='USD', Market_Data_Source='IBKR MCP')
+    monkeypatch.setattr(scanner, '_scan_ticker', scan)
+    scanner.update_watchlist_data({'portfolio': [{'Symbol': 'S1400'}]}, {}, 15, sync_remote=False)
+    assert scanned[:2] == ['S1400', 'S1401']
+    assert len(batches) == 21 and len(batches[-1]) == 2
+    assert len(scanned) == len(set(scanned)) == 1402
+
+
+def test_holidays_and_quote_expiry_are_independent_of_daily_bars():
+    now = datetime.fromisoformat('2027-01-01T10:00:00+02:00')
+    assert mcp._latest_completed_session_date('TLV.RO', now) == '2026-12-30'
+    assert mcp._latest_completed_session_date('QLYS', now) == '2026-12-31'
+    item = dict(fetched_at='2026-12-31T22:00:00Z', bars=[dict(date='2026-12-31')])
+    assert sessions.quote_current(item['fetched_at'], sessions.clock('QLYS', now))
+    live = datetime.fromisoformat('2027-01-04T11:00:00-05:00')
+    timing = sessions.clock('QLYS', live)
+    assert sessions.history_current(item, timing)
+    assert sessions.quote_current(live - timedelta(minutes=59), timing)
+    assert not sessions.quote_current(live - timedelta(hours=1), timing)
+    assert not sessions.quote_current(item['fetched_at'], timing)
+    assert not mcp._history_refresh_plan('QLYS', item, live)[0]
+    assert mcp._history_refresh_plan('QLYS', item, live + timedelta(hours=6))[0]
+
+
+@pytest.mark.parametrize('origin', ['ws', 'public', 'official'])
+def test_bvb_priority_and_private_cache(origin):
+    now = datetime.fromisoformat("2027-01-01T10:00:00+02:00")
+    frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
+                         index=pd.bdate_range(end='2026-12-30', periods=90))
+    charts = Mock(return_value=[('TLV.RO', frame)] if origin == 'ws' else [])
+    public = Mock(return_value=(frame, dict(symbol='TLV.RO' if origin == 'public' else 'OTHER.RO')))
+    official = Mock(return_value=(frame, {}))
+    data = {}
+    feed = bvb_cache.RomanianHistory(data, charts, public, official)
+    assert 'TLV.RO' in feed.prepare(['TLV.RO'], now)
+    assert public.call_count == (origin != 'ws')
+    assert official.call_count == (origin == 'official')
+    if origin != 'official':
+        assert data['TLV.RO']['data_provider'] == ('Tradeville WebSocket' if origin == 'ws' else 'Tradeville public')
+        restored = bvb_cache.RomanianHistory(json.loads(json.dumps(data)), charts, public, official)
+        restored.prepare(['TLV.RO'], now + timedelta(days=1))
+        assert charts.call_count == 1
+
+
+def test_private_targets_work_without_live_mcp_for_24_hours(monkeypatch, tmp_path):
+    monkeypatch.setattr(mcp, 'runtime_enabled', lambda: False)
+    path = tmp_path / 'targets.json'
+    monkeypatch.setattr(mcp, 'EARNINGS_TARGET_CACHE_FILE', path)
+    now = datetime.now(timezone.utc)
+    target = dict(avg=80, currency='USD', observed_at=(now - timedelta(days=3)).isoformat())
+    for age, expected in [(23, target), (25, None)]:
+        entry = dict(checked_at=(now - timedelta(hours=age)).isoformat(), target=target)
+        mcp._write_market_cache(dict(earnings_targets=dict(QLYS=entry)), path)
+        assert mcp.get_earnings_price_target('QLYS') == expected
+
+
+def test_yahoo_issuer_cache_does_not_reuse_quotes(monkeypatch):
+    cache = {}
+    monkeypatch.setattr(scanner, '_ISSUER_INFO', cache)
+    yahoo = Mock()
+    yahoo.return_value.info = dict(shortName='Example', regularMarketPrice=44, targetMeanPrice=50,
+                                   currency='USD', recommendationKey='buy')
+    monkeypatch.setattr(scanner.yf, 'Ticker', yahoo)
+    scanner._get_yahoo_info('QLYS')
+    item = scanner._get_yahoo_info('QLYS')
+    assert item['targetMeanPrice'] == 50 and 'regularMarketPrice' not in item
+    assert yahoo.call_count == 1
+    cache['QLYS']['checked_at'] -= 86400
+    scanner._get_yahoo_info('QLYS')
+    assert yahoo.call_count == 2
+
+
+def test_tws_readonly_fallback_only_for_missing_listings(monkeypatch):
+    import ib_tws_sync as tws
+    monkeypatch.setattr(scanner, '_TWS_OFFLINE', False)
+    monkeypatch.setattr(scanner, '_TWS_FALLBACK', {})
+    monkeypatch.setattr(scanner, '_load_mcp_market_instrument', lambda t: {'symbol': t} if t == 'OK' else None)
+    monkeypatch.setattr(scanner, '_fallback_chart', lambda t: {} if t != 'TWS' else {'symbol': t})
+    missing = Mock(return_value=None)
+    monkeypatch.setattr(tws, 'fallback_histories', missing)
+    scanner._try_tws_batch(['OK', 'TWS', 'MISSING'])
+    scanner._try_tws_batch(['SECOND'])
+    missing.assert_called_once_with(['MISSING'])
+
+
+def test_tws_uses_only_qualified_contracts(monkeypatch):
+    from types import SimpleNamespace
+    import ib_tws_sync as tws
+    broker = Mock()
+    broker.qualifyContracts.side_effect = lambda stock: [stock] if stock.symbol == 'TLV' else []
+    monkeypatch.setattr(tws, 'HAS_IB_INSYNC', True)
+    monkeypatch.setattr(tws, 'IB', lambda: broker, raising=False)
+    monkeypatch.setattr(tws, 'Stock', lambda s, ex, c: SimpleNamespace(symbol=s, exchange=ex, currency=c,
+                                                                    secType='STK'), raising=False)
+    fetch = Mock(return_value={'instruments': {'TLV.RO': {}}})
+    monkeypatch.setattr(tws, 'fetch_research_instruments', fetch)
+    assert tws.fallback_histories(['TLV.RO', 'ABC']) == {'TLV.RO': {}}
+    assert broker.connect.call_args.kwargs['readonly']
+    assert list(fetch.call_args.kwargs['instruments']) == ['TLV.RO']
+    broker.disconnect.assert_called_once()
+
+
+def test_bvb_ready_never_requests_ibkr_or_yahoo(monkeypatch):
+    frame = pd.DataFrame(dict(Open=10, High=11, Low=9, Close=10, Volume=50),
+                         index=pd.bdate_range(end='2026-12-30', periods=90))
+    feed = bvb_cache.RomanianHistory({}, lambda *_: [('TLV.RO', frame)], Mock(), Mock())
+    feed.prepare(['TLV.RO'], datetime.fromisoformat('2027-01-01T10:00:00+02:00'))
+    monkeypatch.setattr(scanner, '_ROMANIAN_HISTORY', feed)
+    monkeypatch.setattr(scanner, '_request_mcp_batch', lambda *a: pytest.fail("unexpected MCP"))
+    monkeypatch.setattr(scanner, '_load_bvb_yahoo_history', lambda *a, **kw: pytest.fail("unexpected Yahoo"))
+    scanner._prefetch_ibkr_mcp_market_data(['TLV.RO'])
+    result, _, _, meta = scanner._load_analysis_history('TLV.RO', 'TLV.RO')
+    assert meta['Market_Data_Source'] == 'Tradeville WebSocket'
+    assert result.iloc[-1].Close == 10

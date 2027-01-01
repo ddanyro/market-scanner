@@ -32,6 +32,13 @@ ARTIFACTS = {
         "private": True,
         "pull": True,
     },
+    "ibkr-earnings-targets": {
+        "path": Path(".ibkr_mcp_earnings_cache.json"),
+        "content_type": "application/json; charset=utf-8",
+        "private": True,
+        "pull": True,
+        "optional": True,
+    },
     "ibkr-market-cache": {
         "path": Path(".ibkr_mcp_market_cache.json"),
         "content_type": "application/json; charset=utf-8",

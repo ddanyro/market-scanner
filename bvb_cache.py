@@ -69,3 +69,92 @@ def issuer_info(cache, symbol, fetch, now):
     elif info.get("longName") or info.get("shortName"):
         cache[symbol] = dict(checked_at=now, info={k: info[k] for k in ISSUER_FIELDS if k in info})
     return info
+
+
+class RomanianHistory:
+    """Per-run chart requests backed by the private dashboard state in R2."""
+    def __init__(self, cache, charts, public, official):
+        self.cache = cache
+        self.charts = charts
+        self.public = public
+        self.official = official
+        self.attempted = set()
+        self.official_data = {}
+        self.fresh = set()
+
+    def prepare(self, symbols, now=None):
+        import market_sessions
+        import tradeville_market_data as tv
+        import pandas as pd
+
+        symbols = list(dict.fromkeys(s for s in symbols if s.endswith(".RO")))
+        local, close, opening = timing = market_sessions.clock("TVBETETF.RO", now)
+        day = close.date().isoformat()
+
+        def enough(symbol, entry):
+            bars = entry.get("bars") or []
+            return (len(bars) >= (260 if symbol == "TVBETETF.RO" else 65)
+                    and market_sessions.history_current(entry, timing)
+                    and market_sessions.quote_current(entry.get("fetched_at"), timing)
+                    and (not opening or bars[-1]["date"] == local.date().isoformat()))
+
+        def accept(symbol, frame, provider):
+            if frame.empty:
+                return
+            old = self.cache.get(symbol, {})
+            bars = {b["date"]: b for b in old.get("bars", [])}
+            incoming = []
+            for idx, row in frame.tail(300).iterrows():
+                if (not trading_day(idx.date()) or idx.date() > local.date()
+                        or not row.Volume > 0 or not 0 < row.Low <= min(row.Open, row.Close)
+                        <= max(row.Open, row.Close) <= row.High):
+                    continue
+                incoming.append(dict(date=idx.date().isoformat(), **{
+                    k.lower(): float(row[k]) for k in ("Open", "High", "Low", "Close", "Volume")
+                }))
+            if not incoming or incoming[-1]["date"] < max(day, max(bars, default="")):
+                return
+            bars.update({b["date"]: b for b in incoming})
+            entry = dict(bars=[bars[d] for d in sorted(bars)[-300:]], data_provider=provider,
+                         data_broker="Tradeville", fetched_at=local.isoformat(), currency="RON")
+            if enough(symbol, entry):
+                self.cache[symbol] = entry
+                self.fresh.add(symbol)
+
+        pending = []
+        for symbol in symbols:
+            if symbol in self.attempted:
+                continue
+            self.attempted.add(symbol)
+            if enough(symbol, self.cache.get(symbol, {})):
+                self.fresh.add(symbol)
+            else:
+                pending.append(symbol)
+        for i in range(0, len(pending), 30):
+            batch = pending[i:i + 30]
+            for symbol, frame in self.charts(batch, local.date()):
+                if symbol in batch:
+                    accept(symbol, frame, "Tradeville WebSocket")
+        for symbol in pending:
+            if symbol in self.fresh:
+                continue
+            try:
+                frame, info = self.public(symbol, now=local.date(), cache_path=None,
+                                          min_observations=65, timeout=8)
+                if info.get("symbol") == symbol:
+                    accept(symbol, frame, "Tradeville public")
+            except (tv.TradevilleDataError, ValueError, OSError, RuntimeError) as exc:
+                print(f"  [BVB] {symbol} · Tradeville public indisponibil ({type(exc).__name__})")
+            if symbol not in self.fresh:
+                try:
+                    count = 260 if symbol == "TVBETETF.RO" else 60
+                    frame, info = self.official(symbol, min_observations=count,
+                                                 **({"lookback_days": 450} if count == 260 else {}))
+                    self.official_data[symbol] = (frame, info)
+                    if (len(frame) >= count and str(frame.index[-1].date()) >= day
+                            and not opening):
+                        self.fresh.add(symbol)
+                except Exception as exc:
+                    self.official_data[symbol] = (pd.DataFrame(), None)
+                    print(f"  [BVB] {symbol} · BVB public indisponibil ({type(exc).__name__})")
+        return self.fresh

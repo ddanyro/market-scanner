@@ -1008,5 +1008,54 @@ def fetch_active_orders(
         ib.disconnect()
     return sync_succeeded
         
+def fallback_histories(symbols):
+    """Read charts only, for unambiguous listings. None means TWS offline."""
+    import tempfile
+
+    if not HAS_IB_INSYNC:
+        return None
+    _ensure_event_loop()
+    ib = IB()
+    ib.RequestTimeout = 12
+    for port in (7497, 4001, 7496):
+        try:
+            ib.connect('127.0.0.1', port, clientId=97, timeout=2, readonly=True)
+            if ib.isConnected():
+                break
+        except Exception:
+            continue
+    if not ib.isConnected():
+        return None
+    venues = {'RO': ('RON', 'BVB'), 'DE': ('EUR', 'IBIS'), 'MI': ('EUR', 'BVME.ETF'),
+              'PA': ('EUR', 'SBF'), 'FR': ('EUR', 'SBF'), 'AS': ('EUR', 'AEB'),
+              'MC': ('EUR', 'BM'), 'L': ('GBP', 'LSE'), 'US': ('USD', 'SMART')}
+    try:
+        configs = {}
+        for symbol in symbols:
+            base, _, suffix = symbol.partition('.')
+            if suffix and suffix not in venues:
+                continue
+            currency, venue = venues[suffix or 'US']
+            try:
+                matches = ib.qualifyContracts(Stock(base.replace('-', ' '), venue, currency))
+            except Exception:
+                continue
+            if len(matches) != 1 or not _is_eligible_research_contract(matches[0], {
+                    'query_symbol': base.replace('-', ' '), 'currency': currency}):
+                continue
+            configs[symbol] = dict(_exact_contract=matches[0], query_symbol=base,
+                                   currency=currency, aliases=[symbol],
+                                   execution_brokers=['Tradeville' if suffix == 'RO' else 'IBKR'])
+        if not configs:
+            return {}
+        # Do not publish fallback contracts or expand the tracked TWS snapshot.
+        with tempfile.TemporaryDirectory() as directory:
+            result = fetch_research_instruments(ib, os.path.join(directory, 'charts.json'),
+                                                instruments=configs)
+            return result.get('instruments', {})
+    finally:
+        ib.disconnect()
+
+
 if __name__ == "__main__":
     fetch_active_orders()

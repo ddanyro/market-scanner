@@ -65,6 +65,8 @@ class Coverage:
     def __init__(self):
         self.total = self.complete = self.failed = self.stale = 0
         self.missing = Counter()
+        self.history = Counter()
+        self.targets = Counter()
 
     def record(self, row):
         self.total += 1
@@ -79,6 +81,9 @@ class Coverage:
             sources['Target'] = None
         for field in ('ATR', 'Vol_D', 'Vol_W', 'Vol_M'):
             sources[field] = metrics[field + '_Source']
+        if not stale:
+            self.history[sources['Istoric'] or 'indisponibil'] += 1
+            self.targets[sources['Target'] or 'indisponibil'] += 1
         missing = [key for key, value in sources.items() if not value]
         self.missing.update(missing)
         self.complete += int(not missing and not stale)
@@ -91,5 +96,7 @@ class Coverage:
         partial = self.total - self.complete - self.failed - self.stale
         print(f"[{label}] {self.total} procesate · {self.complete} complete · "
               f"{partial} parțiale · {self.stale} cache expirat · {self.failed} fără date")
+        for label, counts in (("Istoric", self.history), ("Ținte analiști", self.targets)):
+            print(f"  {label} · " + ", ".join(f"{k}={n}" for k, n in counts.most_common()))
         print("  Câmpuri lipsă în rezultatele disponibile: " + (
             ', '.join(f'{k}={n}' for k, n in self.missing.items()) or 'niciunul'))

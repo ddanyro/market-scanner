@@ -64,6 +64,7 @@ import history_guard
 import company_valuation
 import bvb_valuation
 import bvb_cache
+import market_sessions
 import swing_replay
 import technical_events
 import technical_events_shadow
@@ -122,6 +123,10 @@ TWS_ACTIVE_ORDER_COLUMNS = [
     'Currency', 'Protective_Stop',
 ]
 _YAHOO_HISTORY_MEMORY_CACHE = {}
+_ISSUER_INFO = None
+_ROMANIAN_HISTORY = None
+_TWS_FALLBACK = None
+_TWS_OFFLINE = False
 _INSTRUMENT_PAYLOAD_MEMORY_CACHE = {}
 BVB_YAHOO_HISTORY_CACHE_FILE = os.environ.get(
     'BVB_YAHOO_HISTORY_CACHE_FILE', '.bvb_yahoo_history_cache.json.gz'
@@ -575,7 +580,20 @@ def _get_yahoo_info(symbol, tws_instrument=None):
     lookup_symbol = str(symbol or '').strip()
     if lookup_symbol.endswith('.US'):
         lookup_symbol = lookup_symbol[:-3]
-    info = yf.Ticker(lookup_symbol).info or {}
+    cache = _ISSUER_INFO if not lookup_symbol.endswith('.RO') else None
+    saved = (cache or {}).get(lookup_symbol, {})
+    now = time.time()
+    if saved and 0 <= now - saved['checked_at'] < 86400:
+        info = dict(saved['info'])
+    else:
+        info = yf.Ticker(lookup_symbol).info or {}
+        if cache is not None and info:
+            fields = (*bvb_cache.ISSUER_FIELDS, 'currency', 'targetMeanPrice',
+                      'numberOfAnalystOpinions', 'recommendationKey', 'financialCurrency')
+            data = {k: info[k] for k in fields if k in info}
+            if data.get('longName') or data.get('shortName'):
+                cache[lookup_symbol] = dict(checked_at=now, info=data)
+    info = dict(info)
     info.update({
         key: value for key, value in tws_profile.items() if value
     })
@@ -709,13 +727,18 @@ def _preferred_yahoo_history_symbols(ticker, download_ticker):
 
 
 def _load_mcp_market_instrument(symbol, now=None):
-    """Încarcă OHLCV MCP local înaintea cache-ului TWS și Yahoo."""
-    return _load_tws_instrument(
-        symbol,
-        path=IBKR_MCP_MARKET_CACHE_FILE,
-        now=now,
-        max_age_hours=IBKR_MCP_MARKET_TTL_HOURS,
-    )
+    """Closed-session cache and live quotes have separate clocks."""
+    item = _load_tws_instrument_metadata(symbol, path=IBKR_MCP_MARKET_CACHE_FILE)
+    timing = market_sessions.clock(symbol, now)
+    if not item or not market_sessions.history_current(item, timing):
+        return None
+    if market_sessions.quote_current(item.get('quote_fetched_at', item.get('fetched_at')),
+                                     timing, IBKR_MCP_MARKET_TTL_HOURS):
+        return item
+    # Never substitute a previous snapshot for an intraday price.
+    if timing[2]:
+        return None
+    return dict(item, market_data={}, fetched_at=item.get('history_fetched_at') or item.get('fetched_at'))
 
 
 def _swing_mcp_history(symbol, session):
@@ -736,7 +759,51 @@ def _swing_mcp_history(symbol, session):
 def _prefetch_ibkr_mcp_market_data(
     symbols, label='watchlist', *, force_quotes=False, required_session='',
 ):
-    """Prefetch MCP when the current environment is explicitly authorised."""
+    """Prepare Romanian charts first, then only missing IBKR data."""
+    symbols = list(symbols or [])
+    if _ROMANIAN_HISTORY is not None and any(t.endswith('.RO') for t in symbols):
+        ready = _ROMANIAN_HISTORY.prepare(symbols)
+        symbols = [t for t in symbols if t not in ready]
+    if force_quotes and _TWS_FALLBACK is not None:
+        symbols = [t for t in symbols if not _load_mcp_market_instrument(t)]
+    if not symbols:
+        return None
+    stats = _request_mcp_batch(symbols, label, force_quotes, required_session)
+    if _TWS_FALLBACK is not None and not required_session:
+        _try_tws_batch(symbols)
+    return stats
+
+
+def _fallback_chart(symbol):
+    timing = market_sessions.clock(symbol)
+    for item in ((_TWS_FALLBACK or {}).get(symbol), _load_tws_instrument(symbol)):
+        if (market_sessions.history_current(item, timing)
+                and market_sessions.quote_current(item.get('fetched_at'), timing)
+                and (not timing[2] or str(item['bars'][-1]['date'])[:10] == str(timing[0].date()))):
+            return item
+    return None
+
+
+def _try_tws_batch(symbols):
+    global _TWS_OFFLINE
+    if _TWS_OFFLINE:
+        return
+    missing = [t for t in symbols if not _load_mcp_market_instrument(t) and not _fallback_chart(t)]
+    if not missing:
+        return
+    try:
+        import ib_tws_sync
+        charts = ib_tws_sync.fallback_histories(missing)
+        if charts is not None:
+            _TWS_FALLBACK.update(charts)
+            return
+    except Exception as exc:
+        print(f"  [TWS] {type(exc).__name__}")
+    _TWS_OFFLINE = True
+    print("  [TWS] Indisponibil. Continuăm cu Yahoo.")
+
+
+def _request_mcp_batch(symbols, label, force_quotes, required_session):
     if os.environ.get('IBKR_MCP_MARKET_DATA_ENABLED', '1').strip().lower() in {
         '0', 'false', 'no', 'off'
     }:
@@ -760,11 +827,10 @@ def _prefetch_ibkr_mcp_market_data(
         print(
             f"  -> IBKR MCP {label}: lot "
             f"{stats.get('scheduled', 0)}/{stats.get('requested', 0)}, "
-            f"{stats.get('updated', 0)} actualizate, "
+            f"{stats.get('current_history', 0)} istorice la zi, "
             f"{stats.get('cached', 0)} din cache, "
             f"{stats.get('unavailable', 0)} indisponibile "
-            f"în {elapsed:.1f}s; "
-            f"{stats.get('deferred', 0)} amânate."
+            f"în {elapsed:.1f}s."
         )
         stats['elapsed_seconds'] = round(elapsed, 3)
         return stats
@@ -969,7 +1035,7 @@ def _position_contract_id(value):
 
 def _matches_position(instrument, contract_id, currency):
     contract = (instrument or {}).get('contract') or {}
-    actual = _position_contract_id(contract.get('conId') or contract.get('contract_id'))
+    actual = _position_contract_id(contract.get('conId') or contract.get('contract_id') or contract.get('con_id'))
     quoted = contract.get('currency') or (instrument or {}).get('currency')
     return (not contract_id or actual == contract_id) and (
         not quoted or str(quoted).upper() == currency
@@ -1356,10 +1422,11 @@ def _load_bvb_yahoo_history(
 
 
 def _load_analysis_history(ticker, download_ticker, period='1y', *, position_conid=None, currency=None):
-    """Pentru BVB îmbină sursele, cu IBKR prioritar pe aceeași dată."""
+    """Use the exact listing, preferring Tradeville for BVB and IBKR elsewhere."""
     normalized_ticker = str(ticker or '').upper()
     mcp_instrument = _load_mcp_market_instrument(ticker)
-    tws_instrument = _load_tws_instrument(ticker)
+    tws_instrument = (_fallback_chart(ticker) if _TWS_FALLBACK is not None
+                      else _load_tws_instrument(ticker))
     if position_conid:
         if not _matches_position(mcp_instrument, position_conid, currency):
             mcp_instrument = None
@@ -1368,6 +1435,14 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
     is_bvb = normalized_ticker.endswith('.RO')
 
     if is_bvb:
+        feed = _ROMANIAN_HISTORY
+        if feed is not None:
+            feed.prepare([normalized_ticker])
+            if normalized_ticker in feed.fresh and normalized_ticker not in feed.official_data:
+                chart = feed.cache[normalized_ticker]
+                history = _tws_instrument_history_frame(chart)
+                return history, chart, None, _instrument_data_attribution(
+                    ticker, chart, observed_at=_history_observed_at(history))
         bvb_history = pd.DataFrame()
         bvb_instrument = None
         # TVBETETF alimentează SMA200 din dashboard. Snapshotul IBKR poate
@@ -1386,6 +1461,7 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
         )
         try:
             bvb_history, bvb_instrument = (
+                feed.official_data[normalized_ticker] if feed is not None else
                 bvb_public_market_data.fetch_history(
                     ticker,
                     min_observations=bvb_min_observations,
@@ -1411,7 +1487,9 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
         )
         yahoo_history = pd.DataFrame()
         required_combined_history = 260 if needs_sma200_history else 60
-        if len(combined_without_yahoo) < required_combined_history:
+        if (len(combined_without_yahoo) < required_combined_history or
+                (feed is not None and combined_without_yahoo.index[-1].date()
+                 < market_sessions.clock(ticker)[1].date())):
             try:
                 yahoo_period = '2y' if needs_sma200_history else period
                 yahoo_history = _load_bvb_yahoo_history(
@@ -1421,12 +1499,9 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
                 )
             except Exception:
                 yahoo_history = pd.DataFrame()
-        # Ordinea stabilește prioritatea pentru date duplicate: Yahoo oferă
-        # backfill-ul, BVB public completează istoricul oficial, iar un
-        # snapshot IBKR proaspăt (TWS/MCP) stabilește ultima bară folosită
-        # de preț, RSI și mediile mobile.
+        # Official BVB bars win overlaps. Other sources fill missing sessions.
         combined = _merge_ohlcv_histories(
-            yahoo_history, bvb_history, tws_history, mcp_history
+            yahoo_history, tws_history, mcp_history, bvb_history
         )
         if not combined.empty:
             used_sources = []
@@ -1438,9 +1513,10 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
                 used_sources.append('Yahoo Finance')
             if not bvb_history.empty:
                 used_sources.append('BVB public')
-            selected_instrument = (
-                mcp_instrument or tws_instrument or bvb_instrument
-            )
+            selected_instrument = next((info for frame, info in (
+                (bvb_history, bvb_instrument), (mcp_history, mcp_instrument),
+                (tws_history, tws_instrument))
+                if not frame.empty and frame.index[-1].date() == combined.index[-1].date()), None)
             if len(used_sources) > 1:
                 selected_instrument = dict(selected_instrument or {})
                 selected_instrument.update({
@@ -1450,7 +1526,7 @@ def _load_analysis_history(ticker, download_ticker, period='1y', *, position_con
                         datetime.timezone.utc
                     ).isoformat(),
                     'market_data': (
-                        (mcp_instrument or tws_instrument or bvb_instrument or {}).get(
+                        (selected_instrument or {}).get(
                             'market_data', {}
                         )
                     ),
@@ -3018,10 +3094,21 @@ def _external_candidate_has_reliable_levels(item):
     return liquidity['eligible']
 
 
-def _reuse_scan(symbol, row, ttl_hours):
+def _reuse_scan(symbol, row, ttl_hours, *, watchlist=False):
     if symbol.upper().endswith('.RO'):
-        return bvb_cache.reusable(row, ttl_hours, time.time())
-    return bool(row and market_data.is_fresh(row, ttl_hours=ttl_hours))
+        return bvb_cache.reusable(row, min(1, ttl_hours) if watchlist else ttl_hours, time.time())
+    if not row:
+        return False
+    if not watchlist or not row.get('Chart_Dates'):
+        return market_data.is_fresh(row, ttl_hours=ttl_hours)
+    timing = market_sessions.clock(symbol)
+    try:
+        saved = datetime.datetime.fromtimestamp(float(row['_cached_at']), datetime.timezone.utc)
+    except (ValueError, TypeError, KeyError, OSError, OverflowError):
+        return False
+    return (str(row['Chart_Dates'][-1])[:10] >= timing[1].date().isoformat()
+            and market_sessions.quote_current(saved, timing, ttl_hours)
+            and timing[0] - saved < datetime.timedelta(days=1))
 
 
 def _research_symbols_due(
@@ -3321,8 +3408,7 @@ def _portfolio_ibkr_research_symbols(state=None, mode='portfolio'):
 
 def _portfolio_market_data_symbols(portfolio_data):
     """Pozițiile deținute plus proxy-ul BVB, pentru prefetch-ul IBKR MCP."""
-    # Proxy-ul este primul ca să intre sigur în lotul MCP chiar dacă
-    # portofoliul are mai multe poziții decât limita unui singur prefetch.
+    # Actualizăm reperul BVB înaintea pozițiilor.
     symbols = ['TVBETETF.RO']
     if isinstance(portfolio_data, pd.DataFrame) and not portfolio_data.empty:
         symbol_column = next(
@@ -4482,9 +4568,10 @@ def _ibkr_analyst_target(symbol, currency, rate):
         return None, {}
     import ibkr_mcp
     target = ibkr_mcp.get_earnings_price_target(symbol)
-    if not target:
+    if (not target or target.get('currency', 'USD') != currency
+            or not positive_number(target.get('avg'))):
         return None, {}
-    return target['avg'] * rate, {
+    return float(target['avg']) * rate, {
         'Target_Source': 'IBKR MCP',
         'Target_Observed_At': target['observed_at'],
     }
@@ -4507,13 +4594,13 @@ def _secondary_finviz(ticker, currency, target, local_atr, bars):
 
 
 def _target_and_finviz_data(ticker, currency, rate, yahoo, local_atr, bars):
-    """Resolve Yahoo and IBKR first, even when Finviz is needed for volatility."""
-    target = _yahoo_target(yahoo, currency)
-    if target:
-        target *= rate
-        metadata = {'Target_Source': 'Yahoo'}
-    else:
-        target, metadata = _ibkr_analyst_target(ticker, currency, rate)
+    """Prefer a validated US MCP target, then Yahoo, finally Finviz."""
+    target, metadata = _ibkr_analyst_target(ticker, currency, rate)
+    if not target:
+        target = _yahoo_target(yahoo, currency)
+        if target:
+            target *= rate
+            metadata = {'Target_Source': 'Yahoo'}
     finviz = _secondary_finviz(ticker, currency, target, local_atr, bars)
     if not target:
         fallback = positive_number(finviz.get('Target'))
@@ -4658,6 +4745,17 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
         try:
             if frame is not None:
                 source = 'Tradeville WebSocket'
+            elif ro and _ROMANIAN_HISTORY is not None:
+                _ROMANIAN_HISTORY.prepare([symbol])
+                if symbol not in _ROMANIAN_HISTORY.fresh:
+                    return False
+                if symbol in _ROMANIAN_HISTORY.official_data:
+                    frame, _ = _ROMANIAN_HISTORY.official_data[symbol]
+                    source = 'BVB public'
+                else:
+                    info = _ROMANIAN_HISTORY.cache[symbol]
+                    frame = _tws_instrument_history_frame(info)
+                    source = info['data_provider']
             elif ro:
                 frame, info = tradeville_market_data.fetch_history(
                     symbol, now=now.date(), min_observations=65
@@ -4725,13 +4823,14 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
         if not recover(row, ro):
             (bvb_pending if ro else pending)[symbol] = row
 
-    for symbol, chart in _bvb_swing_charts(sorted(bvb_pending, key=lambda s: s not in held), now.date()):
-        recover(bvb_pending[symbol], True, chart)
+    if _ROMANIAN_HISTORY is None:
+        for symbol, chart in _bvb_swing_charts(sorted(bvb_pending, key=lambda s: s not in held), now.date()):
+            recover(bvb_pending[symbol], True, chart)
 
     if pending:
         # One bounded request batch, with open positions and detected setups first.
         ordered = sorted(pending, key=lambda k: (k not in held, not pending[k]['Swing_V2'].get('rules')))
-        batch = ordered[:ibkr_mcp.MARKET_DATA_BATCH_SIZE]
+        batch = ordered
         _prefetch_ibkr_mcp_market_data(batch, label='Swing V2', required_session=days[False])
         for symbol in batch:
             recover(pending[symbol], False)
@@ -13713,47 +13812,30 @@ def update_watchlist_data(
                 missing_fields = True
             if not cached_data.get('Company_Name'):
                 missing_fields = True
-        fresh = _reuse_scan(ticker, cached_data, cache_ttl_hours)
+        fresh = _reuse_scan(ticker, cached_data, cache_ttl_hours, watchlist=True)
         return missing_fields, fresh and not missing_fields
 
-    mcp_due_symbols = []
-    for ticker in watchlist_tickers:
-        cached_data = market_data.get_cached_watchlist_ticker(state, ticker)
-        _missing_fields, use_cache = refresh_status(ticker, cached_data)
-        if not use_cache:
-            mcp_due_symbols.append(ticker)
-    # Metadata contract/exchange must converge even when the Yahoo row itself
-    # is still fresh.  The existing MCP prefetcher keeps this bounded through
-    # its deterministic rotating batch and persistent contract cache.
-    try:
-        import ibkr_mcp
-        cached_contracts = ibkr_mcp.get_cached_contract_metadata_map(
-            watchlist_tickers
-        )
-        mcp_due_symbols.extend(
-            ticker for ticker in watchlist_tickers
-            if str(ticker).strip().upper() not in cached_contracts
-        )
-    except Exception:
-        pass
-    mcp_due_symbols = list(dict.fromkeys(mcp_due_symbols))
-    _prefetch_ibkr_mcp_market_data(mcp_due_symbols, label=title)
-    
+    import ibkr_mcp
+    priority = {r.get('Symbol') for r in state.get('portfolio', [])}
+    priority.update(_active_buy_order_market_data_symbols())
+    priority.update(t + '.RO' for t in tuple(priority) if t and '.' not in t)
+    watchlist_tickers = sorted(dict.fromkeys(watchlist_tickers), key=lambda t: t not in priority)
+    batch_size = ibkr_mcp.MARKET_DATA_BATCH_SIZE
+    cached_rows = {r.get('Ticker'): r for r in state.get('watchlist', [])}
     scanned = set()
     coverage = Coverage()
     cached_count = 0
     updated_count = 0
         
-    seen_tickers = set()
-    
     for i, ticker in enumerate(watchlist_tickers, 1):
-        if ticker in seen_tickers:
-            continue
-        seen_tickers.add(ticker)
         
         progress_str = f"[{i}/{total_tickers}]"
-        # Check cache first
-        cached_data = market_data.get_cached_watchlist_ticker(state, ticker)
+        if (i - 1) % batch_size == 0:
+            batch = watchlist_tickers[i-1:i-1+batch_size]
+            due = [t for t in batch if not refresh_status(t, cached_rows.get(t))[1]]
+            if due:
+                _prefetch_ibkr_mcp_market_data(due, label=f"{title} {i}–{i + len(batch) - 1}")
+        cached_data = cached_rows.get(ticker)
         
         missing_fields, use_cache = refresh_status(ticker, cached_data)
 
@@ -13906,6 +13988,16 @@ def _sync_ibkr_portfolio(args, state):
 
 
 def main():
+    global _ROMANIAN_HISTORY, _ISSUER_INFO
+    global _TWS_FALLBACK, _TWS_OFFLINE
+    previous = _ROMANIAN_HISTORY, _ISSUER_INFO, _TWS_FALLBACK, _TWS_OFFLINE
+    try:
+        return _run_scanner()
+    finally:
+        _ROMANIAN_HISTORY, _ISSUER_INFO, _TWS_FALLBACK, _TWS_OFFLINE = previous
+
+
+def _run_scanner():
     parser = argparse.ArgumentParser(description="Antigravity Market Scanner")
     parser.add_argument(
         '--mode',
@@ -13932,19 +14024,17 @@ def main():
     
     # 1. Încărcăm starea anterioară
     state = market_utils.load_state()
+    global _ROMANIAN_HISTORY, _ISSUER_INFO
+    import tradeville_market_data
+    _ISSUER_INFO = state.setdefault('international_issuer_cache', {})
+    _ROMANIAN_HISTORY = bvb_cache.RomanianHistory(
+        state.setdefault('tradeville_daily', {}), _bvb_swing_charts,
+        tradeville_market_data.fetch_history, bvb_public_market_data.fetch_history
+    ) if args.mode in ('all', 'portfolio', 'watchlist', 'ro') else None
 
-    if args.mode == 'ro' and not os.environ.get('GITHUB_ACTIONS'):
-        print("=== Completare locală BVB din TWS ===")
-        try:
-            import ib_tws_sync
-            ib_tws_sync.sync_romanian_position_instruments(
-                max_age_hours=1
-            )
-        except Exception as tws_bvb_error:
-            print(
-                "  -> Completarea TWS BVB a eșuat; folosim cache-ul: "
-                f"{tws_bvb_error}"
-            )
+    global _TWS_FALLBACK, _TWS_OFFLINE
+    _TWS_FALLBACK = state.setdefault('tws_daily', {})
+    _TWS_OFFLINE = os.getenv('GITHUB_ACTIONS') == 'true'
 
     # 1. Update Portfolio Data
     if args.mode in ['all', 'portfolio']:

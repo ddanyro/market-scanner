@@ -6,6 +6,7 @@ also contain ``mcp.write`` when IBKR includes it in the token response.
 
 from __future__ import annotations
 
+import market_sessions
 import argparse
 import asyncio
 import base64
@@ -1205,47 +1206,19 @@ def runtime_enabled() -> bool:
     return True
 
 
-def _previous_weekday(value: datetime.date) -> datetime.date:
-    value -= datetime.timedelta(days=1)
-    while value.weekday() >= 5:
-        value -= datetime.timedelta(days=1)
-    return value
-
-
 def _latest_completed_session_date(
     symbol: str, now: datetime.datetime | None = None
 ) -> str:
-    """Return the latest likely completed daily session for a listing.
+    return market_sessions.clock(_market_symbol(symbol), now)[1].date().isoformat()
 
-    Exchange holidays are handled naturally after the first successful check:
-    the requested session key is persisted even if IBKR returns no newer bar.
-    """
-    normalized = _market_symbol(symbol)
-    venue_rules = (
-        (".RO", "Europe/Bucharest", (18, 15)),
-        (".PA", "Europe/Paris", (17, 45)),
-        (".DE", "Europe/Berlin", (17, 45)),
-        (".AS", "Europe/Amsterdam", (17, 45)),
-        (".L", "Europe/London", (16, 45)),
-        (".MI", "Europe/Rome", (17, 45)),
-        (".MC", "Europe/Madrid", (17, 45)),
-    )
-    timezone_name, close_time = "America/New_York", (16, 15)
-    for suffix, candidate_timezone, candidate_close in venue_rules:
-        if normalized.endswith(suffix):
-            timezone_name, close_time = candidate_timezone, candidate_close
-            break
-    current = now or datetime.datetime.now(datetime.timezone.utc)
-    if current.tzinfo is None:
-        current = current.replace(tzinfo=datetime.timezone.utc)
-    local = current.astimezone(ZoneInfo(timezone_name))
-    session = local.date()
-    if session.weekday() >= 5:
-        while session.weekday() >= 5:
-            session = _previous_weekday(session)
-    elif (local.hour, local.minute) < close_time:
-        session = _previous_weekday(session)
-    return session.isoformat()
+
+def _market_current(symbol, item):
+    if not item:
+        return False
+    timing = market_sessions.clock(symbol)
+    return (market_sessions.history_current(item, timing)
+            and (not timing[2] or market_sessions.quote_current(
+                item.get("quote_fetched_at", item.get("fetched_at")), timing, MARKET_DATA_TTL_HOURS)))
 
 
 def _bar_session_date(bar: dict[str, Any]) -> str:
@@ -1280,8 +1253,8 @@ def _history_refresh_plan(
     if not bars:
         return True, True, session_key
     latest_bar = _bar_session_date(bars[-1])
-    already_checked = str(instrument.get("history_checked_session") or "")
-    if latest_bar >= session_key or already_checked == session_key:
+    if latest_bar >= session_key and market_sessions.history_current(
+            instrument, market_sessions.clock(symbol, current)):
         return False, False, session_key
     full_at = (
         instrument.get("full_history_fetched_at")
@@ -1303,9 +1276,7 @@ async def _fetch_market_instrument(
     normalized = _market_symbol(symbol)
     cache.setdefault("failures", {})
     existing = cache["instruments"].get(normalized)
-    if not force_quote and isinstance(existing, dict) and _fresh_iso(
-        existing.get("fetched_at"), MARKET_DATA_TTL_HOURS * 3600
-    ):
+    if not force_quote and _market_current(normalized, existing):
         existing["last_run_history_mode"] = "cache"
         return normalized, existing, "cached"
     recent_failure = cache.get("failures", {}).get(normalized)
@@ -1372,6 +1343,15 @@ async def _fetch_market_instrument(
             await asyncio.gather(snapshot_task, return_exceptions=True)
         )[0]
 
+    # A quote can succeed while the chart comes back empty. Retry only the
+    # missing chart; transport exceptions already have their own retry policy.
+    if (history_needed and isinstance(history_result, dict)
+            and not history_result.get("error") and not history_result.get("close")):
+        await asyncio.sleep(1)
+        try:
+            history_result = await session.call("get_price_history", history_arguments)
+        except Exception as exc:
+            history_result = exc
     history_error = None
     history_updated = False
     if history_needed and isinstance(history_result, Exception):
@@ -1504,7 +1484,7 @@ async def _prefetch_market_data_async(
     force_quotes: bool = False, required_session: str = "",
 ) -> dict[str, Any]:
     cache = _read_market_cache()
-    unique_symbols = sorted(set(
+    unique_symbols = list(dict.fromkeys(
         _market_symbol(symbol) for symbol in symbols if str(symbol).strip()
     ))
     stats = {
@@ -1515,11 +1495,10 @@ async def _prefetch_market_data_async(
     semaphore = asyncio.Semaphore(max(1, min(10, int(concurrency))))
     results = []
     pending_symbols = []
+    stats["current_history"] = 0
     for symbol in unique_symbols:
         existing = cache["instruments"].get(symbol)
-        if not force_quotes and isinstance(existing, dict) and _fresh_iso(
-            existing.get("fetched_at"), MARKET_DATA_TTL_HOURS * 3600
-        ):
+        if not force_quotes and _market_current(symbol, existing):
             existing["last_run_history_mode"] = "cache"
             results.append((symbol, existing, "cached"))
             continue
@@ -1548,25 +1527,11 @@ async def _prefetch_market_data_async(
             results.append((symbol, None, "contract_not_found_cached"))
             continue
         pending_symbols.append(symbol)
-    selected_symbols = pending_symbols
     batch_size = max(1, int(batch_size))
-    if len(pending_symbols) > batch_size:
-        cursor = int(cache.get("rotation_cursor", 0)) % len(unique_symbols)
-        rotated = unique_symbols[cursor:] + unique_symbols[:cursor]
-        pending_set = set(pending_symbols)
-        selected_symbols = [
-            symbol for symbol in rotated if symbol in pending_set
-        ][:batch_size]
-        last_index = unique_symbols.index(selected_symbols[-1])
-        cache["rotation_cursor"] = (last_index + 1) % len(unique_symbols)
-        stats["deferred"] = len(pending_symbols) - len(selected_symbols)
-    stats["scheduled"] = len(selected_symbols)
-    if selected_symbols:
-        print(
-            f"  [IBKR MCP] Prefetch lot {len(selected_symbols)}/"
-            f"{len(pending_symbols)} simboluri; "
-            f"{stats['deferred']} rămân pentru rulările următoare."
-        )
+    stats["scheduled"] = len(pending_symbols)
+    for offset in range(0, len(pending_symbols), batch_size):
+        selected_symbols = pending_symbols[offset:offset + batch_size]
+        print(f"  [IBKR MCP] Lot {offset + 1}–{offset + len(selected_symbols)} din {len(pending_symbols)}")
         async with ReadOnlyMCPSession() as session:
             async def fetch(symbol):
                 async with semaphore:
@@ -1597,16 +1562,19 @@ async def _prefetch_market_data_async(
                     or completed == len(tasks)
                 ):
                     symbol, instrument, status = result
-                    outcome = (
-                        "actualizat"
-                        if instrument and status == "updated"
-                        else "indisponibil"
-                    )
+                    outcome = "indisponibil"
+                    if instrument:
+                        outcome = ("istoric la zi" if market_sessions.history_current(
+                            instrument, market_sessions.clock(symbol)) else "istoric incomplet, încercăm alternative")
                     print(
                         f"  [IBKR MCP {completed}/{len(tasks)}] "
                         f"{symbol}: {outcome}"
                     )
+        if offset + batch_size < len(pending_symbols):
+            _write_market_cache(cache)
     for symbol, instrument, status in results:
+        if market_sessions.history_current(instrument, market_sessions.clock(symbol)):
+            stats["current_history"] += 1
         if status == "cached":
             stats["cached"] += 1
             stats["cached_symbols"].append(symbol)
@@ -1625,7 +1593,7 @@ def prefetch_market_data(
     batch_size: int = MARKET_DATA_BATCH_SIZE,
     force_quotes: bool = False, required_session: str = "",
 ) -> dict[str, Any]:
-    """Prefetch local OHLCV + snapshot, fără autentificare interactivă."""
+    """Process all due market requests in bounded batches without interactive login."""
     if not symbols:
         return {"requested": 0, "scheduled": 0, "deferred": 0,
                 "cached": 0, "updated": 0, "unavailable": 0,
@@ -1711,10 +1679,8 @@ async def _lookup_earnings_price_target(symbol, now):
 
 
 def get_earnings_price_target(symbol):
-    """Return a recent US earnings-preview target when MCP is configured."""
+    """Reuse recent preview targets in R2 even if live MCP is disabled."""
     global _earnings_seconds_used, _earnings_pause_until, _earnings_budget_logged
-    if not runtime_enabled():
-        return None
     symbol = _market_symbol(symbol).removesuffix(".US")
     if not re.fullmatch(r"[A-Z][A-Z0-9-]*", symbol):
         return None
@@ -1726,21 +1692,23 @@ def get_earnings_price_target(symbol):
     now = datetime.datetime.now(datetime.timezone.utc)
     entry = targets.get(symbol) or {}
     target = entry.get("target")
-    if target and not _recent_earnings_target(target.get("observed_at"), now):
+    if target and (not isinstance(target, dict)
+                   or not _recent_earnings_target(target.get("observed_at"), now)
+                   or target.get("currency", "USD") != "USD"):
         target = None
-    if (target or not entry.get("target")) and _fresh_iso(
-        entry.get("checked_at"), RESEARCH_TTL_HOURS * 3600
-    ):
+    if (target or not entry.get("target")) and _fresh_iso(entry.get("checked_at"), 86400):
         return target
+    if not runtime_enabled():
+        return None
     started = time.monotonic()
     if started < _earnings_pause_until:
-        return target
+        return None
     if EARNINGS_TARGET_SECONDS and _earnings_seconds_used >= EARNINGS_TARGET_SECONDS:
         if not _earnings_budget_logged:
             print(f"  [IBKR MCP] Buget ținte atins ({EARNINGS_TARGET_SECONDS:g}s). "
                   "Pentru țintele MCP folosim doar rapoarte recente din cache.")
             _earnings_budget_logged = True
-        return target
+        return None
     try:
         refreshed = asyncio.run(_lookup_earnings_price_target(symbol, now))
     except (Exception, asyncio.CancelledError) as exc:
@@ -1750,11 +1718,9 @@ def get_earnings_price_target(symbol):
         elif _is_transient_mcp_error(exc) or isinstance(exc, TimeoutError):
             _earnings_pause_until = time.monotonic() + TRANSIENT_FAILURE_TTL_SECONDS
             print(f"  [IBKR MCP] Eroare temporară la ținte. Pauză {TRANSIENT_FAILURE_TTL_SECONDS}s.")
-        return target
+        return None
     finally:
         _earnings_seconds_used += time.monotonic() - started
-    if refreshed is None and target:
-        refreshed = target  # Original report timestamp still determines expiration.
     targets[symbol] = {"checked_at": now.isoformat(), "target": refreshed}
     try:
         _write_market_cache(cache, EARNINGS_TARGET_CACHE_FILE)

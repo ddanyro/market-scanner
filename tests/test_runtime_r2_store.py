@@ -61,6 +61,7 @@ def r2_config():
 def write_runtime_files(root):
     payloads = {
         "dashboard_state.json": b'{"state":"current"}',
+        ".ibkr_mcp_earnings_cache.json": b'{"earnings_targets":{}}',
         ".ibkr_mcp_market_cache.json": b'{"NVDA":{"price":123}}',
         ".bvb_yahoo_history_cache.json.gz": b"compressed-bvb-cache",
         ".shadow_maintenance_state.json": (
@@ -110,6 +111,7 @@ def test_pull_restores_only_private_runtime_state_and_checks_integrity(
     client = MemoryR2()
     manifest = store.push_runtime(config=r2_config, client=client)
     Path("dashboard_state.json").unlink()
+    Path(".ibkr_mcp_earnings_cache.json").unlink()
     Path(".ibkr_mcp_market_cache.json").unlink()
     Path(".bvb_yahoo_history_cache.json.gz").unlink()
     Path(".shadow_maintenance_state.json").unlink()
@@ -118,6 +120,9 @@ def test_pull_restores_only_private_runtime_state_and_checks_integrity(
     store.pull_runtime(config=r2_config, client=client)
 
     assert Path("dashboard_state.json").read_bytes() == payloads["dashboard_state.json"]
+    targets = Path(".ibkr_mcp_earnings_cache.json")
+    assert targets.read_bytes() == payloads[targets.name]
+    assert stat.S_IMODE(targets.stat().st_mode) == 0o600
     assert Path(".ibkr_mcp_market_cache.json").read_bytes() == payloads[
         ".ibkr_mcp_market_cache.json"
     ]

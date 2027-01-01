@@ -6,7 +6,7 @@ import market_scanner as scanner
 from quote_coverage import Coverage, previous_note, remember_analysts
 
 
-def test_targets_use_same_currency_and_only_call_mcp_if_needed(monkeypatch):
+def test_targets_prefer_mcp_then_yahoo_then_finviz(monkeypatch):
     lookup = Mock(return_value={'avg': 80, 'observed_at': '2026-12-11'})
     monkeypatch.setattr(ibkr_mcp, 'get_earnings_price_target', lookup)
     fetch = Mock(return_value={'Target': 100})
@@ -14,17 +14,17 @@ def test_targets_use_same_currency_and_only_call_mcp_if_needed(monkeypatch):
     bars = [{'high': 90, 'low': 88}] * 21
     yahoo = {'targetMeanPrice': 90, 'currency': 'USD'}
     resolve = scanner._target_and_finviz_data
-    assert resolve('A', 'USD', .9, yahoo, 2, bars)[:2] == (81, {'Target_Source': 'Yahoo'})
     assert resolve('A.RO', 'RON', .2, yahoo, None, [])[:2] == (None, {})
     lookup.assert_not_called()
     expected = (72, {'Target_Source': 'IBKR MCP', 'Target_Observed_At': '2026-12-11'})
-    assert resolve('A', 'USD', .9, {}, 2, bars)[:2] == expected
+    assert resolve('A', 'USD', .9, yahoo, 2, bars)[:2] == expected
     lookup.assert_called_once_with('A')
     fetch.assert_not_called()
     # Missing ATR triggers Finviz, but its target cannot replace IBKR's.
     assert resolve('A', 'USD', .9, {}, None, bars)[:2] == expected
     fetch.assert_called_once_with('A')
     lookup.return_value = None
+    assert resolve('A', 'USD', .9, yahoo, 2, bars)[:2] == (81, {'Target_Source': 'Yahoo'})
     assert resolve('A', 'USD', .9, {}, 2, bars)[:2] == (90, {'Target_Source': 'Finviz'})
     assert fetch.call_count == 2
 
