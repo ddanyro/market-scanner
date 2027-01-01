@@ -861,17 +861,17 @@
       }
     ],
     "Daily_Change": -17.2387,
-    "Date": "2027-01-01 17:39",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-03-25",
-    "Days_To_Earnings": 83,
+    "Next_Earnings_Date": "2027-03-24",
+    "Days_To_Earnings": 82,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:38+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2027-01-01T13:39:22.274390+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-31T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -895,6 +895,9 @@
       "open_52w": 294.9119873046875
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -914,9 +917,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -952,17 +952,17 @@
       "Analysts": {
         "value": 45,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Target": {
         "value": 1183.97,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       }
     }
   },
@@ -3358,16 +3358,16 @@
       }
     ],
     "Daily_Change": 0.0524,
-    "Date": "2027-01-01 16:38",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2027-01-01T12:38:40+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T12:38:40+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -4265,16 +4265,16 @@
       }
     ],
     "Daily_Change": 0.0,
-    "Date": "2027-01-01 16:38",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:41+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
-    "Market_Data_Fetched_At": "2027-01-01T12:38:41.008462+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T13:56:30.134945+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": "BVB public",
@@ -6700,16 +6700,16 @@
       }
     ],
     "Daily_Change": 0.0524,
-    "Date": "2027-01-01 16:38",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2027-01-01T12:38:42+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T12:38:42+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T13:56:31+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -7607,16 +7607,16 @@
       }
     ],
     "Daily_Change": 0.0,
-    "Date": "2027-01-01 16:38",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:42+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:32+00:00",
     "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
-    "Market_Data_Fetched_At": "2027-01-01T12:38:42.446348+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T13:56:30.134945+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": "BVB public",
@@ -8512,17 +8512,17 @@
       }
     ],
     "Daily_Change": -5.4303,
-    "Date": "2027-01-01 17:39",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-03",
-    "Days_To_Earnings": 33,
+    "Next_Earnings_Date": "2027-02-02",
+    "Days_To_Earnings": 32,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:43+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:32+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2027-01-01T13:39:22.274566+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-31T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -8546,6 +8546,9 @@
       "open_52w": 132.60000610351562
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -8565,9 +8568,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -8602,17 +8602,17 @@
       "Analysts": {
         "value": 18,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Consensus": {
         "value": "Hold",
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Target": {
         "value": 194.15,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       }
     }
   },
@@ -9478,17 +9478,17 @@
       }
     ],
     "Daily_Change": 0.3316,
-    "Date": "2027-01-01 17:39",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
-    "Next_Earnings_Date": "2027-02-18",
-    "Days_To_Earnings": 48,
+    "Next_Earnings_Date": "2027-02-17",
+    "Days_To_Earnings": 47,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:44+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:32+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2027-01-01T13:39:23.723870+00:00",
-    "Market_Data_Observed_At": null,
+    "Market_Data_Observed_At": "2026-12-31T14:30:00+00:00",
     "Market_Data_Timing": "realtime_or_snapshot",
     "Data_Broker": "IBKR",
     "Execution_Brokers": [
@@ -9512,6 +9512,9 @@
       "open_52w": 13.850000381469727
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -9531,9 +9534,6 @@
         "implied_vol_underlying",
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "Market": "SUA",
@@ -9567,17 +9567,17 @@
       "Analysts": {
         "value": 12,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       },
       "Target": {
         "value": 29.65,
         "source": "Yahoo",
-        "at": "2027-01-01T12:38:47+00:00"
+        "at": "2027-01-01T13:56:34+00:00"
       }
     }
   },
@@ -9588,10 +9588,10 @@
     "Account_ID": "",
     "Position_ID": "WCBR",
     "History_Ticker": "WCBR.MI",
-    "Company_Name": "WT CYBERSECURITY-USD ACC",
+    "Company_Name": "WisdomTree Cybersecurity UCITS ETF USD Acc",
     "Shares": 50,
-    "Current_Price": 57.56,
-    "Price_Native": 57.56,
+    "Current_Price": 57.24,
+    "Price_Native": 57.24,
     "Currency": "EUR",
     "Contract_ID": 468067214,
     "Asset_Class": null,
@@ -9599,11 +9599,11 @@
     "Daily_PnL_IBKR": null,
     "Unrealized_PnL_IBKR": null,
     "Buy_Price": 51.44,
-    "Target": 63.83,
+    "Target": 63.77,
     "Target_Source": "Technical (ATR+52W)",
     "Trail_Stop": 52.7,
-    "Suggested_Stop": 52.85,
-    "ATR_Native": 2.195,
+    "Suggested_Stop": 52.88,
+    "ATR_Native": 2.178214,
     "Finviz_Status": "not_applicable",
     "Finviz_ATR": null,
     "Vol_W": null,
@@ -9611,114 +9611,115 @@
     "Trail_Pct": 8.53,
     "Investment": 2572.0,
     "Entry_Date": "-",
-    "Current_Value": 2878.0,
-    "Profit": 306.0,
-    "Profit_Pct": 11.9,
-    "Max_Profit": 619.25,
+    "Current_Value": 2862.0,
+    "Profit": 290.0,
+    "Profit_Pct": 11.28,
+    "Max_Profit": 616.73,
     "Consensus": "-",
     "Analysts": 0,
     "Status": "Overbought",
-    "RSI": 74.85,
+    "RSI": 77.25,
     "RSI_Status": "Overbought",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Normal",
     "Sell_Decision": "EXIT",
     "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
-    "RS_vs_SPX": 40.09,
+    "RS_vs_SPX": null,
     "Chart_History": [
-      32.48,
-      32.22,
-      35.72,
-      35.92,
-      35.51,
-      34.415,
-      32.83,
-      33.905,
-      33.78,
-      33.745,
-      33.21,
-      33.53,
-      34.165,
-      33.04,
-      36.505,
-      36.795,
-      37.575,
-      38.105,
-      36.825,
-      38.26,
-      38.695,
-      40.045,
-      40.305,
-      39.21,
-      39.005,
-      39.105,
+      32.805,
+      32.495,
+      32.36,
+      35.575,
+      35.765,
+      35.4,
+      34.31,
+      32.51,
+      33.875,
+      33.72,
+      33.55,
+      33.345,
+      33.7,
+      34.065,
+      32.865,
+      36.385,
+      37.0,
+      37.8,
+      38.08,
+      37.015,
+      38.34,
+      38.51,
       40.0,
-      40.405,
-      41.255,
-      41.645,
-      42.42,
-      41.875,
-      42.0,
-      43.61,
-      43.275,
-      42.695,
-      41.045,
-      39.91,
-      38.32,
-      39.305,
-      39.015,
-      40.59,
-      41.54,
-      43.1,
-      44.8,
-      45.585,
-      44.84,
-      42.925,
-      40.325,
-      40.16,
-      39.06,
-      38.065,
-      36.635,
-      36.99,
-      37.4,
-      37.6,
-      39.065,
-      38.36,
-      37.63,
-      37.555,
-      36.015,
-      38.485,
+      40.305,
+      39.24,
+      39.0,
+      39.235,
+      40.175,
+      40.35,
+      41.17,
+      41.505,
+      42.44,
+      41.99,
+      42.075,
+      43.5,
+      43.29,
+      42.68,
+      41.08,
+      39.94,
+      38.695,
+      39.325,
+      38.535,
+      40.555,
       41.355,
-      38.12,
-      39.905,
-      39.48,
+      43.125,
+      44.685,
+      45.57,
+      44.615,
+      42.45,
+      41.0,
+      40.28,
+      39.02,
+      38.29,
+      36.29,
+      36.995,
+      37.56,
       37.6,
-      39.85,
-      40.715,
-      43.09,
-      42.795,
+      39.05,
+      37.82,
+      37.605,
+      37.46,
+      36.07,
+      38.295,
+      41.26,
+      38.045,
+      39.975,
+      39.515,
+      37.7,
+      39.59,
+      40.71,
+      43.28,
+      42.885,
       42.155,
-      48.61,
-      48.675,
-      46.73,
-      49.055,
-      47.5,
-      46.93,
-      46.425,
-      45.52,
-      46.04,
-      46.525,
-      48.395,
-      51.54,
-      51.17,
-      51.36,
-      52.08,
+      48.49,
+      48.67,
+      46.875,
+      49.035,
+      47.445,
+      46.925,
+      46.255,
+      45.49,
+      46.13,
+      46.53,
+      48.355,
+      51.16,
+      51.38,
+      52.03,
       51.91,
-      53.77,
-      55.97
+      53.75,
+      57.57
     ],
     "Chart_EUR_Per_Native": 1.0,
     "Chart_Dates": [
+      "2026-08-24",
       "2026-08-25",
       "2026-08-26",
       "2026-08-27",
@@ -9802,7 +9803,6 @@
       "2026-12-15",
       "2026-12-16",
       "2026-12-17",
-      "2026-12-18",
       "2026-12-21",
       "2026-12-22",
       "2026-12-23",
@@ -9812,704 +9812,656 @@
     ],
     "Chart_OHLC": [
       {
+        "date": "2026-08-24",
+        "open": 33.32,
+        "high": 33.39,
+        "low": 32.635,
+        "close": 32.805
+      },
+      {
         "date": "2026-08-25",
         "open": 32.845,
         "high": 32.88,
-        "low": 32.28,
-        "close": 32.48
+        "low": 32.31,
+        "close": 32.495
       },
       {
         "date": "2026-08-26",
         "open": 32.125,
-        "high": 32.64,
-        "low": 31.39,
-        "close": 32.22
+        "high": 32.635,
+        "low": 31.62,
+        "close": 32.36
       },
       {
         "date": "2026-08-27",
         "open": 33.885,
-        "high": 35.91,
-        "low": 33.8,
-        "close": 35.72
+        "high": 35.95,
+        "low": 33.84,
+        "close": 35.575
       },
       {
         "date": "2026-08-28",
         "open": 36.125,
-        "high": 36.43,
-        "low": 35.05,
-        "close": 35.92
+        "high": 36.36,
+        "low": 35.325,
+        "close": 35.765
       },
       {
         "date": "2026-08-31",
         "open": 35.5,
-        "high": 35.97,
-        "low": 35.16,
-        "close": 35.51
+        "high": 35.895,
+        "low": 35.165,
+        "close": 35.4
       },
       {
         "date": "2026-09-01",
         "open": 36.0,
-        "high": 36.17,
+        "high": 36.14,
         "low": 34.26,
-        "close": 34.415
+        "close": 34.31
       },
       {
         "date": "2026-09-02",
-        "open": 34.095,
+        "open": 34.13,
         "high": 34.13,
         "low": 32.51,
-        "close": 32.83
+        "close": 32.51
       },
       {
         "date": "2026-09-03",
         "open": 33.45,
-        "high": 33.93,
-        "low": 33.23,
-        "close": 33.905
+        "high": 33.875,
+        "low": 33.33,
+        "close": 33.875
       },
       {
         "date": "2026-09-04",
-        "open": 34.09,
-        "high": 34.19,
-        "low": 33.63,
-        "close": 33.78
+        "open": 34.08,
+        "high": 34.1,
+        "low": 33.69,
+        "close": 33.72
       },
       {
         "date": "2026-09-07",
         "open": 33.89,
         "high": 33.89,
-        "low": 33.56,
-        "close": 33.745
+        "low": 33.6,
+        "close": 33.55
       },
       {
         "date": "2026-09-08",
         "open": 33.575,
-        "high": 33.69,
-        "low": 32.63,
-        "close": 33.21
+        "high": 33.615,
+        "low": 32.76,
+        "close": 33.345
       },
       {
         "date": "2026-09-09",
-        "open": 33.26,
+        "open": 33.255,
         "high": 33.7,
-        "low": 33.05,
-        "close": 33.53
+        "low": 33.13,
+        "close": 33.7
       },
       {
         "date": "2026-09-10",
         "open": 33.6,
-        "high": 34.21,
-        "low": 33.19,
-        "close": 34.165
+        "high": 34.205,
+        "low": 33.27,
+        "close": 34.065
       },
       {
         "date": "2026-09-11",
-        "open": 33.6,
-        "high": 33.85,
-        "low": 32.83,
-        "close": 33.04
+        "open": 33.715,
+        "high": 33.81,
+        "low": 32.865,
+        "close": 32.865
       },
       {
         "date": "2026-09-14",
-        "open": 33.7,
-        "high": 36.57,
-        "low": 33.5,
-        "close": 36.505
+        "open": 33.725,
+        "high": 36.55,
+        "low": 33.725,
+        "close": 36.385
       },
       {
         "date": "2026-09-15",
         "open": 36.46,
-        "high": 37.28,
-        "low": 35.93,
-        "close": 36.795
+        "high": 37.0,
+        "low": 36.19,
+        "close": 37.0
       },
       {
         "date": "2026-09-16",
         "open": 37.405,
-        "high": 37.9,
-        "low": 36.99,
-        "close": 37.575
+        "high": 37.8,
+        "low": 36.995,
+        "close": 37.8
       },
       {
         "date": "2026-09-17",
         "open": 37.78,
-        "high": 38.46,
-        "low": 36.55,
-        "close": 38.105
+        "high": 38.44,
+        "low": 37.09,
+        "close": 38.08
       },
       {
         "date": "2026-09-18",
         "open": 38.075,
-        "high": 38.19,
-        "low": 36.72,
-        "close": 36.825
+        "high": 38.075,
+        "low": 36.775,
+        "close": 37.015
       },
       {
         "date": "2026-09-21",
         "open": 37.445,
-        "high": 38.5,
+        "high": 38.345,
         "low": 36.85,
-        "close": 38.26
+        "close": 38.34
       },
       {
         "date": "2026-09-22",
-        "open": 38.835,
-        "high": 39.38,
-        "low": 38.19,
-        "close": 38.695
+        "open": 38.99,
+        "high": 39.315,
+        "low": 38.195,
+        "close": 38.51
       },
       {
         "date": "2026-09-23",
-        "open": 39.195,
-        "high": 40.17,
-        "low": 38.98,
-        "close": 40.045
+        "open": 39.305,
+        "high": 40.0,
+        "low": 39.03,
+        "close": 40.0
       },
       {
         "date": "2026-09-24",
-        "open": 39.95,
+        "open": 39.94,
         "high": 40.37,
         "low": 39.66,
         "close": 40.305
       },
       {
         "date": "2026-09-25",
-        "open": 40.385,
-        "high": 40.45,
-        "low": 38.84,
-        "close": 39.21
+        "open": 40.39,
+        "high": 40.39,
+        "low": 38.865,
+        "close": 39.24
       },
       {
         "date": "2026-09-28",
-        "open": 38.47,
-        "high": 39.07,
+        "open": 38.495,
+        "high": 39.0,
         "low": 37.44,
-        "close": 39.005
+        "close": 39.0
       },
       {
         "date": "2026-09-29",
         "open": 39.245,
-        "high": 39.45,
+        "high": 39.415,
         "low": 38.64,
-        "close": 39.105
+        "close": 39.235
       },
       {
         "date": "2026-09-30",
         "open": 39.235,
-        "high": 40.45,
-        "low": 39.04,
-        "close": 40.0
+        "high": 40.265,
+        "low": 39.13,
+        "close": 40.175
       },
       {
         "date": "2026-10-01",
-        "open": 39.99,
-        "high": 40.72,
-        "low": 39.76,
-        "close": 40.405
+        "open": 40.29,
+        "high": 40.685,
+        "low": 39.765,
+        "close": 40.35
       },
       {
         "date": "2026-10-02",
-        "open": 40.73,
-        "high": 41.39,
+        "open": 40.765,
+        "high": 41.235,
         "low": 40.53,
-        "close": 41.255
+        "close": 41.17
       },
       {
         "date": "2026-10-05",
-        "open": 41.165,
-        "high": 41.73,
-        "low": 40.79,
-        "close": 41.645
+        "open": 41.01,
+        "high": 41.725,
+        "low": 40.9,
+        "close": 41.505
       },
       {
         "date": "2026-10-06",
         "open": 42.08,
-        "high": 43.27,
+        "high": 43.205,
         "low": 41.9,
-        "close": 42.42
+        "close": 42.44
       },
       {
         "date": "2026-10-07",
         "open": 42.435,
-        "high": 42.75,
-        "low": 41.66,
-        "close": 41.875
+        "high": 42.705,
+        "low": 41.73,
+        "close": 41.99
       },
       {
         "date": "2026-10-08",
         "open": 41.7,
-        "high": 42.57,
+        "high": 42.52,
         "low": 41.64,
-        "close": 42.0
+        "close": 42.075
       },
       {
         "date": "2026-10-09",
-        "open": 42.28,
-        "high": 43.64,
-        "low": 42.1,
-        "close": 43.61
+        "open": 42.23,
+        "high": 43.5,
+        "low": 42.19,
+        "close": 43.5
       },
       {
         "date": "2026-10-12",
         "open": 44.0,
-        "high": 44.71,
-        "low": 43.06,
-        "close": 43.275
+        "high": 44.63,
+        "low": 43.2,
+        "close": 43.29
       },
       {
         "date": "2026-10-13",
         "open": 42.66,
-        "high": 43.44,
+        "high": 43.4,
         "low": 42.05,
-        "close": 42.695
+        "close": 42.68
       },
       {
         "date": "2026-10-14",
         "open": 42.57,
-        "high": 42.59,
-        "low": 40.82,
-        "close": 41.045
+        "high": 42.585,
+        "low": 41.08,
+        "close": 41.08
       },
       {
         "date": "2026-10-15",
-        "open": 40.25,
-        "high": 40.43,
-        "low": 39.11,
-        "close": 39.91
+        "open": 40.135,
+        "high": 40.39,
+        "low": 39.29,
+        "close": 39.94
       },
       {
         "date": "2026-10-16",
         "open": 40.98,
-        "high": 41.36,
-        "low": 38.18,
-        "close": 38.32
+        "high": 41.155,
+        "low": 38.275,
+        "close": 38.695
       },
       {
         "date": "2026-10-19",
-        "open": 39.065,
-        "high": 39.49,
-        "low": 38.67,
-        "close": 39.305
+        "open": 38.86,
+        "high": 39.395,
+        "low": 38.675,
+        "close": 39.325
       },
       {
         "date": "2026-10-20",
         "open": 38.995,
-        "high": 39.2,
-        "low": 38.1,
-        "close": 39.015
+        "high": 39.195,
+        "low": 38.255,
+        "close": 38.535
       },
       {
         "date": "2026-10-21",
-        "open": 39.515,
-        "high": 40.95,
-        "low": 39.16,
-        "close": 40.59
+        "open": 39.3,
+        "high": 40.735,
+        "low": 39.25,
+        "close": 40.555
       },
       {
         "date": "2026-10-22",
-        "open": 40.645,
+        "open": 40.53,
         "high": 41.89,
-        "low": 40.19,
-        "close": 41.54
+        "low": 40.195,
+        "close": 41.355
       },
       {
         "date": "2026-10-23",
-        "open": 41.365,
-        "high": 43.15,
-        "low": 40.85,
-        "close": 43.1
+        "open": 40.905,
+        "high": 43.125,
+        "low": 40.905,
+        "close": 43.125
       },
       {
         "date": "2026-10-26",
         "open": 43.48,
-        "high": 44.89,
-        "low": 43.18,
-        "close": 44.8
+        "high": 44.85,
+        "low": 43.185,
+        "close": 44.685
       },
       {
         "date": "2026-10-27",
-        "open": 44.74,
-        "high": 45.61,
+        "open": 44.765,
+        "high": 45.59,
         "low": 44.18,
-        "close": 45.585
+        "close": 45.57
       },
       {
         "date": "2026-10-28",
-        "open": 45.745,
-        "high": 45.8,
-        "low": 44.54,
-        "close": 44.84
+        "open": 45.595,
+        "high": 45.795,
+        "low": 44.615,
+        "close": 44.615
       },
       {
         "date": "2026-10-29",
         "open": 42.49,
-        "high": 44.21,
+        "high": 43.94,
         "low": 41.32,
-        "close": 42.925
+        "close": 42.45
       },
       {
         "date": "2026-10-30",
-        "open": 42.81,
+        "open": 42.625,
         "high": 42.9,
-        "low": 40.32,
-        "close": 40.325
+        "low": 40.61,
+        "close": 41.0
       },
       {
         "date": "2026-11-02",
         "open": 41.365,
-        "high": 41.86,
-        "low": 39.12,
-        "close": 40.16
+        "high": 41.81,
+        "low": 39.33,
+        "close": 40.28
       },
       {
         "date": "2026-11-03",
         "open": 38.5,
-        "high": 39.29,
-        "low": 38.13,
-        "close": 39.06
+        "high": 39.265,
+        "low": 38.26,
+        "close": 39.02
       },
       {
         "date": "2026-11-04",
-        "open": 38.635,
-        "high": 39.64,
-        "low": 37.74,
-        "close": 38.065
+        "open": 38.63,
+        "high": 39.62,
+        "low": 37.98,
+        "close": 38.29
       },
       {
         "date": "2026-11-05",
-        "open": 38.07,
-        "high": 38.23,
-        "low": 35.5,
-        "close": 36.635
+        "open": 38.205,
+        "high": 38.205,
+        "low": 35.71,
+        "close": 36.29
       },
       {
         "date": "2026-11-06",
-        "open": 36.59,
-        "high": 37.58,
-        "low": 36.13,
-        "close": 36.99
+        "open": 36.195,
+        "high": 37.5,
+        "low": 36.135,
+        "close": 36.995
       },
       {
         "date": "2026-11-09",
-        "open": 36.09,
-        "high": 37.66,
-        "low": 36.09,
-        "close": 37.4
+        "open": 36.46,
+        "high": 37.64,
+        "low": 36.35,
+        "close": 37.56
       },
       {
         "date": "2026-11-10",
-        "open": 37.715,
-        "high": 38.0,
+        "open": 37.83,
+        "high": 37.96,
         "low": 36.42,
         "close": 37.6
       },
       {
         "date": "2026-11-11",
-        "open": 38.03,
-        "high": 39.38,
+        "open": 38.02,
+        "high": 39.375,
         "low": 37.78,
-        "close": 39.065
+        "close": 39.05
       },
       {
         "date": "2026-11-12",
         "open": 38.28,
-        "high": 38.49,
-        "low": 37.1,
-        "close": 38.36
+        "high": 38.485,
+        "low": 37.135,
+        "close": 37.82
       },
       {
         "date": "2026-11-13",
-        "open": 38.45,
-        "high": 39.76,
-        "low": 36.99,
-        "close": 37.63
+        "open": 38.165,
+        "high": 39.24,
+        "low": 37.09,
+        "close": 37.605
       },
       {
         "date": "2026-11-16",
         "open": 38.19,
         "high": 38.19,
-        "low": 36.9,
-        "close": 37.555
+        "low": 37.0,
+        "close": 37.46
       },
       {
         "date": "2026-11-17",
-        "open": 37.455,
-        "high": 37.75,
-        "low": 35.47,
-        "close": 36.015
+        "open": 37.52,
+        "high": 37.73,
+        "low": 35.725,
+        "close": 36.07
       },
       {
         "date": "2026-11-18",
         "open": 36.845,
         "high": 38.62,
-        "low": 36.61,
-        "close": 38.485
+        "low": 36.705,
+        "close": 38.295
       },
       {
         "date": "2026-11-19",
-        "open": 40.695,
-        "high": 41.69,
+        "open": 40.52,
+        "high": 41.545,
         "low": 40.28,
-        "close": 41.355
+        "close": 41.26
       },
       {
         "date": "2026-11-20",
-        "open": 39.06,
-        "high": 39.41,
-        "low": 37.99,
-        "close": 38.12
+        "open": 39.115,
+        "high": 39.38,
+        "low": 38.0,
+        "close": 38.045
       },
       {
         "date": "2026-11-23",
-        "open": 38.845,
-        "high": 40.51,
+        "open": 38.7,
+        "high": 40.495,
         "low": 38.63,
-        "close": 39.905
+        "close": 39.975
       },
       {
         "date": "2026-11-24",
-        "open": 40.11,
-        "high": 40.11,
-        "low": 38.89,
-        "close": 39.48
+        "open": 40.06,
+        "high": 40.075,
+        "low": 38.93,
+        "close": 39.515
       },
       {
         "date": "2026-11-25",
-        "open": 38.31,
-        "high": 38.75,
-        "low": 37.31,
-        "close": 37.6
+        "open": 38.675,
+        "high": 38.715,
+        "low": 37.6,
+        "close": 37.7
       },
       {
         "date": "2026-11-26",
-        "open": 39.78,
-        "high": 40.0,
+        "open": 39.36,
+        "high": 39.995,
         "low": 39.22,
-        "close": 39.85
+        "close": 39.59
       },
       {
         "date": "2026-11-27",
-        "open": 40.725,
-        "high": 41.0,
-        "low": 39.49,
-        "close": 40.715
+        "open": 40.41,
+        "high": 40.85,
+        "low": 39.67,
+        "close": 40.71
       },
       {
         "date": "2026-11-30",
-        "open": 42.18,
-        "high": 43.51,
-        "low": 41.56,
-        "close": 43.09
+        "open": 41.895,
+        "high": 43.49,
+        "low": 41.605,
+        "close": 43.28
       },
       {
         "date": "2026-12-01",
-        "open": 42.5,
-        "high": 43.12,
+        "open": 42.12,
+        "high": 43.065,
         "low": 41.71,
-        "close": 42.795
+        "close": 42.885
       },
       {
         "date": "2026-12-02",
-        "open": 42.045,
-        "high": 42.37,
-        "low": 41.32,
+        "open": 42.23,
+        "high": 42.29,
+        "low": 41.325,
         "close": 42.155
       },
       {
         "date": "2026-12-03",
-        "open": 45.275,
-        "high": 48.97,
+        "open": 45.015,
+        "high": 48.5,
         "low": 44.93,
-        "close": 48.61
+        "close": 48.49
       },
       {
         "date": "2026-12-04",
-        "open": 47.56,
-        "high": 49.4,
-        "low": 47.04,
-        "close": 48.675
+        "open": 47.735,
+        "high": 49.38,
+        "low": 47.075,
+        "close": 48.67
       },
       {
         "date": "2026-12-07",
-        "open": 49.865,
+        "open": 49.985,
         "high": 50.69,
-        "low": 46.47,
-        "close": 46.73
+        "low": 46.555,
+        "close": 46.875
       },
       {
         "date": "2026-12-08",
         "open": 46.915,
-        "high": 49.36,
+        "high": 49.195,
         "low": 46.63,
-        "close": 49.055
+        "close": 49.035
       },
       {
         "date": "2026-12-09",
-        "open": 48.25,
+        "open": 48.56,
         "high": 48.68,
-        "low": 46.96,
-        "close": 47.5
+        "low": 46.975,
+        "close": 47.445
       },
       {
         "date": "2026-12-10",
-        "open": 46.75,
-        "high": 47.57,
-        "low": 46.17,
-        "close": 46.93
+        "open": 46.725,
+        "high": 47.565,
+        "low": 46.2,
+        "close": 46.925
       },
       {
         "date": "2026-12-11",
-        "open": 44.82,
-        "high": 46.43,
-        "low": 44.14,
-        "close": 46.425
+        "open": 44.69,
+        "high": 46.255,
+        "low": 44.16,
+        "close": 46.255
       },
       {
         "date": "2026-12-14",
-        "open": 45.38,
-        "high": 46.89,
-        "low": 44.71,
-        "close": 45.52
+        "open": 45.555,
+        "high": 46.855,
+        "low": 44.8,
+        "close": 45.49
       },
       {
         "date": "2026-12-15",
-        "open": 45.41,
-        "high": 46.25,
-        "low": 43.95,
-        "close": 46.04
+        "open": 45.365,
+        "high": 46.2,
+        "low": 43.995,
+        "close": 46.13
       },
       {
         "date": "2026-12-16",
-        "open": 46.645,
-        "high": 47.43,
-        "low": 45.92,
-        "close": 46.525
+        "open": 46.6,
+        "high": 47.4,
+        "low": 45.95,
+        "close": 46.53
       },
       {
         "date": "2026-12-17",
-        "open": 48.085,
-        "high": 49.0,
-        "low": 47.27,
-        "close": 48.395
-      },
-      {
-        "date": "2026-12-18",
-        "open": 48.395,
-        "high": 51.97,
-        "low": 47.98,
-        "close": 51.54
+        "open": 47.845,
+        "high": 48.875,
+        "low": 47.395,
+        "close": 48.355
       },
       {
         "date": "2026-12-21",
-        "open": 52.8,
-        "high": 53.32,
-        "low": 50.66,
-        "close": 51.17
+        "open": 52.98,
+        "high": 53.21,
+        "low": 50.7,
+        "close": 51.16
       },
       {
         "date": "2026-12-22",
         "open": 51.39,
-        "high": 51.75,
-        "low": 50.8,
-        "close": 51.36
+        "high": 51.74,
+        "low": 50.83,
+        "close": 51.38
       },
       {
         "date": "2026-12-23",
         "open": 51.71,
-        "high": 52.11,
+        "high": 52.03,
         "low": 51.22,
-        "close": 52.08
+        "close": 52.03
       },
       {
         "date": "2026-12-28",
         "open": 51.38,
-        "high": 52.64,
-        "low": 51.0,
+        "high": 52.51,
+        "low": 51.22,
         "close": 51.91
       },
       {
         "date": "2026-12-29",
         "open": 52.78,
-        "high": 53.92,
-        "low": 52.56,
-        "close": 53.77
+        "high": 53.86,
+        "low": 52.62,
+        "close": 53.75
       },
       {
         "date": "2026-12-30",
         "open": 54.66,
-        "high": 57.61,
-        "low": 54.58,
-        "close": 55.97
+        "high": 57.62,
+        "low": 54.53,
+        "close": 57.57
       }
     ],
-    "Daily_Change": 2.2,
-    "Date": "2027-01-01 17:39",
+    "Daily_Change": 3.82,
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
-    "Earnings_Status": "NOT_APPLICABLE",
+    "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
-    "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2027-01-01T12:38:45+00:00",
-    "Market_Data_Source": "IBKR MCP",
-    "Market_Data_Fetched_At": "2027-01-01T13:39:24.136260+00:00",
-    "Market_Data_Observed_At": "2026-12-30T16:35:29+00:00",
-    "Market_Data_Timing": "realtime_or_snapshot",
-    "Data_Broker": "IBKR",
+    "Earnings_Source": "Yahoo Finance calendar",
+    "Earnings_Fetched_At": "2027-01-01T13:56:33+00:00",
+    "Market_Data_Source": "Yahoo Finance",
+    "Market_Data_Fetched_At": "2027-01-01T13:56:33+00:00",
+    "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
+    "Market_Data_Timing": "delayed_or_end_of_day",
+    "Data_Broker": null,
     "Execution_Brokers": [
       "IBKR",
       "Tradeville"
     ],
     "IBKR_Data_Only": false,
-    "Bid": 57.46,
-    "Ask": 57.510000000000005,
-    "Spread_Pct": 0.08697921196834699,
-    "Quote_Status": "FROZEN_DELAYED",
-    "Avg_90D_USD_Volume": 11592940.0,
-    "Historical_Vol": 0.5785766007554402,
-    "YTD_Change_IBKR": 0.3399987792968773,
-    "Perf_1W_IBKR": 2.21,
-    "Perf_1M_IBKR": 1.81,
-    "Perf_YTD_IBKR": 70.13,
-    "Perf_1Y_IBKR": 62.75,
-    "Dividend_Yield_IBKR": 0.0,
-    "IBKR_Misc_Statistics": {
-      "high_13w": 58.97999954223633,
-      "high_26w": 58.97999954223633,
-      "high_52w": 58.97999954223633,
-      "low_13w": 35.470001220703125,
-      "low_26w": 30.260000228881836,
-      "low_52w": 18.913999557495117,
-      "open_52w": 23.729999542236328
-    },
-    "IBKR_Snapshot_Groups": {
-      "quote": [
-        "last",
-        "bid_ask",
-        "top_status",
-        "prior_close",
-        "volume",
-        "open",
-        "low",
-        "high"
-      ],
-      "ranking": [
-        "avg_90d_usd_volume",
-        "year_to_date_change",
-        "cumulative_perf_1d",
-        "cumulative_perf_1w",
-        "cumulative_perf_1m",
-        "cumulative_perf_ytd",
-        "cumulative_perf_1y"
-      ],
-      "risk": [
-        "historical_vol",
-        "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
-      ]
-    },
+    "IBKR_Snapshot_Groups": {},
     "IBKR_Listing": "WCBR.MI",
     "Market": "Europa / Nasdaq-100",
     "Country": "IT",
@@ -10530,10 +10482,10 @@
       "options_supported": false,
       "source": "IBKR_MCP_SEARCH_CONTRACTS"
     },
-    "volatility_score": 52.54,
-    "liquidity_score": 65.96,
-    "risk_score": 55.8,
-    "volatility_regime": "elevated",
+    "volatility_score": 70.97,
+    "liquidity_score": 50,
+    "risk_score": 58.39,
+    "volatility_regime": "calm",
     "score_version": "ibkr-enhanced-v1-shadow"
   },
   {
@@ -10545,8 +10497,8 @@
     "History_Ticker": "ZPDE.DE",
     "Company_Name": "SS SPDR S&P US ESS UCITS-USA",
     "Shares": 50,
-    "Current_Price": 49.05,
-    "Price_Native": 49.05,
+    "Current_Price": 49.07,
+    "Price_Native": 49.07,
     "Currency": "EUR",
     "Contract_ID": 209043336,
     "Asset_Class": null,
@@ -10566,9 +10518,9 @@
     "Trail_Pct": 5.61,
     "Investment": 2401.0,
     "Entry_Date": "-",
-    "Current_Value": 2452.4,
-    "Profit": 51.4,
-    "Profit_Pct": 2.14,
+    "Current_Value": 2453.35,
+    "Profit": 52.35,
+    "Profit_Pct": 2.18,
     "Max_Profit": 193.58,
     "Consensus": "-",
     "Analysts": 0,
@@ -11398,14 +11350,14 @@
       }
     ],
     "Daily_Change": 0.788,
-    "Date": "2027-01-01 17:39",
+    "Date": "2027-01-01 15:56",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T12:38:45+00:00",
+    "Earnings_Fetched_At": "2027-01-01T13:56:33+00:00",
     "Market_Data_Source": "IBKR MCP",
     "Market_Data_Fetched_At": "2027-01-01T13:39:28.459845+00:00",
     "Market_Data_Observed_At": "2026-12-31T13:00:11+00:00",
@@ -11435,6 +11387,9 @@
       "open_52w": 30.565000534057617
     },
     "IBKR_Snapshot_Groups": {
+      "display": [
+        "dividend_yield"
+      ],
       "quote": [
         "last",
         "bid_ask",
@@ -11457,9 +11412,6 @@
       "risk": [
         "historical_vol",
         "misc_statistics"
-      ],
-      "display": [
-        "dividend_yield"
       ]
     },
     "IBKR_Listing": "ZPDE.DE",
