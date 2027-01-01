@@ -40,12 +40,12 @@ def private_policy(today):
     return policy
 
 
-def _current_result(liquidity, account_data, today, policy, warnings):
+def _current_result(liquidity, account_data, today, policy, warnings, *, breakdown=None):
     realized = model.num(policy.get("realized"))
     floating = model.num(policy.get("unrealized_change"))
     if realized is not None and floating is not None:
         return realized + floating, today, ["P&L consolidat introdus manual pentru azi."], []
-    return monthly_result(liquidity, account_data, today, warnings=warnings)
+    return monthly_result(liquidity, account_data, today, warnings=warnings, breakdown=breakdown)
 
 
 def portfolio_pnl_history(snapshot, account_data, today):
@@ -87,13 +87,14 @@ def monthly_pnl_card(snapshot, account_data, today):
     previous = today.replace(day=1) - timedelta(days=1)
     panels = []
     for index, end in enumerate((today, previous)):
+        breakdown = []
         try:
             if index == 0:
                 amount, day, _, errors = _current_result(
-                    liquidity, account_data, today, private_policy(today), [])
+                    liquidity, account_data, today, private_policy(today), [], breakdown=breakdown)
             else:
                 amount, day, _, errors = monthly_result(
-                    liquidity, account_data, end, historical=True)
+                    liquidity, account_data, end, historical=True, breakdown=breakdown)
         except (TypeError, KeyError, ValueError, AttributeError, ArithmeticError):
             amount, day, errors = None, None, []
         color = ""
@@ -106,9 +107,31 @@ def monthly_pnl_card(snapshot, account_data, today):
         elif any("Flex" in reason for reason in errors):
             detail = "Transferuri IBKR de verificat"
         hidden = " hidden" if index else ""
-        panels.append(f'<div data-month-panel{hidden}><div class="value {color}">{value}</div>'
-                      f'<small>{detail}</small></div>')
-    return f"""<div class="summary-card monthly-pnl" title="P&amp;L cumulat IBKR și Tradeville, fără alimentări și retrageri">
+        summary = f'<span class="value {color}">{value}</span><small>{detail}</small>'
+        if breakdown and amount is not None and day:
+            tip_id = f"pnl-accounts-{index}"
+            rows = []
+            for label, result, as_of in breakdown:
+                sign = "+" if result > 0 else ""
+                tone = "positive" if result >= 0 else "negative"
+                rows.append(
+                    f'<div class="pnl-line"><span>{escape(str(label))}'
+                    f'<small>{as_of:%d.%m.%Y}</small></span>'
+                    f'<strong class="{tone}">{sign}{fmt(result)} €</strong></div>'
+                )
+            summary = (
+                f'<button type="button" class="pnl-trigger" aria-describedby="{tip_id}" '
+                f'onpointerenter="if(event.pointerType===&apos;mouse&apos;) showPnlAccounts(this)" '
+                f'onpointerleave="if(event.pointerType===&apos;mouse&apos;) this.nextElementSibling.hidePopover()" '
+                f'onfocus="if(this.matches(&apos;:focus-visible&apos;)) showPnlAccounts(this)" '
+                f'onblur="this.nextElementSibling.hidePopover()" '
+                f'onclick="showPnlAccounts(this)">{summary}</button>'
+                f'<div class="pnl-accounts" popover="auto" id="{tip_id}" role="tooltip">'
+                f'<b>P&amp;L pe conturi · {end:%m.%Y}</b>{"".join(rows)}'
+                f'<div class="pnl-line"><b>Total fără transferuri</b><strong>{value}</strong></div></div>'
+            )
+        panels.append(f'<div data-month-panel{hidden}>{summary}</div>')
+    return f"""<div class="summary-card monthly-pnl">
         <h3><select aria-label="Luna pentru profit și pierdere"
             onchange="this.closest('.monthly-pnl').querySelectorAll('[data-month-panel]').forEach((p,i)=>p.hidden=i!==this.selectedIndex)">
             <option>P/L luna curentă</option>

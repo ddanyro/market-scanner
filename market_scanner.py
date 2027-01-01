@@ -7774,6 +7774,26 @@ def generate_html_dashboard(
         }
         .monthly-pnl small { display: block; margin-top: 5px; color: var(--text-secondary); }
         .monthly-pnl [hidden] { display: none; }
+        .pnl-trigger {
+            background: transparent; border: 0; padding: 0; width: 100%;
+            color: inherit; font: inherit; cursor: help;
+        }
+        .pnl-trigger .value { display: inline-block; border-bottom: 1px dotted currentColor; }
+        .pnl-accounts {
+            position: fixed; inset: auto; margin: 0; padding: 14px 16px;
+            width: min(340px, calc(100vw - 24px)); max-height: 85vh;
+            background: var(--bg-white); color: var(--text-primary);
+            border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 8px 30px #17255426; text-align: left;
+            font-size: 14px; font-variant-numeric: tabular-nums;
+        }
+        .pnl-line {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; padding-top: 9px; margin-top: 9px;
+            border-top: 1px solid var(--border-light); overflow-wrap: anywhere;
+        }
+        .pnl-line strong { white-space: nowrap; }
+        .pnl-line small { margin-top: 2px; }
 
         .summary-card:hover {
             box-shadow: var(--shadow-md);
@@ -9173,6 +9193,17 @@ def generate_html_dashboard(
                     console.error('Istoricul Tradeville este invalid.', error);
                     return [];
                 }
+            }
+
+            function showPnlAccounts(button) {
+                const tip = button.nextElementSibling;
+                tip.showPopover();
+                const box = button.getBoundingClientRect();
+                const left = box.left + (box.width - tip.offsetWidth) / 2;
+                const above = box.top - tip.offsetHeight - 8;
+                tip.style.left = Math.max(12, Math.min(left, innerWidth - tip.offsetWidth - 12)) + 'px';
+                tip.style.top = Math.max(8, Math.min(above >= 8 ? above : box.bottom + 8,
+                    innerHeight - tip.offsetHeight - 8)) + 'px';
             }
 
             function openBrokerTotalsDetail(element) {

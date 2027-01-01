@@ -103,7 +103,7 @@ def _ibkr_results(account, performance, first, today, *, historical=False):
     return results, ""
 
 
-def monthly_result(liquidity, data, today, *, warnings=None, historical=False, daily=None):
+def monthly_result(liquidity, data, today, *, warnings=None, historical=False, daily=None, breakdown=None):
     """Reconcile accounts on a common day. Same-day cached graphs can support a separate simulation."""
     if not data or liquidity.get("privacy_mode") != "exact":
         return None, None, [], ["P&L lunar incomplet · lipsesc istoricele conturilor"]
@@ -113,6 +113,7 @@ def monthly_result(liquidity, data, today, *, warnings=None, historical=False, d
         return None, None, [], ["P&L lunar incomplet · conturile nu corespund istoricului"]
     first = today.replace(day=1)
     histories, errors = [], []
+    closing_days = []
     seen = set()
     for account, status in zip(accounts, statuses):
         kind = _broker_account_kind(account)
@@ -152,6 +153,7 @@ def monthly_result(liquidity, data, today, *, warnings=None, historical=False, d
                     warnings.append(f"{label} · sold actual, istoric din cache pentru {today:%d.%m.%Y}")
                 else:
                     errors.append(f"{label} · istoric neactualizat, ultima zi {max(series):%d.%m.%Y}")
+            closing_days.append(last_day if historical else None)
             histories.append((label, series))
         except ValueError as exc:
             errors.append(f"P&L lunar incomplet · {label} · {exc}")
@@ -173,8 +175,10 @@ def monthly_result(liquidity, data, today, *, warnings=None, historical=False, d
     if (today - last).days > 4 or last < min(max(series) for _, series in histories):
         errors.append(f"Ultima zi comună de raportare este {last:%d.%m.%Y}. Actualizează istoricele.")
     amounts, notes = [], []
-    for label, series in histories:
+    for (label, series), closing_day in zip(histories, closing_days):
         value, source = series[last]
+        if breakdown is not None:
+            breakdown.append((label, value, closing_day or last))
         amounts.append(value)
         formatted = f"{value:+.2f}".replace(".", ",")
         notes.append(f"{label} · {formatted} € · {source}")

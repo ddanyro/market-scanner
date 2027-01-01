@@ -267,6 +267,8 @@ def monthly_panels(data, today=TODAY):
     assert [x.text for x in card.select("option")] == ["P/L luna curentă", "P/L luna trecută"]
     panels = card.select("[data-month-panel]")
     assert not panels[0].has_attr("hidden") and panels[1].has_attr("hidden")
+    for tip in card.select(".pnl-accounts"):
+        tip.decompose()
     return [x.get_text(" ") for x in panels]
 
 
@@ -364,3 +366,28 @@ def test_pnl_chart_ranges(monkeypatch):
     applyRange('mtd'); assert.deepEqual(line(),[-15,-10]);`);
     """
     subprocess.run(["node", "-e", js, json.dumps(dict(points=points, asOf=str(TODAY)))], check=True)
+
+
+def test_pnl_account_tooltips_per_month(monkeypatch):
+    monkeypatch.delenv("SWING_V2_POLICY", raising=False)
+    data = closed_month_data()
+    data["accounts"][2]["label"] = "ZENSHOP <test>"
+    snap = dict(account_liquidity=analysis._normalize_tws_account_data(data, now=NOW))
+    card = BeautifulSoup(dash.monthly_pnl_card(snap, data, TODAY), "html.parser")
+    panels = card.select("[data-month-panel]")
+    for panel in panels:
+        button = panel.select_one("button.pnl-trigger")
+        assert "showPnlAccounts" in button["onpointerenter"] and "showPnlAccounts" in button["onclick"]
+        assert button["aria-describedby"] == panel.select_one("[popover]")["id"]
+        assert [r.span.contents[0] for r in panel.select(".pnl-line")[:-1]] == [
+            "IBKR", "Personal", "ZENSHOP <test>"]
+        assert not panel.find("test")
+    assert [r.text for r in panels[0].select("strong")] == ["+10,00 €", "+25,00 €", "-45,00 €", "-10,00 €"]
+    assert [r.text for r in panels[1].select("strong")] == ["+20,00 €", "+10,00 €", "-5,00 €", "25,00 €"]
+    assert [r.text for r in panels[1].select(".pnl-line small")] == [
+        "30.11.2026", "30.11.2026", "27.11.2026"]
+    monkeypatch.setenv("SWING_V2_POLICY", json.dumps(dict(as_of=str(TODAY), realized=1, unrealized_change=2)))
+    manual = BeautifulSoup(dash.monthly_pnl_card(snap, data, TODAY), "html.parser")
+    assert not manual.select_one("[data-month-panel]:not([hidden]) .pnl-trigger")
+    assert manual.select_one("[data-month-panel][hidden] .pnl-trigger")
+    assert "pnl-trigger" not in dash.monthly_pnl_card({}, None, TODAY)
