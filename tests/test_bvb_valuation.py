@@ -79,3 +79,21 @@ def test_bvb_legacy_sector_and_conflicts_do_not_pollute_median():
     assert panel.detail('B.RO')['pe']['status'] == 'loss'
     assert panel.detail('B.RO')['peg']['status'] == 'loss'
     assert 'forwardPE' not in panel.detail('C.RO')
+
+
+def test_missing_bvb_multiple_keeps_original_date_and_expires(monkeypatch):
+    client = Mock()
+    client.get.return_value.content = page()
+    client.post.return_value.content = page('lb1', 'AERO', '-18,00')
+    monkeypatch.setattr(requests.Session, '__enter__', lambda self: client)
+    state = {}
+    bvb.refresh(state, DAY, now=1000)
+    client.get.return_value.content = page(symbol='OTHER')
+    for delta in (1, 6):
+        today = DAY + timedelta(days=delta)
+        bvb.refresh(state, today, now=1000 + delta * 86400)
+        official = bvb.available(state, today)
+        panel = Comparisons([], bvb=official)
+        item = panel.detail('TEST.RO', {'Currency': 'RON'})['pe']
+        assert item['cached_day'] == str(DAY) and item['stale'] and 'label' not in item
+    assert 'TEST.RO' not in bvb.available(state, DAY + timedelta(days=8))

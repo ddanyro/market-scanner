@@ -1319,11 +1319,17 @@ async def _fetch_market_instrument(
         return normalized, None, str(
             recent_failure.get("error") or "market_data_error_cached"
         )
+    prior_contract_id = ((cache.get("contracts") or {}).get(normalized) or {}).get("contract_id")
     contract = await _resolve_market_contract(session, normalized, cache)
     if not contract:
         return normalized, None, "contract_not_found"
     now = datetime.datetime.now(datetime.timezone.utc)
     fetched_at = now.isoformat()
+    old_contract = (existing or {}).get("contract") or {}
+    if existing and (str(old_contract.get("conId") or prior_contract_id) != str(contract["contract_id"])
+                     or (old_contract.get("currency") and contract.get("currency")
+                         and old_contract["currency"] != contract["currency"])):
+        existing = None
     history_needed, full_refresh, session_key = _history_refresh_plan(
         normalized, existing, now
     )
@@ -1372,12 +1378,11 @@ async def _fetch_market_instrument(
     else:
         incoming_bars = []
     if history_needed and incoming_bars:
-        bars = (
-            incoming_bars[-HISTORY_MAX_BARS:]
-            if full_refresh
-            else _merge_price_bars(existing_bars, incoming_bars)
-        )
-        history_updated = True
+        bars = _merge_price_bars(existing_bars, incoming_bars)
+        history_updated = bool(bars and _bar_session_date(bars[-1]) ==
+                               max(_bar_session_date(b) for b in incoming_bars))
+        if not history_updated:
+            history_error = "older_history"
     else:
         bars = existing_bars
     if not bars:
@@ -1445,6 +1450,7 @@ async def _fetch_market_instrument(
         "ibkr_data_only": normalized in {"TVBETETF", "TVBETETF.RO"},
         "contract": {
             "conId": contract["contract_id"],
+            "currency": contract.get("currency"),
             "exchange": contract.get("exchange"),
             "local_symbol": contract.get("symbol"),
             "long_name": contract.get("description") or contract.get("issuer"),
@@ -2416,9 +2422,7 @@ async def build_account_snapshot(*, interactive: bool = False, defer_link=False)
         previous = ibkr_flex_history.load_existing_snapshot()
     except Exception:
         previous = {}
-    if not nav_history:
-        nav_history = list(previous.get("nav_history", []))[-366:]
-    cash_history = list(previous.get("cash_history", []))[-366:]
+    cash_history = []  # Dated history is merged by account at persistence.
     cash_by_currency = {
         str(item.get("currency", "")).upper(): _number(
             item.get("cash_balance")

@@ -1,5 +1,6 @@
 """Private monthly results and order risk. No persistence or broker calls."""
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from bvb_cache import trading_day as bvb_trading_day
 from swing_model import _US_CLOSED
@@ -36,6 +37,8 @@ def _tradeville_results(account, first, today, *, historical=False):
 
 def _historic_period(periods, first, end):
     """Rebase daily cumulative IBKR returns to the prior month-end NAV."""
+    best = {}
+    latest = first - timedelta(days=1)
     for key in ("1Y", "YTD"):
         period = periods.get(key) or {}
         if period.get("frequency") != "D":
@@ -58,10 +61,13 @@ def _historic_period(periods, first, end):
         returns = [num(cps[i]) for i in indices]
         if None in returns:
             continue
-        return dict(frequency="D", start_date=days[base], start_nav=nav[base],
+        if dates[indices[-1]] <= latest:
+            continue
+        latest = dates[indices[-1]]
+        best = dict(frequency="D", start_date=days[base], start_nav=nav[base],
                     dates=[days[i] for i in indices], nav=[nav[i] for i in indices],
                     cps=[(1 + r) / (1 + initial) - 1 for r in returns])
-    return {}
+    return best
 
 
 def _ibkr_results(account, performance, first, today, *, historical=False):
@@ -77,6 +83,11 @@ def _ibkr_results(account, performance, first, today, *, historical=False):
     record = records.get(str(account.get("account_id", ""))) or {}
     periods = record.get("periods") or {}
     period = _historic_period(periods, first, today) if historical else periods.get("MTD") or {}
+    if historical:
+        cached = record.get("closed_month") or {}
+        last = _broker_history_date((period.get("dates") or [None])[-1])
+        if last and last < _last_session(today, "ibkr") and cached.get("end") == today.isoformat():
+            period = cached["period"]
     if (performance.get("portfolio_measure") != "TWR" or record.get("base_currency") != "EUR"
             or period.get("frequency") != "D"):
         return results, "lipsește raportul lunar IBKR în EUR"
@@ -101,6 +112,51 @@ def _ibkr_results(account, performance, first, today, *, historical=False):
         results.setdefault(day, (nav - base, "PortfolioAnalyst"))
         previous = day
     return results, ""
+
+
+def preserve_ibkr_close(payload, previous):
+    """Keep a reconciled month separately from live broker series after a rollback."""
+    current = payload.get("account_performance") or {}
+    prior = previous.get("account_performance") or {}
+    if not current or not prior:
+        return
+    try:
+        def local_day(data):
+            stamp = datetime.fromisoformat(data["fetched_at"].replace("Z", "+00:00"))
+            return stamp.astimezone(ZoneInfo("Europe/Bucharest")).date()
+
+        end = local_day(payload).replace(day=1) - timedelta(days=1)
+        if local_day(previous) <= end:
+            return  # An intraday observation on the last day is not a close.
+    except (KeyError, ValueError, AttributeError, TypeError):
+        return
+    first = end.replace(day=1)
+    closing = _last_session(end, "ibkr")
+    for account in payload.get("accounts") or []:
+        key = text(account.get("account_id"))
+        if not key or account.get("base_currency") != "EUR":
+            continue
+        try:
+            record = current["accounts"][key]
+            older = prior["accounts"][key]
+            # Validate both series without borrowing Flex data from another snapshot.
+            identity = {"account_id": key}
+            live, error = _ibkr_results(identity, current, first, end, historical=True)
+            if error or not live or max(live) >= closing:
+                continue
+            saved, error = _ibkr_results(identity, prior, first, end, historical=True)
+            if error or not saved or max(saved) < closing:
+                continue
+            if any(day not in saved or abs(saved[day][0] - value) > 0.02
+                   for day, (value, _) in live.items()):
+                continue
+            # Rebase the entire period together. Never splice cumulative returns.
+            source = _historic_period(older["periods"], first, end)
+            if _broker_history_date(source["dates"][-1]) < closing:
+                source = older["closed_month"]["period"]
+            record["closed_month"] = {"end": end.isoformat(), "period": source}
+        except (KeyError, AttributeError, TypeError, ValueError, ArithmeticError):
+            continue
 
 
 def monthly_result(liquidity, data, today, *, warnings=None, historical=False, daily=None, breakdown=None):

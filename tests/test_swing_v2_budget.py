@@ -391,3 +391,51 @@ def test_pnl_account_tooltips_per_month(monkeypatch):
     assert not manual.select_one("[data-month-panel]:not([hidden]) .pnl-trigger")
     assert manual.select_one("[data-month-panel][hidden] .pnl-trigger")
     assert "pnl-trigger" not in dash.monthly_pnl_card({}, None, TODAY)
+
+
+def test_persist_shorter_ibkr_history_recovers_close_then_accepts_revision(tmp_path):
+    import ibkr_web_api
+
+    def save(data):
+        return ibkr_web_api.persist_account_snapshot(
+            data, tmp_path / "account.json", tmp_path / "enc.json",
+            tmp_path / "risk.json", password="synthetic")
+
+    full = closed_month_data()
+    save(full)
+    short = deepcopy(full)
+    period = short["account_performance"]["accounts"]["A"]["periods"]["1Y"]
+    for field in ("dates", "nav", "cps"):
+        period[field] = period[field][:2]
+    short["accounts"][0]["summary"]["NetLiquidation"] = 5555
+    assert "N/D" in monthly_panels(short)[1]
+    for _ in range(2):
+        recovered = save(deepcopy(short))
+        assert monthly_panels(recovered)[1] == "25,00 € Lună încheiată · 11.2026"
+        assert recovered["accounts"] == short["accounts"]
+        assert recovered["account_performance"]["accounts"]["A"]["periods"]["1Y"] == period
+    revised = full["account_performance"]["accounts"]["A"]["periods"]["1Y"]
+    revised["nav"][2], revised["cps"][2] = 1230, .23
+    assert monthly_panels(save(full))[1] == "35,00 € Lună încheiată · 11.2026"
+
+
+@pytest.mark.parametrize("case", ["other_account", "changed", "intraday", "transfer"])
+def test_ibkr_close_does_not_mask_conflicts(case):
+    from swing_v2_budget import preserve_ibkr_close
+
+    full = closed_month_data()
+    short = deepcopy(full)
+    period = short["account_performance"]["accounts"]["A"]["periods"]["1Y"]
+    for field in ("dates", "nav", "cps"):
+        period[field] = period[field][:2]
+    if case == "other_account":
+        records = full["account_performance"]["accounts"]
+        records["B"] = records.pop("A")
+    elif case == "intraday":
+        full["fetched_at"] = "2026-11-30T12:00:00+00:00"
+    else:
+        period["nav"][1] += 10
+        if case == "changed":
+            period["cps"][1] = .22
+    preserve_ibkr_close(short, full)
+    assert "N/D" in monthly_panels(short)[1]

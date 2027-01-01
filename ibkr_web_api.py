@@ -289,15 +289,24 @@ def persist_account_snapshot(
     password=None,
 ):
     """Persist an already validated snapshot for the existing dashboard."""
-    with open(output_file, 'w', encoding='utf-8') as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=2)
-
     account_password = (
         password
         or os.environ.get('TWS_ACCOUNT_PASSWORD', '')
         or os.environ.get('PORTFOLIO_ORDER_CACHE_PASSWORD', '')
         or os.environ.get('PORTFOLIO_PASSWORD', '')
     )
+    from ibkr_flex_history import load_existing_snapshot
+    from history_guard import broker_history
+
+    previous = load_existing_snapshot(output_file, encrypted_output, account_password)
+    broker_history(payload, previous)
+    if payload.get("account_performance"):
+        from swing_v2_budget import preserve_ibkr_close
+        preserve_ibkr_close(payload, previous)
+
+    with open(output_file, 'w', encoding='utf-8') as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+
     if account_password:
         import market_security
         encrypted = market_security.encrypt_for_js(

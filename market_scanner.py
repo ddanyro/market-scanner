@@ -60,6 +60,7 @@ import swing_v2
 import swing_v2_dashboard
 import etf_rankings
 import etf_history
+import history_guard
 import company_valuation
 import bvb_valuation
 import bvb_cache
@@ -5370,6 +5371,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
             'RS_vs_SPX': round(rs_vs_spx, 2) if rs_vs_spx is not None else None,
             'Sparkline': sparkline_data,
             'Chart_History': chart_history,
+            'Chart_EUR_Per_Native': rate,
             'Chart_Dates': chart_dates,
             'Chart_OHLC': chart_ohlc,
             'Daily_Change': round(daily_change, 4),
@@ -6429,66 +6431,7 @@ def _preserve_portfolio_chart_history(previous_items, updated_items):
             merged_items.append(item)
             continue
 
-        old_history = list(previous.get('Chart_History') or [])
-        new_history = list(item.get('Chart_History') or [])
-        old_dates = list(previous.get('Chart_Dates') or [])
-        new_dates = list(item.get('Chart_Dates') or [])
-        can_merge_by_date = (
-            old_history and new_history
-            and len(old_history) == len(old_dates)
-            and len(new_history) == len(new_dates)
-            and all(str(value).strip() for value in old_dates + new_dates)
-        )
-
-        if can_merge_by_date:
-            history_by_date = {}
-            ordered_dates = []
-            for date, value in zip(old_dates, old_history):
-                key = str(date)
-                if key not in history_by_date:
-                    ordered_dates.append(key)
-                history_by_date[key] = value
-            for date, value in zip(new_dates, new_history):
-                key = str(date)
-                if key not in history_by_date:
-                    ordered_dates.append(key)
-                history_by_date[key] = value
-            if len(ordered_dates) > len(new_history):
-                item['Chart_Dates'] = ordered_dates
-                item['Chart_History'] = [
-                    history_by_date[date] for date in ordered_dates
-                ]
-
-                old_ohlc = list(previous.get('Chart_OHLC') or [])
-                new_ohlc = list(item.get('Chart_OHLC') or [])
-                if (
-                    len(old_ohlc) == len(old_dates)
-                    and len(new_ohlc) == len(new_dates)
-                ):
-                    ohlc_by_date = {
-                        str(date): value
-                        for date, value in zip(old_dates, old_ohlc)
-                    }
-                    ohlc_by_date.update({
-                        str(date): value
-                        for date, value in zip(new_dates, new_ohlc)
-                    })
-                    item['Chart_OHLC'] = [
-                        ohlc_by_date.get(date) for date in ordered_dates
-                    ]
-        elif (
-            len(old_history) > len(new_history)
-            and len(old_history) == len(old_dates)
-        ):
-            # Nu perpetuăm un snapshot corupt (de exemplu 263 prețuri și
-            # 262 date). În acest caz seria proaspătă este mai sigură decât
-            # istoricul mai lung, dar imposibil de aliniat cronologic.
-            item['Chart_History'] = old_history
-            item['Chart_Dates'] = old_dates
-            old_ohlc = list(previous.get('Chart_OHLC') or [])
-            if old_ohlc:
-                item['Chart_OHLC'] = old_ohlc
-
+        history_guard.merge_chart(previous, item, 260 if symbol in {'TVBETETF', 'TVBETETF.RO'} else 90)
         merged_items.append(item)
     return merged_items
 
@@ -10831,6 +10774,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
         portfolio_detail_data[position_key(row)] = {
             "kind": "portfolio",
             "valuation": valuation_panel.detail(symbol, row),
+            "historicalMetrics": history_guard.metric_note(row),
             "riskCalculator": _risk_calculator_defaults(
                 row, native_detail, dashboard_rates, portfolio=True, stops=active_stops
             ),
@@ -11132,6 +11076,11 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             </div>
     """
     
+    for name, prior in (full_state.get('market_history_archive') or {}).items():
+        if name not in market_indicators and name in indicator_order:
+            note = f"{name} · ultima valoare disponibilă {prior.get('value')} din {prior.get('data_as_of')}"
+            html_head += f'<p class="note">{html.escape(note)} · exclusă din evaluarea curentă</p>'
+
     # Add Historical Returns Card
     if 'Historical_Returns' in market_indicators and market_indicators['Historical_Returns']:
         hist_returns = market_indicators['Historical_Returns']
@@ -12392,6 +12341,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             watchlist_detail_data[ticker] = {
                 'kind': 'watchlist',
                 'valuation': valuation_panel.detail(ticker, row),
+                'historicalMetrics': history_guard.metric_note(row),
                 'riskCalculator': _risk_calculator_defaults(row, native_detail, dashboard_rates),
                 'name': row.get('Company_Name', ticker),
                 'ticker': ticker,
@@ -12675,6 +12625,12 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     const item = data[key];
                     const period = item?.period ? ' · perioada încheiată la '
                         + escapeIndicatorText(item.period.split('-').reverse().join('.')) : '';
+                    if (item?.cached_day) {
+                        const cachedValue = item.status === 'loss' ? lossLabels[key] : format(item.value);
+                        return '<div><strong>' + label + '</strong><b>' + cachedValue
+                            + '</b><small>BVB · istoric din ' + escapeIndicatorText(item.cached_day)
+                            + '</small><small>Fără clasificare</small></div>';
+                    }
                     if (Number.isFinite(item?.conflict)) {
                         const current = item.status === 'loss' ? 'Pierdere' : format(item.value);
                         return '<div><strong>' + label + '</strong><b class="valuation-loss">'
@@ -12818,6 +12774,7 @@ h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px)}.ticker{color:#7760f9;font-weig
 ${renderTechnicalEvents(detail.technicalEvents)}
 </section>
 ${renderCompanyValuation(detail)}
+${detail.historicalMetrics ? '<p class="note">Valori istorice, excluse din evaluarea curentă · ' + escapeIndicatorText(detail.historicalMetrics) + '</p>' : ''}
 ${detail.riskCalculator ? '<section class="panel" id="risk-calculator" aria-label="Calculator de risc"></section>' : ''}
 ${renderEnhancedDetail(detail.enhanced)}
 <section class="panel"><div class="toolbar"><strong id="chartTitle">Grafic zilnic${detail.currency?' · '+escapeIndicatorText(detail.currency):''}</strong><div class="buttons"><button class="range" data-count="22">1L</button><button class="range active" data-count="66">3L</button><button class="range" data-count="9999">Tot</button></div></div>
@@ -13306,7 +13263,11 @@ def _save_portfolio_results(state, portfolio_results, expected):
     )
     coverage = Coverage()
     for item in state['portfolio']:
-        remember_analysts(item, previous.get(position_key(item)))
+        prior = previous.get(position_key(item))
+        if not history_guard.same_instrument(item, prior):
+            prior = None
+        history_guard.remember_metrics(item, prior)
+        remember_analysts(item, prior)
         print(f"  {item['Symbol']} | {coverage.record(item)}")
     for _ in range(expected - len(portfolio_results)):
         coverage.record(None)
@@ -13546,7 +13507,7 @@ def update_watchlist_data(
     pending_delistings = watchlist_delistings.pending_symbols()
 
     def refresh_status(ticker, cached_data):
-        if ticker in pending_delistings:
+        if ticker in pending_delistings or (cached_data or {}).get('Data_Refresh_Status') == 'stale_cache':
             return False, False
         missing_fields = False
         if cached_data:
@@ -13627,8 +13588,15 @@ def update_watchlist_data(
             # Process ticker
             scanned.add(ticker)
             data = _scan_ticker(state, ticker, vix_val, rates)
+            if data and history_guard.same_instrument(data, cached_data):
+                if history_guard.quote_day(data) < history_guard.quote_day(cached_data):
+                    print(f"  {ticker} · cotație mai veche, păstrăm {history_guard.quote_day(cached_data)}")
+                    data = None
+                else:
+                    history_guard.merge_chart(cached_data, data, 90)
+                    history_guard.remember_metrics(data, cached_data)
             if data:
-                remember_analysts(data, cached_data)
+                remember_analysts(data, cached_data if history_guard.same_instrument(data, cached_data) else None)
                 data['_cached_at'] = time.time()
                 watchlist_results.append(data)
                 updated_count += 1
@@ -13813,7 +13781,7 @@ def main():
 
     if args.mode not in {'html-only', 'ro', 'portfolio'}:
         print("=== Actualizare Date Globale ===")
-        market_indicators = get_market_indicators()
+        market_indicators = history_guard.market_history(state, get_market_indicators())
         state['market_indicators'] = market_indicators
         
         # Aceeași valoare VIX alimentează tabelul, scoringul și regulile de risc.

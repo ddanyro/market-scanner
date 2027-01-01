@@ -74,6 +74,15 @@ def refresh(state, today, *, now=None):
                 if tab in fresh:  # GET still needed for the AeRO form.
                     continue
                 records = parse(page, tab)
+                previous = tables.get(tab) or {}
+                for symbol, old in previous.get('records', {}).items():
+                    fresh_item = records.get(symbol)
+                    if fresh_item and (old['isin'] != fresh_item['isin']
+                                       or old['period'] <= fresh_item['period']):
+                        continue
+                    observed = old.get('cached_day', previous.get('day', ''))
+                    if str(today - timedelta(days=7)) <= observed <= str(today):
+                        records[symbol] = dict(old, cached_day=observed)
                 tables[tab] = dict(day=str(today), records=records, checked_at=stamp)
                 print(f'[BVB] {label} · {len(records)} valori PER preluate')
             except (requests.RequestException, ValueError) as error:
@@ -90,6 +99,8 @@ def available(state, today):
         if not str(today - timedelta(days=7)) <= table['day'] <= str(today):
             continue
         for symbol, item in table['records'].items():
+            if item.get('cached_day', table['day']) < str(today - timedelta(days=7)):
+                continue
             if universe.get(symbol) and universe[symbol] != item['isin']:
                 continue
             if not str(today - timedelta(days=548)) <= item['period'] <= str(today):

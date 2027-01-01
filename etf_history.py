@@ -288,6 +288,9 @@ def tradeville_histories(listings, today, cache, *, live):
                 continue
             if symbol in result and result[symbol]["bars"][-1]["date"] > bars[-1]["date"]:
                 continue
+            if symbol in result:
+                from history_guard import merge_bars
+                bars = merge_bars(result[symbol]["bars"], bars, 300)
             result[symbol] = {"bars": bars}
             after_close = _tradeville_session_closed(identity["code"].split(".")[0], today)
             closed = bars if after_close else [b for b in bars if b["date"] < str(today)]

@@ -913,11 +913,31 @@ def persist_snapshot(
     return status
 
 
+def _daily_graph(graph):
+    """Compare raw RON observations before FX and backward transfer adjustments."""
+    points, reconstructed = _tradeville_graph_points(graph)
+    daily = {}
+    for point in points:
+        raw = point.get("data")
+        try:
+            day = (datetime.fromtimestamp(raw, tz=timezone.utc).date()
+                   if isinstance(raw, (int, float)) else date.fromisoformat(str(raw)[:10]))
+        except (ValueError, TypeError, OverflowError, OSError):
+            continue
+        if _number(point.get("eval")) is None:
+            continue
+        row = dict(point, data=day.isoformat())
+        if reconstructed and day in daily:
+            row["aport"] = (daily[day].get("aport") or 0) + (row.get("aport") or 0)
+        daily[day] = row
+    return daily
+
+
 def _reuse_previous_graph(
     snapshot: dict[str, Any], password: str | None,
     path: Path | None = None,
 ) -> dict[str, Any]:
-    """Reuse only historical graphs when the optional endpoint times out."""
+    """Keep history per person, without carrying orders or balances forward."""
     if not password or not isinstance(snapshot, dict):
         return snapshot
     target = Path(path or RAW_ENCRYPTED_PATH)
@@ -933,18 +953,37 @@ def _reuse_previous_graph(
     }
     result = copy.deepcopy(snapshot)
     for account in result.get("accounts", []):
-        if not isinstance(account, dict) or account.get("portfolio_graph"):
+        if not isinstance(account, dict):
             continue
         person_id = _text((account.get("person") or {}).get("id"))
+        if not person_id:
+            continue
         old_account = previous_accounts.get(person_id) or {}
         old_graph = old_account.get("portfolio_graph")
         if not isinstance(old_graph, list) or not old_graph:
             continue
         request = dict(account.get("portfolio_graph_request") or {})
+        prior = _daily_graph(old_graph)
+        if not prior:
+            continue
+        current = _daily_graph(account.get("portfolio_graph"))
+        if current and max(current) >= max(prior):
+            # Never splice event streams. Reconcile daily values, then reapply
+            # contributions and the current EUR rate in _account_history.
+            missing = prior.keys() - current.keys()
+            if missing:
+                combined = {**prior, **current}
+                account["portfolio_graph"] = [combined[d] for d in sorted(combined)]
+                request["retained_days"] = len(missing)
+                account["portfolio_graph_request"] = request
+            continue
+        if current:
+            request["error"] = "graph_older_than_cache"
+        original = old_account.get("portfolio_graph_request") or {}
         request.update({
             "fallback_last_good": True,
             "fallback_reason": request.get("error") or "graph_unavailable",
-            "fallback_snapshot_at": previous.get("fetched_at"),
+            "fallback_snapshot_at": original.get("fallback_snapshot_at") or previous.get("fetched_at"),
         })
         account["portfolio_graph"] = copy.deepcopy(old_graph)
         account["portfolio_graph_request"] = request

@@ -90,7 +90,7 @@ class Comparisons:
                 continue
             for key in ('pe', 'forwardPE'):
                 item = data.get(key, {})
-                if item.get('conflict'):
+                if item.get('conflict') or item.get('stale'):
                     continue
                 value = positive_number(item.get('value'))
                 if value:
@@ -114,11 +114,15 @@ class Comparisons:
             result['sector'] = sector.strip()
         official = self.bvb.get(symbol)
         current = result.get('pe', {})
+        if official and official.get('cached_day') and current:
+            return result
         if official and current:
             if (official['pe'] < 0) != (current.get('status') == 'loss'):
                 result['pe'] = dict(current, conflict=official['pe'], period=official['period'])
         elif official:
             item = dict(source='BVB', period=official['period'])
+            if official.get('cached_day'):
+                item.update(stale=True, cached_day=official['cached_day'])
             if official['pe'] < 0:
                 item['status'] = 'loss'
                 result['peg'] = dict(item)
@@ -138,7 +142,7 @@ class Comparisons:
         sector = data.get('sector')
         for key in ('pe', 'forwardPE', 'peg'):
             item = data.get(key, {})
-            if item and row.get('Data_Refresh_Status') == 'stale_cache':
+            if item and (item.get('stale') or row.get('Data_Refresh_Status') == 'stale_cache'):
                 result[key] = dict(item, stale=True)
                 continue
             value = positive_number(item.get('value'))

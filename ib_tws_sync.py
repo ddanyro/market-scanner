@@ -439,6 +439,13 @@ def fetch_research_instruments(
             if not serialized_bars:
                 raise ValueError('Istoricul OHLCV IBKR este gol')
 
+            prior = (cached or {}).get('contract') or {}
+            if prior.get('con_id') and prior['con_id'] == getattr(contract, 'conId', None):
+                from history_guard import merge_bars
+                merged = merge_bars(cached.get('bars') or [], serialized_bars, 366)
+                if merged and merged[-1]['date'] > serialized_bars[-1]['date']:
+                    raise ValueError('Istoric TWS mai vechi decât cel salvat')
+                serialized_bars = merged
             latest_bar = serialized_bars[-1]
             # Ultima închidere IBKR este disponibilă fără abonamentul separat
             # necesar snapshoturilor live/delayed și nu blochează sincronizarea.
@@ -896,6 +903,9 @@ def fetch_active_orders(
                 previous_account_payload = (
                     ibkr_flex_history.load_existing_snapshot()
                 )
+                from history_guard import accounts_match
+                if not accounts_match(accounts, previous_account_payload.get('accounts') or []):
+                    previous_account_payload = {}
                 for account in accounts:
                     account.update(ibkr_flex_history.monthly_report(previous_account_payload, account['account_id']))
             except Exception:
@@ -905,6 +915,7 @@ def fetch_active_orders(
                 'fetched_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 'source': 'TWS / IBKR API',
                 'accounts': accounts,
+                'trade_journal': previous_account_payload.get('trade_journal') or [],
                 'account_performance': previous_account_payload.get('account_performance') or {},
                 'nav_history': list(
                     previous_account_payload.get('nav_history', [])

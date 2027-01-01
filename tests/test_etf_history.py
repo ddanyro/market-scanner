@@ -123,6 +123,11 @@ def test_tradeville_ohlcv_cache_and_github(monkeypatch):
     assert result["W1TB.DE"]["bars"][-1]["date"] == "2026-12-30"
     assert set(cache) == {"W1TB.DE"}
     assert set(cache["W1TB.DE"]) == {"identity", "checked", "after_close", "bars"}
+    # A shorter response must not delete earlier sessions from the same listing.
+    cache["W1TB.DE"]["checked"] = str(today - timedelta(days=1))
+    job.return_value["charts"][1]["csv"] = "\n".join([data.splitlines()[0], *data.splitlines()[11:]])
+    repeated = history.tradeville_histories(listings, today, cache, live=True)
+    assert repeated["W1TB.DE"]["bars"] == result["W1TB.DE"]["bars"]
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     cache = json.loads(json.dumps(cache))
     hit = history.tradeville_histories(listings, today, cache, live=True)
@@ -130,7 +135,7 @@ def test_tradeville_ohlcv_cache_and_github(monkeypatch):
     assert not history.tradeville_histories(listings, today+timedelta(days=5), cache, live=True)
     for change in [dict(currency="USD"), dict(isin="OTHER"), dict(tradeville_code="IT.W1TB")]:
         assert not history.tradeville_histories({"W1TB.DE":dict(info, **change)}, today, cache, live=True)
-    job.assert_called_once()
+    assert job.call_count == 2
 
 
 def test_exact_tradeville_before_alternative(monkeypatch):

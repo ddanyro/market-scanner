@@ -394,6 +394,19 @@ def fetch_history(
             max_age_days=max_age_days,
             min_observations=min_observations,
         )
+        if cache_path:
+            try:
+                previous, _ = _cached_history(
+                    cache_path, bvb_symbol, now=now, max_age_days=max_age_days,
+                    min_observations=min_observations,
+                )
+            except TradevilleDataError:
+                previous = None
+            if previous is not None and not previous.empty:
+                if previous.index[-1] > frame.index[-1]:
+                    raise TradevilleDataError("Istoric mai vechi decât cache-ul Tradeville")
+                frame = pd.concat([previous, frame])
+                frame = frame[~frame.index.duplicated(keep="last")].sort_index()
         _save_cache_entry(cache_path, bvb_symbol, frame, fetched_at)
     except (
         requests.RequestException,

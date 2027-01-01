@@ -235,6 +235,9 @@ def build_flex_account_snapshot(root, existing=None, observed_at=None):
         return None
 
     existing = dict(existing or {})
+    old_ids = {a.get('account_id') for a in existing.get('accounts', [])}
+    if old_ids != {item['account_id'] for item in extracted} or not all(old_ids):
+        existing = {}
     accounts = []
     nav_points = list(existing.get('nav_history', []))
     cash_points = list(existing.get('cash_history', []))
