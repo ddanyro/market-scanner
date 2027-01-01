@@ -3390,9 +3390,6 @@ def _select_bvb_research_symbols(
         watchlist_symbols,
         priority_symbols=priority_symbols,
     )
-    print(f"[BVB] Cercetare · {len(symbols) - len(due)} din cache, "
-          f"{len(due)} de verificat, loturi de maximum {BVB_DEEP_SCAN_BATCH}. "
-          f"Prioritari {len(priority_symbols)} (1h), restul 5h.")
     return due
 
 
@@ -3628,7 +3625,10 @@ def ensure_buy_research_candidates(
     completed_by_market = {}
     for market in markets_to_research:
         print(f"  -> Cercetare BUY pentru {market}...")
-        symbols = list(dict.fromkeys(s for s in research_universes[market] if s not in removed_listings))
+        universe = dict.fromkeys(s.strip().upper() for s in research_universes[market] if s.strip())
+        symbols = [s for s in universe if s not in removed_listings]
+        eligible_symbols = set(symbols)
+        eligible = len(eligible_symbols)
         reused = set()
         for symbol in symbols:
             row = watchlist_by_symbol.get(symbol)
@@ -3694,7 +3694,14 @@ def ensure_buy_research_candidates(
         batch_size = BVB_DEEP_SCAN_BATCH if market == 'România / BVB' else US_DEEP_SCAN_BATCH
         attempted_by_market[market] = len(symbols)
         completed_by_market[market] = 0
-        print(f"  -> {market}: {len(reused.difference(symbols))} analize din watchlist, {len(symbols)} de actualizat.")
+        # Priority candidates can require a refresh even after copying a watchlist row.
+        cached = eligible_symbols.difference(symbols)
+        from_watchlist = len(cached & reused)
+        from_research = len(cached - reused)
+        print(f"  -> {market} · simboluri distincte: {len(universe)} | "
+              f"excluse: {len(universe) - eligible} | eligibile: {eligible}.")
+        print(f"     {from_watchlist} din watchlist + {from_research} din cache-ul cercetării "
+              f"+ {len(symbols)} de actualizat = {eligible} eligibile.")
         for offset in range(0, len(symbols), batch_size):
             batch = symbols[offset:offset + batch_size]
             progress = f"{offset + 1}–{offset + len(batch)}/{len(symbols)}"
@@ -3714,6 +3721,10 @@ def ensure_buy_research_candidates(
                     data['BVB_Metadata'] = bvb_metadata[symbol]
                 by_symbol[symbol.upper()] = data
                 completed_by_market[market] += 1
+        updated = completed_by_market[market]
+        covered = from_watchlist + from_research + updated
+        print(f"  -> {market} · analize reutilizate sau actualizate: {covered}/{eligible} "
+              f"(actualizări reușite: {updated}, nereușite: {len(symbols) - updated}).")
     state['external_buy_research'] = _enrich_ibkr_candidate_context(
         list(by_symbol.values())
     )

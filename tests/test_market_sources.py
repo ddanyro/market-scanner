@@ -141,7 +141,7 @@ def test_bvb_ready_never_requests_ibkr_or_yahoo(monkeypatch):
 
 
 @pytest.mark.parametrize('market,size,suffix', [('SUA', 70, ''), ('România / BVB', 50, '.RO')])
-def test_research_all_batches_and_reuse(monkeypatch, tmp_path, market, size, suffix):
+def test_research_all_batches_and_reuse(monkeypatch, tmp_path, market, size, suffix, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv('GITHUB_ACTIONS', 'true')
     symbols = [f'X{i}{suffix}' for i in range(2 * size + 2)]
@@ -164,8 +164,12 @@ def test_research_all_batches_and_reuse(monkeypatch, tmp_path, market, size, suf
     monkeypatch.setattr(scanner, '_scan_ticker', scan)
     row = dict(Ticker=symbols[0], Price=10, Chart_Dates=[day], _cached_at=now.timestamp()-36000)
     state = {'watchlist': [row]}
-    for _ in range(2):
+    for due in (len(symbols) - 1, 0):
         scanner.ensure_buy_research_candidates(state, {}, 15, True, {market})
+        log = capsys.readouterr().out
+        assert (f"1 din watchlist + {len(symbols)-1-due} din cache-ul cercetării "
+                f"+ {due} de actualizat = {len(symbols)} eligibile.") in log
+        assert f"{len(symbols)}/{len(symbols)} (actualizări reușite: {due}, nereușite: 0)" in log
     assert [len(batch) for batch in batches] == [size, size, 1]
     assert len(calls) == len(set(calls)) == len(symbols)-1
     assert symbols[0] not in calls
@@ -227,3 +231,18 @@ def test_only_confirmed_empty_tradeville_replies_are_cacheable():
         with pytest.raises(tv.TradevilleDataError) as exc:
             tv.parse_chart_payload(payload)
         assert not isinstance(exc.value, tv.TradevilleNoHistory)
+
+
+def test_research_log_excludes_duplicates_blocked_and_failed(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(scanner, 'load_complete_us_equity_universe',
+                        lambda: ['COP', 'COP', 'OLD', 'BAD', 'OK'])
+    monkeypatch.setattr(scanner.watchlist_delistings, 'blocked', lambda: {'OLD'})
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', Mock())
+    monkeypatch.setattr(scanner, '_scan_ticker',
+                        lambda state, s, *args: None if s == 'BAD' else dict(Ticker=s))
+    scanner.ensure_buy_research_candidates({}, {}, 15, True, {'SUA'})
+    log = capsys.readouterr().out
+    assert 'simboluri distincte: 4 | excluse: 1 | eligibile: 3' in log
+    assert '2/3 (actualizări reușite: 2, nereușite: 1)' in log
