@@ -815,6 +815,41 @@ def _list_tools(cards, counts, groups, retail=False):
     )
 
 
+def _tradeville_sheet(info, row):
+    code = info.get("tradeville_code") or ""
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]*", code):
+        return ""
+    links = [(f"https://portal.tradeville.ro/portal/app/symbol/{code}", f"Tradeville · {code}")]
+    for key, label in (("issuer_url", "Pagina fondului"), ("kid_url", "Document informativ")):
+        url = etf_rankings.document_url(info.get(key))
+        if url:
+            links.append((url, label))
+    html = "<p>" + " · ".join(
+        f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{label} ↗</a>'
+        for url, label in links) + "</p>"
+    day = info.get("sheet_day")
+    price = positive_number(info.get("sheet_price"))
+    if not day or not price:
+        return html
+    change = info.get("sheet_change")
+    html += (f'<p><b>Preț pe etf-uri.ro · {text(str(info["sheet_price"]).replace(".", ","))}</b>'
+             f' · {text(day)}' + (' · din cache' if info.get("cached") else '')
+             + (f' · variație zilnică {text(change.replace(".", ","))}' if change else '')
+             + f' · monedă de referință {text(info.get("currency"))}</p>')
+    features = row.get("Swing_V2") or {}
+    stats = features.get("etf_history") or {}
+    if (not stats.get("alternative") and row.get("Currency") == info.get("currency")
+            and row.get("History_Ticker") == info.get("symbol")):
+        close = next((bar.get("close") for bar in stats.get("candles", []) if bar.get("date") == day), None)
+        if features.get("session") == day:
+            close = features.get("price") or close
+        if positive_number(close):
+            diff = 100 * (price / float(close) - 1)
+            delta = f"{diff:+.2f}".replace(".", ",")
+            html += f'<p>Diferență față de închiderea din analiză pe aceeași dată · {delta}%</p>'
+    return html
+
+
 def _retail_info(item, info, url, row):
     symbol = text(info.get("symbol") or item["ticker"])
     currency = text(info.get("currency"))
@@ -823,6 +858,7 @@ def _retail_info(item, info, url, row):
              for key, label in etf_rankings.PERIODS.items() if (rank := item["ranks"].get(key))]
     details = (f'<p><a href="{escape(url)}" target="_blank" rel="noopener noreferrer">Fișa pe etf-uri.ro ↗</a>'
                f' · {text(info.get("sector"))} · ISIN {text(info.get("isin"))}</p>' + _metrics(ranks))
+    details += _tradeville_sheet(info, row)
     stats = (row.get("Swing_V2") or {}).get("etf_history") or {}
     alternate = stats.get("alternative")
     note = ""
@@ -908,7 +944,7 @@ def retail_panel(state, today, evaluate):
     return f"""<section class="swing-v2 v2-etfs" aria-label="ETF-uri retail">
     <div class="v2-top"><div><h3>ETF-uri și ETP-uri · Swing V2</h3><span class="v2-tag">Simulare</span></div></div>
     <p>Top 10 pe perioadă de pe etf-uri.ro · {len(cards)} instrumente distincte.
-    Deschide un rând pentru clasamente și randamente.</p>
+    Deschide un rând pentru clasamente, documente și linkul Tradeville. Prețul din fișă este informativ și nu intră în calculul semnalelor.</p>
     <p class="v2-help">{' &nbsp; | &nbsp; '.join(dates)}</p>
     <p data-context="Internațional" class="v2-help">Pentru listările internaționale, piața SUA este un reper aproximativ.</p>
     <p data-context="BVB" class="v2-help">Pentru listările BVB folosim contextul pieței românești.</p>

@@ -90,7 +90,6 @@ def test_period_fallback_and_expiry():
     def partial(path):
         if path.endswith("4w"):
             raise requests.Timeout()
-        assert not path.startswith("/etf/")
         return read(path)
 
     etf.refresh(state, DAY + timedelta(days=1), lambda s: {}, partial)
@@ -212,3 +211,45 @@ def test_euro_etf_watchlist_price(monkeypatch, symbol):
     row = scanner.process_watchlist_ticker(symbol, 18, {"USD": 0.9, "EUR": 1})
     assert row["Currency"] == "EUR"
     assert row["Price"] == row["Price_Native"] == 50
+
+
+def test_public_tradeville_sheet_daily_refresh_and_cache():
+    calls = []
+
+    def reader(path):
+        if not path.startswith('/etf/'):
+            return read(path)
+        calls.append(path)
+        if len(calls) > 10:
+            raise requests.Timeout()
+        ticker = "F" + path.split("-")[-1]
+        return page(str(detail("DE." + ticker)) + f"""
+            <p>Simbol: <b>{ticker}</b> | Ultimul update: <b>18/12/2026</b></p>
+            <p class="etf-table__label">PREȚ PIAȚĂ</p><p>101,00</p>
+            <p class="etf-table__label">VARIAȚIE ZILNICĂ</p><p>1.25%</p>
+            <a href="https://example.org/doc">KIID</a>
+            <a href="javascript:alert(1)">Pagina oficială</a>""")
+
+    state = {}
+    for day in (DAY, DAY, DAY + timedelta(days=1)):
+        etf.refresh(state, day, lambda symbol: {}, reader)
+    assert len(calls) == 20
+    info = state[etf.KEY]["listings"]["/etf/Fund-0"]
+    assert info["cached"] and info["sheet_day"] == str(DAY)
+    assert "issuer_url" not in info and info["kid_url"] == "https://example.org/doc"
+    row = dict(History_Ticker="F0.DE", Currency="EUR", Swing_V2=dict(session=str(DAY), price=100))
+    html = dashboard._tradeville_sheet(info, row)
+    assert "DE.F0" in html and "din cache" in html and "101,00" in html and "+1,00%" in html
+    assert "1,25%" in html and "javascript:" not in html
+    row["Swing_V2"]["etf_history"] = {"alternative": {"symbol": "F0.MI"}}
+    assert "Diferență" not in dashboard._tradeville_sheet(info, row)
+    row["Swing_V2"].update(session="2026-12-17", etf_history={})
+    assert "Diferență" not in dashboard._tradeville_sheet(info, row)
+
+
+def test_tradeville_portal_link_bvb_and_missing_price():
+    info = etf.metadata(detail("PTENGETF", "RON"), "PTENGETF")
+    html = dashboard._tradeville_sheet(info, {})
+    assert 'href="https://portal.tradeville.ro/portal/app/symbol/PTENGETF"' in html
+    assert 'Preț pe' not in html
+    assert not dashboard._tradeville_sheet(dict(tradeville_code='../bad'), {})

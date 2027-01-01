@@ -1,6 +1,7 @@
 """Retail ETF discovery for Swing V2 only. Never edit the user's watchlist."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 import json
 import os
 import re
@@ -59,6 +60,46 @@ def ranking(page, period):
     return entries
 
 
+def document_url(value):
+    if not isinstance(value, str) or len(value) > 1500:
+        return None
+    try:
+        url = urlsplit(value)
+        if (url.scheme == "https" and url.hostname and "." in url.hostname
+                and not url.username and not url.password and not url.port
+                and not re.search(r"[\s\\]", value)):
+            return value
+    except ValueError:
+        pass
+    return None
+
+
+def public_details(page, ticker):
+    """Keep the Tradeville fund sheet separate from executable listing quotes."""
+    result = {}
+    for link in page.select("a[href]"):
+        key = {"Pagina oficială": "issuer_url", "KIID": "kid_url", "KID": "kid_url"}.get(
+            link.get_text(strip=True))
+        if key and document_url(link["href"]):
+            result[key] = link["href"]
+    fields = {p.get_text(strip=True): p.find_next_sibling("p").get_text(strip=True).replace(",", ".")
+              for p in page.select(".etf-table__label") if p.find_next_sibling("p")}
+    match = re.search(r"Simbol:\s*" + re.escape(ticker) +
+                      r"\s*\|\s*Ultimul update:\s*(\d{2}/\d{2}/\d{4})", page.get_text(" ", strip=True))
+    price = fields.get("PREȚ PIAȚĂ", "")
+    if not match or not re.fullmatch(r"\d{1,10}(?:\.\d{1,8})?", price) or float(price) <= 0:
+        return result
+    try:
+        day = datetime.strptime(match[1], "%d/%m/%Y").date()
+    except ValueError:
+        return result
+    result.update(sheet_day=str(day), sheet_price=price)
+    change = fields.get("VARIAȚIE ZILNICĂ", "")
+    if re.fullmatch(r"[+-]?\d{1,6}(?:\.\d{1,6})?%", change):
+        result["sheet_change"] = change
+    return result
+
+
 def metadata(page, ticker):
     trade = page.select_one("a.btn-trade[href]")
     if not trade or not trade["href"].startswith("https://app.tradeville.ro/s?"):
@@ -92,8 +133,9 @@ def metadata(page, ticker):
             value = str(identifier.get("value", "")).strip().upper()
             if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
                 isin = value
-    return dict(symbol=symbol, currency=currency, isin=isin,
-                sector=fields.get("Sector:") or fields.get("Categorie:"))
+    return dict(symbol=symbol, currency=currency, isin=isin, tradeville_code=code,
+                sector=fields.get("Sector:") or fields.get("Categorie:"),
+                **public_details(page, ticker))
 
 
 def merged(periods, today):
@@ -125,13 +167,24 @@ def refresh(state, today, features, read=fetch, *, broker_features=None):
     def identify(pair):
         path, item = pair
         info = old.get("listings", {}).get(path, {})
-        if not item["current"] or ("isin" in info and str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today)):
+        if info.get("symbol", "").split(".")[0] != item["ticker"]:
+            info = {}
+        if not item["current"] or (info.get("tradeville_code") and info.get("checked") == str(today)):
             return info
         try:
-            return dict(metadata(read(path), item["ticker"]), checked=str(today))
-        except (requests.RequestException, ValueError) as error:
+            fresh = dict(metadata(read(path), item["ticker"]), checked=str(today))
+            if fresh.get("sheet_day", "") > str(today):
+                for key in ("sheet_day", "sheet_price", "sheet_change"):
+                    fresh.pop(key, None)
+            return fresh
+        except requests.RequestException as error:
             print(f"[ETF] {item['ticker']} · {error}")
-            return info if "isin" not in info and str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today) else {}
+            if str(today - timedelta(days=30)) <= info.get("checked", "") <= str(today):
+                return dict(info, cached=True)
+            return {}
+        except ValueError as error:
+            print(f"[ETF] {item['ticker']} · {error}")
+            return {}
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         periods = dict(zip(PERIODS, pool.map(load, PERIODS)))
