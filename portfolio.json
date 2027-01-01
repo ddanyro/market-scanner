@@ -41,40 +41,40 @@
     "Trend": "Strong Bearish",
     "VIX_Tag": "Normal",
     "Sell_Decision": "EXIT",
-    "Sell_Reason": "Bear Mkt: Broken (Sub SMA200 695.25<814.15 / RSI 43<45)",
+    "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
     "RS_vs_SPX": -26.96,
     "Chart_History": [
       916.1298,
       911.1901,
-      858.8226,
-      880.0849,
+      858.8227,
+      880.085,
       885.2072,
       882.3678,
       879.9812,
-      904.3848,
+      904.3847,
       880.5283,
       901.885,
       903.847,
       958.965,
-      943.5607,
+      943.5606,
       969.5112,
       922.0059,
       919.9778,
-      871.6517,
+      871.6518,
       875.0194,
-      874.0289,
+      874.0288,
       922.0908,
-      958.2198,
-      984.7836,
-      1034.0246,
-      1011.121,
+      958.2197,
+      984.7835,
+      1034.0247,
+      1011.1209,
       1019.2806,
       1020.9314,
-      994.2356,
+      994.2355,
       1004.7063,
       1004.7347,
       1035.1849,
-      1013.9604,
+      1013.9602,
       1003.6498,
       986.2928,
       1026.3272,
@@ -252,15 +252,15 @@
         "date": "2026-08-24",
         "open": 881.7924,
         "high": 883.3677,
-        "low": 837.2961,
-        "close": 858.8226
+        "low": 837.2962,
+        "close": 858.8227
       },
       {
         "date": "2026-08-25",
         "open": 876.3211,
-        "high": 893.0083,
+        "high": 893.0084,
         "low": 864.3599,
-        "close": 880.0849
+        "close": 880.085
       },
       {
         "date": "2026-08-26",
@@ -286,21 +286,21 @@
       {
         "date": "2026-08-31",
         "open": 878.5945,
-        "high": 905.5545,
+        "high": 905.5544,
         "low": 878.0285,
-        "close": 904.3848
+        "close": 904.3847
       },
       {
         "date": "2026-09-01",
         "open": 887.7824,
-        "high": 914.4877,
+        "high": 914.4876,
         "low": 870.1047,
         "close": 880.5283
       },
       {
         "date": "2026-09-02",
         "open": 878.0663,
-        "high": 903.6962,
+        "high": 903.6961,
         "low": 874.6043,
         "close": 901.885
       },
@@ -323,7 +323,7 @@
         "open": 977.6521,
         "high": 982.0573,
         "low": 941.0703,
-        "close": 943.5607
+        "close": 943.5606
       },
       {
         "date": "2026-09-09",
@@ -334,9 +334,9 @@
       },
       {
         "date": "2026-09-10",
-        "open": 940.4855,
+        "open": 940.4854,
         "high": 942.3721,
-        "low": 918.3176,
+        "low": 918.3175,
         "close": 922.0059
       },
       {
@@ -348,10 +348,10 @@
       },
       {
         "date": "2026-09-14",
-        "open": 854.672,
-        "high": 879.368,
-        "low": 851.4364,
-        "close": 871.6517
+        "open": 854.6721,
+        "high": 879.3681,
+        "low": 851.4365,
+        "close": 871.6518
       },
       {
         "date": "2026-09-15",
@@ -363,14 +363,14 @@
       {
         "date": "2026-09-16",
         "open": 881.2735,
-        "high": 887.8485,
-        "low": 865.624,
-        "close": 874.0289
+        "high": 887.8484,
+        "low": 865.6239,
+        "close": 874.0288
       },
       {
         "date": "2026-09-17",
-        "open": 900.4605,
-        "high": 930.2976,
+        "open": 900.4606,
+        "high": 930.2977,
         "low": 899.4512,
         "close": 922.0908
       },
@@ -379,28 +379,28 @@
         "open": 928.9015,
         "high": 958.8235,
         "low": 922.4021,
-        "close": 958.2198
+        "close": 958.2197
       },
       {
         "date": "2026-09-21",
-        "open": 985.7552,
-        "high": 1004.1499,
-        "low": 972.2564,
-        "close": 984.7836
+        "open": 985.7551,
+        "high": 1004.1498,
+        "low": 972.2563,
+        "close": 984.7835
       },
       {
         "date": "2026-09-22",
-        "open": 974.3032,
-        "high": 1035.0527,
-        "low": 971.6337,
-        "close": 1034.0246
+        "open": 974.3033,
+        "high": 1035.0529,
+        "low": 971.6338,
+        "close": 1034.0247
       },
       {
         "date": "2026-09-23",
-        "open": 1037.713,
-        "high": 1042.8353,
-        "low": 1003.9235,
-        "close": 1011.121
+        "open": 1037.7129,
+        "high": 1042.8351,
+        "low": 1003.9234,
+        "close": 1011.1209
       },
       {
         "date": "2026-09-24",
@@ -418,10 +418,10 @@
       },
       {
         "date": "2026-09-28",
-        "open": 1014.9886,
-        "high": 1023.3181,
-        "low": 973.5016,
-        "close": 994.2356
+        "open": 1014.9885,
+        "high": 1023.318,
+        "low": 973.5015,
+        "close": 994.2355
       },
       {
         "date": "2026-09-29",
@@ -446,10 +446,10 @@
       },
       {
         "date": "2026-10-02",
-        "open": 1044.5803,
-        "high": 1045.1935,
-        "low": 1011.2436,
-        "close": 1013.9604
+        "open": 1044.5802,
+        "high": 1045.1934,
+        "low": 1011.2435,
+        "close": 1013.9602
       },
       {
         "date": "2026-10-05",
@@ -887,16 +887,16 @@
       }
     ],
     "Daily_Change": -13.3338,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-03-24",
     "Days_To_Earnings": 82,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:15+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:15+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -938,17 +938,17 @@
       "Analysts": {
         "value": 45,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Target": {
         "value": 1178.91,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       }
     }
   },
@@ -3397,16 +3397,16 @@
       }
     ],
     "Daily_Change": 0.0524,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:16+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:16+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -4312,16 +4312,16 @@
       }
     ],
     "Daily_Change": 0.0,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:16+00:00",
     "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:31.531907+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:16.435197+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": "BVB public",
@@ -6800,16 +6800,16 @@
       }
     ],
     "Daily_Change": 0.0524,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "NOT_APPLICABLE",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "IBKR/instrument metadata",
-    "Earnings_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:16+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:16+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -7715,16 +7715,16 @@
       }
     ],
     "Daily_Change": 0.0,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:31+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:17+00:00",
     "Market_Data_Source": "BVB CSV public zilnic (f\u0103r\u0103 autentificare)",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:31.917372+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:17.094790+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": "BVB public",
@@ -7799,8 +7799,8 @@
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Normal",
-    "Sell_Decision": "TRAIL STRANS",
-    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
+    "Sell_Decision": "EXIT",
+    "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
     "RS_vs_SPX": 34.62,
     "Chart_History": [
       171.3867,
@@ -8646,16 +8646,16 @@
       }
     ],
     "Daily_Change": 9.0401,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-02",
     "Days_To_Earnings": 32,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:32+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:17+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:32+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:17+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -8696,17 +8696,17 @@
       "Analysts": {
         "value": 18,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Consensus": {
         "value": "Hold",
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Target": {
         "value": 193.32,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       }
     }
   },
@@ -8751,8 +8751,8 @@
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Normal",
-    "Sell_Decision": "TRAIL STRANS",
-    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
+    "Sell_Decision": "EXIT",
+    "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
     "RS_vs_SPX": 21.02,
     "Chart_History": [
       23.2422,
@@ -9598,16 +9598,16 @@
       }
     ],
     "Daily_Change": -0.1699,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "CLEAR",
     "Earnings_Available": true,
     "Next_Earnings_Date": "2027-02-17",
     "Days_To_Earnings": 47,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:32+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:18+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:32+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:18+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -9647,17 +9647,17 @@
       "Analysts": {
         "value": 12,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Consensus": {
         "value": "Strong Buy",
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       },
       "Target": {
         "value": 29.52,
         "source": "Yahoo",
-        "at": "2027-01-01T01:16:34+00:00"
+        "at": "2027-01-01T01:42:21+00:00"
       }
     }
   },
@@ -9702,9 +9702,9 @@
     "RSI_Status": "Overbought",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Normal",
-    "Sell_Decision": "TRAIL STRANS",
-    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
-    "RS_vs_SPX": 44.9,
+    "Sell_Decision": "EXIT",
+    "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
+    "RS_vs_SPX": null,
     "Chart_History": [
       32.995,
       32.805,
@@ -10549,16 +10549,16 @@
       }
     ],
     "Daily_Change": 3.82,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:33+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:19+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:33+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:19+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
@@ -10635,9 +10635,9 @@
     "RSI_Status": "Neutral",
     "Trend": "Strong Bullish",
     "VIX_Tag": "Normal",
-    "Sell_Decision": "TRAIL STRANS",
-    "Sell_Reason": "Bear Mkt: Strong -> Tight Trail",
-    "RS_vs_SPX": 12.03,
+    "Sell_Decision": "EXIT",
+    "Sell_Reason": "CRITICAL: 2 Rules Active (Market Failure)",
+    "RS_vs_SPX": null,
     "Chart_History": [
       43.235,
       43.255,
@@ -11491,16 +11491,16 @@
       }
     ],
     "Daily_Change": 0.055,
-    "Date": "2027-01-01 03:16",
+    "Date": "2027-01-01 03:42",
     "Earnings_Danger": false,
     "Earnings_Status": "UNKNOWN",
     "Earnings_Available": false,
     "Next_Earnings_Date": null,
     "Days_To_Earnings": null,
     "Earnings_Source": "Yahoo Finance calendar",
-    "Earnings_Fetched_At": "2027-01-01T01:16:33+00:00",
+    "Earnings_Fetched_At": "2027-01-01T01:42:20+00:00",
     "Market_Data_Source": "Yahoo Finance",
-    "Market_Data_Fetched_At": "2027-01-01T01:16:33+00:00",
+    "Market_Data_Fetched_At": "2027-01-01T01:42:20+00:00",
     "Market_Data_Observed_At": "2026-12-30T00:00:00+00:00",
     "Market_Data_Timing": "delayed_or_end_of_day",
     "Data_Broker": null,
