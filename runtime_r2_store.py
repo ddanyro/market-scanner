@@ -8,7 +8,9 @@ import gzip
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 from shadow_parquet_store import R2Client, R2Config
@@ -92,16 +94,52 @@ def _sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def _read_manifest(client):
+def _manifest_version(client):
     try:
-        payload = json.loads(client.get(MANIFEST_KEY).decode("utf-8"))
+        raw, etag = client.get_with_etag(MANIFEST_KEY)
     except RuntimeError as exc:
         if "HTTP 404" in str(exc):
-            return {"schema": "market-scanner.runtime-r2.v1", "artifacts": {}}
+            return {"schema": "market-scanner.runtime-r2.v1", "artifacts": {}}, None
         raise
+    if not etag:
+        raise RuntimeError("R2 nu a confirmat versiunea manifestului.")
+    payload = json.loads(raw)
     if payload.get("schema") != "market-scanner.runtime-r2.v1":
         raise ValueError("Manifest R2 runtime necunoscut")
-    return payload
+    return payload, etag
+
+
+def _read_manifest(client):
+    return _manifest_version(client)[0]
+
+
+class PublicationConflict(RuntimeError):
+    """The local result no longer has the baseline it was built against."""
+
+
+def _git(*args):
+    return subprocess.check_output(["git", *args], text=True, timeout=45).strip()
+
+
+def _revision():
+    # Include local edits even when HEAD has not moved yet.
+    sources = hashlib.sha256()
+    for path in sorted(Path(".").glob("*.py")):
+        sources.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return {"head": _git("rev-parse", "HEAD"), "sources": sources.hexdigest()}
+
+
+def _check_baseline(baseline, etag, *, remote=False):
+    if baseline.get("etag") != etag or baseline.get("manifest") != MANIFEST_KEY:
+        raise PublicationConflict("Altă rulare a actualizat datele din R2.")
+    if baseline.get("revision") != _revision():
+        raise PublicationConflict("Codul local sau versiunea Git s-a schimbat în timpul rulării.")
+    if remote:
+        branch = os.environ.get("SYNC_BRANCH_NAME", "main")
+        ref = _git("ls-remote", "--exit-code", os.environ.get("SYNC_REMOTE_NAME", "origin"),
+                   f"refs/heads/{branch}")
+        if ref.split()[0] != baseline["revision"]["head"]:
+            raise PublicationConflict(f"Versiunea publicată pe GitHub ({branch}) diferă de cea folosită.")
 
 
 def _atomic_write(path, content, *, mode=0o600):
@@ -171,10 +209,12 @@ def _prune_runtime_versions(client, previous, artifacts):
     return pruned
 
 
-def push_runtime(*, publish_loader=False, config=None, client=None):
+def push_runtime(*, publish_loader=False, config=None, client=None, baseline=None):
     config = config or _config()
     client = client or R2Client(config)
-    previous = _read_manifest(client)
+    previous, etag = _manifest_version(client)
+    if baseline is not None:
+        _check_baseline(baseline, etag)
     artifacts = dict(previous.get("artifacts") or {})
     generated_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     uploaded = []
@@ -219,14 +259,20 @@ def push_runtime(*, publish_loader=False, config=None, client=None):
             raise RuntimeError(f"Publicare anulată. Lipsește versiunea R2 pentru {name}.")
     manifest = {
         "schema": "market-scanner.runtime-r2.v1",
+        "publication_id": uuid.uuid4().hex,
         "generated_at": generated_at,
         "artifacts": artifacts,
     }
-    client.put(
-        MANIFEST_KEY,
-        json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode("utf-8"),
-        content_type="application/json",
-    )
+    if baseline is not None:
+        _check_baseline(baseline, etag, remote=True)
+        manifest["revision"] = baseline["revision"]
+    content = json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    try:
+        client.put_if_current(MANIFEST_KEY, content, etag)
+    except RuntimeError as exc:
+        if "HTTP 412" in str(exc) or "HTTP 409" in str(exc):
+            raise PublicationConflict("Altă rulare a publicat în R2 în timpul încărcării.") from exc
+        raise
     retention_warning = None
     try:
         pruned = _prune_runtime_versions(client, previous, artifacts)
@@ -250,10 +296,13 @@ def push_runtime(*, publish_loader=False, config=None, client=None):
     return manifest
 
 
-def pull_runtime(*, config=None, client=None):
+def pull_runtime(*, config=None, client=None, guard=None):
     config = config or _config()
     client = client or R2Client(config)
-    manifest = _read_manifest(client)
+    if guard is not None:
+        guard.unlink(missing_ok=True)
+        revision = _revision()
+    manifest, etag = _manifest_version(client)
     restored = []
     unchanged = []
     for name, spec in ARTIFACTS.items():
@@ -287,6 +336,10 @@ def pull_runtime(*, config=None, client=None):
             path, raw, mode=0o600 if spec.get("private") else 0o644
         )
         restored.append(name)
+    if guard is not None:
+        baseline = dict(manifest=MANIFEST_KEY, etag=etag, revision=revision)
+        _check_baseline(baseline, etag)
+        _atomic_write(guard, json.dumps(baseline).encode())
     print(json.dumps({
         "pulled": restored,
         "unchanged": unchanged,
@@ -388,15 +441,36 @@ if(existingToken){{loadDashboard(existingToken,false);}}else{{document.getElemen
 </script></body></html>"""
 
 
+def _guard_path():
+    # Actions uses separate shells for restore and publish, on the same runner.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        return Path(os.environ["RUNNER_TEMP"]) / "scanner-r2-baseline.json"
+    return Path(_git("rev-parse", "--git-path", f"scanner-r2-{os.getppid()}.json"))
+
+
+def _publish(guard, publish_loader):
+    if not guard.is_file():
+        raise PublicationConflict("Lipsește versiunea R2 de la începutul rulării.")
+    baseline = json.loads(guard.read_bytes())
+    push_runtime(publish_loader=publish_loader, baseline=baseline)
+    guard.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("push", "pull", "verify", "loader"))
     parser.add_argument("--publish-loader", action="store_true")
     args = parser.parse_args()
     if args.command == "push":
-        push_runtime(publish_loader=args.publish_loader)
+        try:
+            _publish(_guard_path(), args.publish_loader)
+        except PublicationConflict as exc:
+            raise SystemExit(
+                f"[R2] Publicare oprită. {exc} Rezultatele sunt locale. "
+                "Repornește actualizarea din versiunea curentă."
+            ) from None
     elif args.command == "pull":
-        pull_runtime()
+        pull_runtime(guard=_guard_path())
     elif args.command == "verify":
         verify_runtime()
     else:

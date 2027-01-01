@@ -80,10 +80,16 @@ working copies only and are ignored by Git. They may be deleted between runs;
 the next update restores the private state/cache and regenerates the public
 watchlist payload.
 
-Useful integrity checks after loading the Keychain configuration:
+The update scripts pair each restore with its publication. The restore records
+the R2 manifest ETag, Git HEAD and a fingerprint of the Python sources. Local
+commands must run in the same shell. Actions steps share the job's temporary
+directory. Publication checks the local revision and the remote branch tip,
+then replaces the manifest with a conditional PUT. If a check fails, the
+script stops before staging generated files. Start a fresh update to use the
+latest inputs. Uploaded immutable files from a rejected run remain unreferenced.
+
+To check integrity after loading the Keychain configuration:
 
 ```bash
-python runtime_r2_store.py push
-python runtime_r2_store.py pull
 python runtime_r2_store.py verify
 ```

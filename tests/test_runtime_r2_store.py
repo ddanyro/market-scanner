@@ -29,6 +29,16 @@ class MemoryR2:
         self.put_calls.append(key)
         self.objects[key] = (bytes(content), content_type)
 
+    def get_with_etag(self, key):
+        raw = self.get(key)
+        return raw, store._sha256(raw)
+
+    def put_if_current(self, key, content, etag):
+        current = self.get_with_etag(key)[1] if key in self.objects else None
+        if current != etag:
+            raise RuntimeError("HTTP 412 PreconditionFailed")
+        self.put(key, content, content_type="application/json")
+
     def delete(self, key):
         self.delete_calls.append(key)
         self.objects.pop(key, None)
@@ -272,3 +282,63 @@ def test_missing_inherited_dashboard_blocks_publish(tmp_path, monkeypatch, r2_co
     with pytest.raises(RuntimeError, match="dashboard-html"):
         store.push_runtime(config=r2_config, client=client)
     assert client.get(store.MANIFEST_KEY) == old
+
+
+@pytest.mark.parametrize("conflict", ["prior", "during", "head", "source", "remote", "none"])
+def test_guarded_publication(tmp_path, monkeypatch, r2_config, conflict):
+    monkeypatch.chdir(tmp_path)
+    files = write_runtime_files(tmp_path)
+    client = MemoryR2()
+    kwargs = dict(config=r2_config, client=client)
+    store.push_runtime(**kwargs)
+    guard = tmp_path / "baseline"
+    head = remote = "abc123"
+    monkeypatch.setattr(store, "_git", lambda cmd, *_: head if cmd == "rev-parse" else remote)
+    store.pull_runtime(**kwargs, guard=guard)
+    baseline = json.loads(guard.read_text())
+    previous = client.get(store.MANIFEST_KEY)
+    winner = b'{"schema":"market-scanner.runtime-r2.v1","artifacts":{},"winner":1}'
+    if conflict == "prior":
+        client.put(store.MANIFEST_KEY, winner)
+    elif conflict == "during":
+        commit = client.put_if_current
+        def race(key, content, etag):
+            client.put(key, winner)
+            commit(key, content, etag)
+        monkeypatch.setattr(client, "put_if_current", race)
+    elif conflict == "head":
+        head = "new-head"
+    elif conflict == "remote":
+        remote = "new-remote"
+    elif conflict == "source":
+        Path("market_scanner.py").write_text("# changed")
+    Path("dashboard_state.json").write_text('{"state":"local"}')
+    if conflict == "none":
+        manifest = store.push_runtime(**kwargs, baseline=baseline, publish_loader=True)
+        assert manifest["revision"] == baseline["revision"]
+        assert store.LOADER_MARKER in Path("index.html").read_text()
+        return
+    with pytest.raises(store.PublicationConflict):
+        store.push_runtime(**kwargs, baseline=baseline, publish_loader=True)
+    assert client.get(store.MANIFEST_KEY) == (winner if conflict in ("prior", "during") else previous)
+    assert Path("index.html").read_bytes() == files["index.html"]
+    assert not client.delete_calls
+
+
+def test_missing_or_failed_restore_cannot_publish(tmp_path, monkeypatch, r2_config):
+    monkeypatch.chdir(tmp_path)
+    guard = tmp_path / "baseline"
+    guard.write_text("obsolete")
+    monkeypatch.setattr(store, "_revision", lambda: dict(head="abc"))
+    with pytest.raises(RuntimeError, match="dashboard-state"):
+        store.pull_runtime(config=r2_config, client=MemoryR2(), guard=guard)
+    with pytest.raises(store.PublicationConflict, match="Lipsește"):
+        store._publish(guard, True)
+
+
+def test_actions_steps_use_same_baseline_across_shells(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    path = store._guard_path()
+    monkeypatch.setattr(store.os, "getppid", lambda: 12345)
+    assert store._guard_path() == path

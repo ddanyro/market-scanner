@@ -407,6 +407,16 @@ class R2Client:
                     continue
         raise last_error
 
+    def get_with_etag(self, key):
+        response = self._request("GET", key)
+        return response.content, response.headers["ETag"]
+
+    def put_if_current(self, key, content, etag):
+        """Commit a small JSON pointer only if the version read is still current."""
+        condition = {"If-Match": etag} if etag else {"If-None-Match": "*"}
+        return self._request("PUT", key, body=content,
+                             headers={"content-type": "application/json", **condition})
+
     def get(self, key):
         return self._request("GET", key).content
 

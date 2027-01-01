@@ -161,6 +161,17 @@ def test_r2_request_uses_sigv4_without_exposing_secret():
     assert "secret" not in headers["Authorization"]
 
 
+def test_r2_conditional_manifest_write():
+    session = RecordingSession()
+    client = store.R2Client(config(), session=session)
+    client.put_if_current("manifest.json", b"{}", '"initial"')
+    headers = session.request_data[3]
+    assert headers["If-Match"] == '"initial"' and "If-None-Match" not in headers
+    client.put_if_current("manifest.json", b"{}", None)
+    headers = session.request_data[3]
+    assert headers["If-None-Match"] == "*" and "If-Match" not in headers
+
+
 def test_r2_delete_uses_signed_delete_request():
     session = RecordingSession()
     client = store.R2Client(config(), session=session)
