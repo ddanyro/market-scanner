@@ -138,3 +138,92 @@ def test_bvb_ready_never_requests_ibkr_or_yahoo(monkeypatch):
     result, _, _, meta = scanner._load_analysis_history('TLV.RO', 'TLV.RO')
     assert meta['Market_Data_Source'] == 'Tradeville WebSocket'
     assert result.iloc[-1].Close == 10
+
+
+@pytest.mark.parametrize('market,size,suffix', [('SUA', 70, ''), ('România / BVB', 50, '.RO')])
+def test_research_all_batches_and_reuse(monkeypatch, tmp_path, market, size, suffix):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('GITHUB_ACTIONS', 'true')
+    symbols = [f'X{i}{suffix}' for i in range(2 * size + 2)]
+    (tmp_path / 'watchlist.csv').write_text('symbol\n' + symbols[0] + '\n')
+    monkeypatch.setattr(scanner, 'load_complete_us_equity_universe', lambda: symbols)
+    monkeypatch.setattr(scanner, 'fetch_complete_bvb_equity_universe',
+                        lambda state: [dict(symbol=s) for s in symbols])
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    batches, calls = [], []
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', lambda batch, **kw: batches.append(batch))
+    now = datetime.fromisoformat('2027-01-02T11:00:00+00:00')
+    clock = sessions.clock
+    monkeypatch.setattr(sessions, 'clock', lambda s: clock(s, now))
+    monkeypatch.setattr(scanner.time, 'time', lambda: now.timestamp())
+    day = str(clock(symbols[0], now)[1].date())
+    def scan(state, symbol, *args):
+        assert symbol in batches[-1]
+        calls.append(symbol)
+        return dict(Ticker=symbol, Chart_Dates=[day], Price=20)
+    monkeypatch.setattr(scanner, '_scan_ticker', scan)
+    row = dict(Ticker=symbols[0], Price=10, Chart_Dates=[day], _cached_at=now.timestamp()-36000)
+    state = {'watchlist': [row]}
+    for _ in range(2):
+        scanner.ensure_buy_research_candidates(state, {}, 15, True, {market})
+    assert [len(batch) for batch in batches] == [size, size, 1]
+    assert len(calls) == len(set(calls)) == len(symbols)-1
+    assert symbols[0] not in calls
+    assert len(state['external_buy_research']) == len(symbols)
+    assert 'Candidate_Source' not in row
+
+
+def test_us_research_requires_close_and_refreshes_on_open(monkeypatch):
+    clock = sessions.clock
+    now = datetime.fromisoformat('2027-01-01T15:00:00+00:00')
+    monkeypatch.setattr(sessions, 'clock', lambda s: clock(s, now))
+    row = dict(Chart_Dates=['2026-12-31'], _cached_at=datetime.fromisoformat('2026-12-31T22:00:00Z').timestamp())
+    assert scanner._reuse_scan('COP', row, 1)
+    assert not scanner._reuse_scan('COP', dict(row, Chart_Dates=['2026-12-30']), 1)
+    assert not scanner._reuse_scan('COP', dict(row, Data_Refresh_Status='stale_cache'), 1)
+    now = datetime.fromisoformat('2027-01-04T15:00:00+00:00')
+    assert not scanner._reuse_scan('COP', row, 5)
+    assert not scanner._us_topic_symbol(dict(symbol='300750'))
+    assert scanner._us_topic_symbol(dict(symbol='COP'))
+
+
+def test_tradeville_missing_by_source_expires_without_erasing_history(monkeypatch):
+    import tradeville_market_data as tv
+    import tradeville_bridge as bridge
+    monkeypatch.setenv('GITHUB_ACTIONS', 'false')
+    monkeypatch.setenv('TRADEVILLE_WS_SYNC_ENABLED', 'true')
+    read = Mock(return_value=dict(schema='market-scanner.tradeville.etf.v1', charts=[
+        dict(symbol='DTG', no_history=True), dict(symbol='CICE', error='chart_timeout'),
+        dict(symbol='FMAR', csv='data,deschide,maxim,minim,last,volum\n'),
+        dict(symbol='PRIN', bars=[])]))
+    monkeypatch.setattr(bridge, '_read_attempt', read)
+    def public_history(symbol, **kwargs):
+        if symbol == 'CICE.RO':
+            raise tv.TradevilleNoHistory()
+        raise tv.TradevilleDataError()
+    public = Mock(side_effect=public_history)
+    official = Mock(return_value=(pd.DataFrame(), {}))
+    old = {'DTG.RO': dict(bars=[dict(date='2026-01-01')])}
+    missing = {}
+    now = datetime.fromisoformat('2027-01-01T12:00:00Z')
+    symbols = ['DTG.RO', 'CICE.RO', 'FMAR.RO', 'PRIN.RO']
+    for hours in (0, 23, 24):
+        feed = bvb_cache.RomanianHistory(old, scanner._bvb_swing_charts, public, official, missing=missing)
+        assert not feed.prepare(symbols, now + timedelta(hours=hours))
+        missing = json.loads(json.dumps(missing))
+        assert set(missing) == {'ws:DTG.RO', 'ws:FMAR.RO', 'public:CICE.RO'}
+    assert [call.kwargs['etf_symbols'] for call in read.call_args_list] == [
+        ['DTG','CICE','FMAR','PRIN'], ['CICE','PRIN'], ['DTG','CICE','FMAR','PRIN']]
+    assert official.call_count == 12 and public.call_count == 11
+    assert old['DTG.RO']['bars'] == [dict(date='2026-01-01')]
+
+
+def test_only_confirmed_empty_tradeville_replies_are_cacheable():
+    import tradeville_market_data as tv
+    with pytest.raises(tv.TradevilleNoHistory):
+        tv.parse_chart_payload(dict(OK=1, data=[]))
+    for payload in ({}, dict(OK=0, data=[]), dict(err='login', data=''),
+                    dict(data='broken'), dict(data='data,deschide,maxim,minim,last\n2026-01-01,10,11,9,10')):
+        with pytest.raises(tv.TradevilleDataError) as exc:
+            tv.parse_chart_payload(payload)
+        assert not isinstance(exc.value, tv.TradevilleNoHistory)

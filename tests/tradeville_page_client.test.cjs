@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 
-async function collect(failDetails = false, etfSymbols) {
+async function collect(failDetails = false, etfSymbols, emptyChart = false) {
   const sent = [], progress = [];
   let listener, finish;
   const done = new Promise(resolve => { finish = resolve; });
@@ -31,7 +31,7 @@ async function collect(failDetails = false, etfSymbols) {
       if (req.cmd === 'ordine') data = [{idord:'C1',simbol:'TVBETETF',obs:this.person === 'A' ? 'P<54' : 'P<55'}];
       if (req.cmd === 'activit') data = [{simbol:'TVBETETF',op:'cump',cant:10,data:'2026-09-01T00:00:00Z'}];
       if (req.cmd === 'graf_pers_brut') data = [{data:'2026-10-08',nav:100}];
-      if (req.cmd === 'graficdata') data = [{data:'2026-12-30',deschide:10,maxim:12,minim:9,last:11,volum:25,extra:'private'}];
+      if (req.cmd === 'graficdata' && !emptyChart) data = [{data:'2026-12-30',deschide:10,maxim:12,minim:9,last:11,volum:25,extra:'private'}];
       const fail = failDetails && req.cmd === 'ordine';
       queueMicrotask(() => this.handlers.message({data:JSON.stringify({cmd:req.cmd,prm:req.prm,OK:fail?0:1,err:fail?'unavailable':null,data})}));
     }
@@ -95,4 +95,10 @@ test('ETF bridge rejects invalid identifiers', async () => {
   const {result,sent} = await collect(false, ['DE.X&foo']);
   assert.equal(result.ok, false);
   assert.ok(!sent.some(x=>x.cmd==='graficdata'));
+});
+
+test('tagged successful empty BVB charts are distinct from failures', async () => {
+  const {result} = await collect(false, ['DTG','CICE'], true);
+  assert.equal(result.snapshot.charts.length, 2);
+  assert.ok(result.snapshot.charts.every(chart => chart.no_history === true && !chart.error));
 });

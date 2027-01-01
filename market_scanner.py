@@ -3097,16 +3097,25 @@ def _external_candidate_has_reliable_levels(item):
 def _reuse_scan(symbol, row, ttl_hours, *, watchlist=False):
     if symbol.upper().endswith('.RO'):
         return bvb_cache.reusable(row, min(1, ttl_hours) if watchlist else ttl_hours, time.time())
-    if not row:
+    if not row or row.get('Data_Refresh_Status') == 'stale_cache':
         return False
-    if not watchlist or not row.get('Chart_Dates'):
+    if not row.get('Chart_Dates'):
         return market_data.is_fresh(row, ttl_hours=ttl_hours)
     timing = market_sessions.clock(symbol)
     try:
         saved = datetime.datetime.fromtimestamp(float(row['_cached_at']), datetime.timezone.utc)
     except (ValueError, TypeError, KeyError, OSError, OverflowError):
         return False
-    return (str(row['Chart_Dates'][-1])[:10] >= timing[1].date().isoformat()
+    day = str(row['Chart_Dates'][-1])[:10]
+    if not watchlist:
+        local, close, opening = timing
+        if opening:
+            return (opening <= saved <= local and day in {str(close.date()), str(local.date())}
+                    and local - saved < datetime.timedelta(hours=ttl_hours))
+        session = (row.get('Swing_V2') or {}).get('session')
+        return (close <= saved <= local and day == str(close.date())
+                and (not session or session == day))
+    return (day >= timing[1].date().isoformat()
             and market_sessions.quote_current(saved, timing, ttl_hours)
             and timing[0] - saved < datetime.timedelta(days=1))
 
@@ -3114,7 +3123,7 @@ def _reuse_scan(symbol, row, ttl_hours, *, watchlist=False):
 def _research_symbols_due(
     symbols, by_symbol, watchlist_symbols=None, priority_symbols=None,
 ):
-    """Include și simbolurile din watchlist; finaliștii primesc refresh mai des."""
+    """Prioritizează finaliștii și păstrează ordinea în fiecare grup."""
     del watchlist_symbols  # Apartenența la watchlist nu mai blochează cercetarea.
     priority_symbols = {
         str(symbol).upper() for symbol in (priority_symbols or set())
@@ -3333,8 +3342,8 @@ def _select_bvb_research_symbols(
     watchlist_by_symbol,
     watchlist_symbols,
 ):
-    """Alege lotul BVB folosit identic de TWS și de analiza BUY."""
-    symbols = [item['symbol'] for item in bvb_universe]
+    """Ordonează toate simbolurile BVB care necesită actualizare."""
+    symbols = list(dict.fromkeys(item['symbol'] for item in bvb_universe))
     bvb_metadata = {item['symbol']: item for item in bvb_universe}
     priority_symbols = _external_priority_symbols(
         symbols,
@@ -3382,9 +3391,9 @@ def _select_bvb_research_symbols(
         priority_symbols=priority_symbols,
     )
     print(f"[BVB] Cercetare · {len(symbols) - len(due)} din cache, "
-          f"{len(due)} de verificat, {min(len(due), BVB_DEEP_SCAN_BATCH)} în lot. "
+          f"{len(due)} de verificat, loturi de maximum {BVB_DEEP_SCAN_BATCH}. "
           f"Prioritari {len(priority_symbols)} (1h), restul 5h.")
-    return due[:BVB_DEEP_SCAN_BATCH]
+    return due
 
 
 def _planned_bvb_tws_symbols(state):
@@ -3461,6 +3470,11 @@ def _active_buy_order_market_data_symbols():
     ))
 
 
+def _us_topic_symbol(item):
+    # IBKR topics are global and can include numeric or exchange-suffixed codes.
+    return bool(re.fullmatch(r'[A-Z]{1,5}(?:[.-][AB])?', str(item.get('symbol') or '').upper()))
+
+
 def ensure_buy_research_candidates(
     state,
     rates,
@@ -3503,7 +3517,7 @@ def ensure_buy_research_candidates(
             topic_priority_symbols = {
                 str(item.get('symbol') or '').upper()
                 for item in topic_discovery.get('candidates', [])
-                if item.get('symbol')
+                if _us_topic_symbol(item)
             }
             us_universe = list(dict.fromkeys(
                 list(topic_priority_symbols) + us_universe
@@ -3514,7 +3528,7 @@ def ensure_buy_research_candidates(
         topic_priority_symbols = {
             str(item.get('symbol') or '').upper()
             for item in state['ibkr_topic_discovery'].get('candidates', [])
-            if item.get('symbol')
+            if _us_topic_symbol(item)
         }
     if us_universe:
         research_universes['SUA'] = us_universe
@@ -3614,7 +3628,21 @@ def ensure_buy_research_candidates(
     completed_by_market = {}
     for market in markets_to_research:
         print(f"  -> Cercetare BUY pentru {market}...")
-        symbols = [s for s in research_universes[market] if s not in removed_listings]
+        symbols = list(dict.fromkeys(s for s in research_universes[market] if s not in removed_listings))
+        reused = set()
+        for symbol in symbols:
+            row = watchlist_by_symbol.get(symbol)
+            if not row or not row.get('Chart_Dates') or symbol in ALWAYS_RESEARCH_SYMBOLS:
+                continue
+            old = by_symbol.get(symbol) or {}
+            if (not _reuse_scan(symbol, row, EXTERNAL_RESEARCH_TTL_HOURS)
+                    or history_guard.quote_day(row) < history_guard.quote_day(old)
+                    or (old.get('_cached_at') or 0) > (row.get('_cached_at') or 0)):
+                continue
+            by_symbol[symbol] = dict(row, Candidate_Source='external_research')
+            if symbol in bvb_metadata:
+                by_symbol[symbol]['BVB_Metadata'] = bvb_metadata[symbol]
+            reused.add(symbol)
         priority_limit = (
             12 if market == 'SUA'
             else 8 if market == 'România / BVB'
@@ -3630,7 +3658,7 @@ def ensure_buy_research_candidates(
             priority_symbols.update(topic_priority_symbols)
         if market == 'România / BVB':
             symbols = _select_bvb_research_symbols(
-                bvb_universe,
+                [bvb_metadata.get(s, {"symbol": s}) for s in symbols],
                 by_symbol,
                 watchlist_by_symbol,
                 watchlist_symbols,
@@ -3655,7 +3683,7 @@ def ensure_buy_research_candidates(
                 by_symbol,
                 watchlist_symbols,
                 priority_symbols=priority_symbols,
-            )[:US_DEEP_SCAN_BATCH]
+            )
         else:
             symbols = _research_symbols_due(
                 symbols,
@@ -3663,21 +3691,29 @@ def ensure_buy_research_candidates(
                 watchlist_symbols,
                 priority_symbols=priority_symbols,
             )
-        _prefetch_ibkr_mcp_market_data(
-            symbols, label=f"cercetare {market}"
-        )
+        batch_size = BVB_DEEP_SCAN_BATCH if market == 'România / BVB' else US_DEEP_SCAN_BATCH
         attempted_by_market[market] = len(symbols)
         completed_by_market[market] = 0
-        for symbol in symbols:
-            data = _scan_ticker(state, symbol, vix_val, rates)
-            if not data:
-                continue
-            data['_cached_at'] = time.time()
-            data['Candidate_Source'] = 'external_research'
-            if symbol in bvb_metadata:
-                data['BVB_Metadata'] = bvb_metadata[symbol]
-            by_symbol[symbol.upper()] = data
-            completed_by_market[market] += 1
+        print(f"  -> {market}: {len(reused.difference(symbols))} analize din watchlist, {len(symbols)} de actualizat.")
+        for offset in range(0, len(symbols), batch_size):
+            batch = symbols[offset:offset + batch_size]
+            progress = f"{offset + 1}–{offset + len(batch)}/{len(symbols)}"
+            print(f"  -> Cercetare {market} · {progress}")
+            _prefetch_ibkr_mcp_market_data(batch, label=f"cercetare {market} {progress}")
+            for symbol in batch:
+                data = _scan_ticker(state, symbol, vix_val, rates)
+                if not data:
+                    continue
+                old = by_symbol.get(symbol)
+                if (history_guard.same_instrument(data, old)
+                        and history_guard.quote_day(data) < history_guard.quote_day(old)):
+                    continue
+                data['_cached_at'] = time.time()
+                data['Candidate_Source'] = 'external_research'
+                if symbol in bvb_metadata:
+                    data['BVB_Metadata'] = bvb_metadata[symbol]
+                by_symbol[symbol.upper()] = data
+                completed_by_market[market] += 1
     state['external_buy_research'] = _enrich_ibkr_candidate_context(
         list(by_symbol.values())
     )
@@ -4699,6 +4735,7 @@ def _bvb_swing_charts(symbols, today):
             or os.getenv('TRADEVILLE_WS_SYNC_ENABLED', 'true').lower() != 'true'):
         return
     import tradeville_bridge as bridge
+    import tradeville_market_data as tv
     codes = {s[:-3]: s for s in symbols if re.fullmatch(r'[A-Z][A-Z0-9]{0,15}\.RO', s)}
     if not codes:
         return
@@ -4709,11 +4746,16 @@ def _bvb_swing_charts(symbols, today):
             return
         for chart in payload.get('charts', []):
             symbol = codes.pop(chart.get('symbol'), None) if isinstance(chart, dict) else None
-            if symbol:
+            if symbol and not chart.get('error'):
+                if chart.get('no_history') is True:
+                    yield symbol, None
+                    continue
                 try:
                     bars = etf_history.tradeville_bars(chart, today)
                     if bars:
                         yield symbol, _tws_instrument_history_frame({'bars': bars})
+                except tv.TradevilleNoHistory:
+                    yield symbol, None
                 except (ValueError, TypeError, KeyError, RuntimeError):
                     continue
     except Exception as exc:
@@ -4825,7 +4867,8 @@ def _align_swing_sessions(state, market, bvb, frames, now, mode):
 
     if _ROMANIAN_HISTORY is None:
         for symbol, chart in _bvb_swing_charts(sorted(bvb_pending, key=lambda s: s not in held), now.date()):
-            recover(bvb_pending[symbol], True, chart)
+            if chart is not None:
+                recover(bvb_pending[symbol], True, chart)
 
     if pending:
         # One bounded request batch, with open positions and detected setups first.
@@ -14029,7 +14072,8 @@ def _run_scanner():
     _ISSUER_INFO = state.setdefault('international_issuer_cache', {})
     _ROMANIAN_HISTORY = bvb_cache.RomanianHistory(
         state.setdefault('tradeville_daily', {}), _bvb_swing_charts,
-        tradeville_market_data.fetch_history, bvb_public_market_data.fetch_history
+        tradeville_market_data.fetch_history, bvb_public_market_data.fetch_history,
+        missing=state.setdefault("tradeville_missing_history", {}),
     ) if args.mode in ('all', 'portfolio', 'watchlist', 'ro') else None
 
     global _TWS_FALLBACK, _TWS_OFFLINE

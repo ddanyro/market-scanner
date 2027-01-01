@@ -4989,7 +4989,7 @@ def render_buy_recommendations_html(
             f"<b>{int(bvb_universe_stats.get('discovered') or 0)}</b> simboluri · "
             f"analiză externă profundă disponibilă pentru "
             f"<b>{int(bvb_universe_stats.get('deep_scanned') or 0)}</b> · "
-            f"lot rotativ/rulare: {int(bvb_universe_stats.get('batch_size') or 0)}."
+            f"toate simbolurile de actualizat, în loturi de maximum {int(bvb_universe_stats.get('batch_size') or 0)}."
             "</p>"
         )
     us_coverage_html = ''
@@ -5007,7 +5007,7 @@ def render_buy_recommendations_html(
             f"<b>{int(us_universe_stats.get('discovered') or 0)}</b> simboluri · "
             f"analiză externă profundă disponibilă pentru "
             f"<b>{int(us_universe_stats.get('deep_scanned') or 0)}</b> · "
-            f"lot rotativ/rulare: {int(us_universe_stats.get('batch_size') or 0)}."
+            f"toate simbolurile de actualizat, în loturi de maximum {int(us_universe_stats.get('batch_size') or 0)}."
             "</p>"
         )
     return (

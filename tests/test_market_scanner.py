@@ -4112,7 +4112,7 @@ class TestPortfolioAIAnalysis(unittest.TestCase):
         self.assertIn('Watchlist internațional', html_result)
         self.assertIn('<b>1371</b>', html_result)
         self.assertIn('univers extern S&amp;P 500', html_result)
-        self.assertIn('lot rotativ/rulare: 70', html_result)
+        self.assertIn('în loturi de maximum 70', html_result)
 
     def test_external_research_does_not_use_watchlist_filters(self):
         watchlist = pd.DataFrame([{

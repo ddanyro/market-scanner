@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const PAGE_CLIENT_VERSION = 8;
+  const PAGE_CLIENT_VERSION = 9;
   const BRIDGE_VERSION = 2;
   if (window.__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION) return;
   window.__marketScannerTradevilleBridgeInstalled = true;
@@ -266,15 +266,19 @@
       throw new Error("invalid_etf_symbols");
     }
     const charts = [];
+    const confirmedEmpty = (msg, symbol) => msg.OK === 1 && msg.prm?.simbol === symbol &&
+      !msg.err && !msg.noauth && (msg.data === "" || (Array.isArray(msg.data) && !msg.data.length));
     for (const symbol of new Set(symbols)) {
       if (Date.now() + 1500 >= connection.deadline) break;
       try {
         const result = await sendAndWait(connection,
           {cmd:"graficdata", prm:{simbol:symbol, lat:""}},
           msg => (!msg.prm?.simbol || msg.prm.simbol === symbol) &&
-            (msg.err || msg.noauth || (msg.data && Object.keys(msg.data).length)), 6000);
+            (msg.err || msg.noauth || confirmedEmpty(msg, symbol) || (msg.data && Object.keys(msg.data).length)), 6000);
         const data = result.data;
-        if (result.err || result.noauth) {
+        if (confirmedEmpty(result, symbol)) {
+          charts.push({symbol, no_history:true});
+        } else if (result.err || result.noauth || result.OK === 0) {
           charts.push({symbol, error:result.noauth ? "login_required" : "chart_rejected"});
         } else if (typeof data === "string" && /deschide/i.test(data.slice(0, 400))) {
           charts.push({symbol, csv:data.slice(0, 1500000)});

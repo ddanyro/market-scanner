@@ -73,7 +73,8 @@ def issuer_info(cache, symbol, fetch, now):
 
 class RomanianHistory:
     """Per-run chart requests backed by the private dashboard state in R2."""
-    def __init__(self, cache, charts, public, official):
+    def __init__(self, cache, charts, public, official, *, missing=None):
+        self.missing = missing if missing is not None else {}
         self.cache = cache
         self.charts = charts
         self.public = public
@@ -130,21 +131,42 @@ class RomanianHistory:
                 self.fresh.add(symbol)
             else:
                 pending.append(symbol)
-        for i in range(0, len(pending), 30):
-            batch = pending[i:i + 30]
+        # Separate source clocks. A missing chart never invalidates a good series.
+        def blocked(source, symbol):
+            key = f"{source}:{symbol}"
+            checked = market_sessions.stamp(self.missing.get(key))
+            if checked and 0 <= local.timestamp() - checked.timestamp() < 86400:
+                return True
+            self.missing.pop(key, None)
+            return False
+
+        ws_pending = [s for s in pending if not blocked("ws", s)]
+        if pending:
+            print(f"[BVB] Tradeville WebSocket · {len(ws_pending)} de verificat, "
+                  f"{len(pending)-len(ws_pending)} fără istoric confirmat (cache 24h).")
+        for i in range(0, len(ws_pending), 30):
+            batch = ws_pending[i:i + 30]
             for symbol, frame in self.charts(batch, local.date()):
-                if symbol in batch:
+                if symbol not in batch:
+                    continue
+                # Only an explicit empty reply yields None. Missing replies are retried.
+                if frame is None:
+                    self.missing[f"ws:{symbol}"] = local.isoformat()
+                else:
                     accept(symbol, frame, "Tradeville WebSocket")
         for symbol in pending:
             if symbol in self.fresh:
                 continue
-            try:
-                frame, info = self.public(symbol, now=local.date(), cache_path=None,
-                                          min_observations=65, timeout=8)
-                if info.get("symbol") == symbol:
-                    accept(symbol, frame, "Tradeville public")
-            except (tv.TradevilleDataError, ValueError, OSError, RuntimeError) as exc:
-                print(f"  [BVB] {symbol} · Tradeville public indisponibil ({type(exc).__name__})")
+            if not blocked("public", symbol):
+                try:
+                    frame, info = self.public(symbol, now=local.date(), cache_path=None,
+                                              min_observations=65, timeout=8)
+                    if info.get("symbol") == symbol:
+                        accept(symbol, frame, "Tradeville public")
+                except tv.TradevilleNoHistory:
+                    self.missing[f"public:{symbol}"] = local.isoformat()
+                except (tv.TradevilleDataError, ValueError, OSError, RuntimeError) as exc:
+                    print(f"  [BVB] {symbol} · Tradeville public indisponibil ({type(exc).__name__})")
             if symbol not in self.fresh:
                 try:
                     count = 260 if symbol == "TVBETETF.RO" else 60

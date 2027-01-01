@@ -52,6 +52,10 @@ class TradevilleDataError(ValueError):
     """Răspuns Tradeville absent, invalid sau insuficient."""
 
 
+class TradevilleNoHistory(TradevilleDataError):
+    """Răspuns valid fără observații, distinct de erori sau istoric incomplet."""
+
+
 class TradevilleStaleDataError(TradevilleDataError):
     """Instrument fără tranzacții suficient de recente pentru analiză."""
 
@@ -167,7 +171,11 @@ def parse_chart_payload(
     if not isinstance(payload, dict):
         raise TradevilleDataError("Răspuns Tradeville invalid")
 
+    if payload.get("err") or payload.get("noauth") or ("OK" in payload and payload["OK"] != 1):
+        raise TradevilleDataError("Cerere de istoric respinsă")
     csv_text = payload.get("data")
+    if payload.get("OK") == 1 and csv_text in ("", []):
+        raise TradevilleNoHistory("Istoric confirmat gol")
     if not isinstance(csv_text, str) or not csv_text.strip():
         raise TradevilleDataError("Istoricul Tradeville este gol")
 
@@ -188,6 +196,9 @@ def parse_chart_payload(
     }
     if not set(required).issubset(normalized_columns):
         raise TradevilleDataError("Lipsesc coloane OHLC Tradeville")
+
+    if frame.empty:
+        raise TradevilleNoHistory("Istoric fără observații")
 
     selected = pd.DataFrame()
     for source_name, target_name in required.items():

@@ -1004,7 +1004,7 @@ STAGES = {
     "ordine": "detalii ordine condiționate",
     "activit": "istoric tranzacții",
     "graf_pers_brut": "istoric portofoliu",
-    "graficdata": "istoric ETF",
+    "graficdata": "istoric prețuri",
     "complete": "colectare încheiată",
     "delivery": "trimitere rezultat către scanner",
 }
