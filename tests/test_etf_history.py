@@ -96,3 +96,84 @@ def test_tws_alternative_requires_explicit_matching_identifiers():
     assert not history.alternate(INFO, dict(other, isin=INFO['isin'], primary_exchange='ARCA'))
     assert history.alternate(INFO, dict(other, isin=INFO['isin']))['city'] == 'gettex'
     assert not history.alternate(dict(INFO, symbol='USFUND'), dict(other, isin=INFO['isin']))
+
+
+def test_tradeville_ohlcv_cache_and_github(monkeypatch):
+    from datetime import date, timedelta
+    import json
+    import tradeville_bridge
+    from unittest.mock import Mock
+
+    today = date(2027, 1, 1)
+    dates = pd.bdate_range(end="2026-12-30", periods=80)
+    data = "data,deschide,maxim,minim,last,volum\n" + "".join(
+        f"{day.date()},10,12,9,11,123\n" for day in dates
+    ) + "2026-12-26,10,11,9,10,1\n2027-01-01,11,11,11,11,\n"
+    job = Mock(return_value={"schema": "market-scanner.tradeville.etf.v1", "charts": [
+        dict(symbol="DE.UNKNOWN", csv=data), dict(symbol="DE.W1TB", csv=data)]})
+    monkeypatch.setattr(tradeville_bridge, "_read_attempt", job)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv("TRADEVILLE_WS_SYNC_ENABLED", "true")
+    info = dict(INFO, tradeville_code="DE.W1TB")
+    listings = {"W1TB.DE": info}
+    cache = {}
+    result = history.tradeville_histories(listings, today, cache, live=True)
+    assert job.call_args.kwargs == {"etf_symbols": ["DE.W1TB"]}
+    assert len(result["W1TB.DE"]["bars"]) == 80
+    assert result["W1TB.DE"]["bars"][-1]["date"] == "2026-12-30"
+    assert set(cache) == {"W1TB.DE"}
+    assert set(cache["W1TB.DE"]) == {"identity", "checked", "after_close", "bars"}
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    cache = json.loads(json.dumps(cache))
+    hit = history.tradeville_histories(listings, today, cache, live=True)
+    assert hit["W1TB.DE"]["cached"] and hit["W1TB.DE"]["bars"] == result["W1TB.DE"]["bars"]
+    assert not history.tradeville_histories(listings, today+timedelta(days=5), cache, live=True)
+    for change in [dict(currency="USD"), dict(isin="OTHER"), dict(tradeville_code="IT.W1TB")]:
+        assert not history.tradeville_histories({"W1TB.DE":dict(info, **change)}, today, cache, live=True)
+    job.assert_called_once()
+
+
+def test_exact_tradeville_before_alternative(monkeypatch):
+    mcp = AsyncMock(return_value={})
+    monkeypatch.setattr(history, 'mcp_histories', mcp)
+    monkeypatch.setattr(history, 'tws_histories', lambda _: 1/0)
+    result = history.collect({"W1TB.DE":INFO}, lambda _:None, lambda _:None,
+                             lambda symbol, raw, source:source, use_tws=True,
+                             tradeville=lambda items: {s:dict(bars=[1]) for s in items})
+    assert result == {"W1TB.DE":"Tradeville WebSocket"}
+    assert mcp.call_args.kwargs == {"allow_alternative":False}
+
+
+def test_listing_currency_separate_from_reference(monkeypatch):
+    from unittest.mock import Mock
+    import yfinance
+    ticker = Mock()
+    ticker.get_history_metadata.return_value = dict(symbol="BTCE.DE", currency="EUR", exchangeName="GER")
+    monkeypatch.setattr(yfinance,"Ticker",lambda _:ticker)
+    info = dict(symbol="BTCE.DE", currency="USD")
+    etf._listing_currency(info)
+    assert info == dict(symbol="BTCE.DE", currency="EUR", reference_currency="USD")
+    other = dict(symbol="OTHER.DE", currency="USD")
+    etf._listing_currency(other)
+    assert other["unconfirmed_currency"]
+
+
+def test_intraday_tradeville_cache_refreshes_after_close(monkeypatch):
+    from datetime import date
+    from unittest.mock import Mock
+    import tradeville_bridge
+    today = date(2026, 12, 30)
+    dates = pd.bdate_range(end=today, periods=85)
+    rows = [dict(date=str(d.date()), open=1, high=2, low=1, close=2, volume=50) for d in dates]
+    job = Mock(return_value=dict(schema="market-scanner.tradeville.etf.v1",
+                                 charts=[dict(symbol="DE.W1TB", bars=rows)]))
+    monkeypatch.setattr(tradeville_bridge, "_read_attempt", job)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv("TRADEVILLE_WS_SYNC_ENABLED", "true")
+    cache = {}
+    listings = {"W1TB.DE": dict(INFO, tradeville_code="DE.W1TB")}
+    for closed in (False, False, True, True):
+        monkeypatch.setattr(history, "_tradeville_session_closed", lambda *_: closed)
+        history.tradeville_histories(listings, today, cache, live=True)
+        assert (cache["W1TB.DE"]["bars"][-1]["date"] == str(today)) == closed
+    assert job.call_count == 2

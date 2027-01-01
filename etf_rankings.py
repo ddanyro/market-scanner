@@ -151,7 +151,25 @@ def merged(periods, today):
     return items
 
 
-def refresh(state, today, features, read=fetch, *, broker_features=None):
+def _listing_currency(info):
+    # Some German ETPs report USD fund currency but trade in EUR.
+    if (not info["symbol"].endswith(".DE") or info["currency"] == "EUR"
+            or (info.get("reference_currency") and not info.get("unconfirmed_currency"))):
+        return
+    info["reference_currency"] = info["currency"]
+    info["unconfirmed_currency"] = True
+    try:
+        import yfinance as yf
+        meta = yf.Ticker(info["symbol"]).get_history_metadata()
+        if (meta.get("symbol") == info["symbol"] and meta.get("exchangeName") == "GER"
+                and meta.get("currency") in ("USD", "EUR")):
+            info["currency"] = meta["currency"]
+            info.pop("unconfirmed_currency")
+    except Exception:
+        pass
+
+
+def refresh(state, today, features, read=fetch, *, broker_features=None, fallback_features=None):
     old = state.get(KEY, {})
     timeout = request_timeout()
     print(f"[ETF] Timeout etf-uri.ro · conectare {timeout[0]}s, citire {timeout[1]}s", flush=True)
@@ -191,9 +209,13 @@ def refresh(state, today, features, read=fetch, *, broker_features=None):
         items = merged(periods, today)
         print(f"[ETF] {len(items)} instrumente distincte. Verificăm listările.")
         listings = dict(zip(items, pool.map(identify, items.items())))
+    # Upgrade cached fund sheets too, including same-day snapshots from older versions.
+    for path, info in listings.items():
+        if info and items[path]["current"]:
+            _listing_currency(info)
     rows = {}
     international = {info["symbol"]: info for path, info in listings.items()
-                     if info and items[path]["current"] and not info["symbol"].endswith(".RO")}
+                     if info and items[path]["current"] and not info.get("unconfirmed_currency") and not info["symbol"].endswith(".RO")}
     if broker_features and international:
         try:
             rows.update(broker_features(international))
@@ -203,7 +225,7 @@ def refresh(state, today, features, read=fetch, *, broker_features=None):
     for path, item in items.items():
         info = listings[path]
         symbol = info.get("symbol")
-        if not symbol or not item["current"] or symbol in rows:
+        if not symbol or not item["current"] or symbol in rows or info.get("unconfirmed_currency"):
             continue
         row = existing.get(symbol, {})
         if (row.get("History_Ticker") == symbol and row.get("Currency") == info["currency"]
@@ -215,6 +237,14 @@ def refresh(state, today, features, read=fetch, *, broker_features=None):
         except Exception as error:
             print(f"[ETF] {symbol} · istoric indisponibil ({type(error).__name__})")
             rows[symbol] = {}
+    # An alternative listing is only useful after the original ticker failed.
+    missing = {s: info for s, info in international.items()
+               if s in rows and not rows[s] and not info.get("unconfirmed_currency")}
+    if fallback_features and missing:
+        try:
+            rows.update(fallback_features(missing))
+        except Exception as error:
+            print(f"[ETF] Istoric alternativ indisponibil ({type(error).__name__})")
     print(f"[ETF] {sum(bool(x) for x in listings.values())} listări confirmate, "
           f"{sum(bool(x) for x in rows.values())} istorice suplimentare valide.")
     state[KEY] = dict(periods=periods, listings=listings, features=rows)
@@ -233,6 +263,8 @@ def instruments(state, today, evaluate):
         result = "Listare neconfirmată"
         if not item["current"]:
             result = "Doar arhivă"
+        elif info.get("unconfirmed_currency"):
+            result = "Monedă de tranzacționare neconfirmată"
         elif symbol:
             row = existing.get(symbol, {})
             if symbol in data["features"]:

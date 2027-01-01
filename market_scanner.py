@@ -4552,7 +4552,7 @@ def _etf_features(symbol, instrument=None, source='Yahoo Finance', *, diagnostic
     return result
 
 
-def _etf_broker_features(listings, today, use_tws, *, diagnostics=None):
+def _etf_broker_features(listings, today, use_tws, *, diagnostics=None, tradeville_cache=None):
     def evaluate(symbol, instrument, source):
         try:
             result = _etf_features(symbol, instrument, source, diagnostics=diagnostics)
@@ -4567,8 +4567,12 @@ def _etf_broker_features(listings, today, use_tws, *, diagnostics=None):
             print(f'[ETF] {symbol} · {source} istoric invalid ({type(error).__name__})')
         return {}
 
+    tradeville = None
+    if tradeville_cache is not None:
+        def tradeville(pending):
+            return etf_history.tradeville_histories(pending, today, tradeville_cache, live=use_tws)
     return etf_history.collect(listings, _load_mcp_market_instrument, _load_tws_instrument,
-                               evaluate, use_tws=use_tws)
+                               evaluate, use_tws=use_tws, tradeville=tradeville)
 
 
 def _completed_sessions(frame, bvb=False, *, europe=False):
@@ -13862,13 +13866,19 @@ def main():
             print("[ETF] Top 10 retail pe 1 săptămână, 1 lună și 1 an")
             etf_today = datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date()
             etf_diagnostics = {}
+            tv_cache = state.get(etf_rankings.KEY, {}).get("tradeville_cache", {}).copy()
             etf_rankings.refresh(
                 state, etf_today, lambda symbol: _etf_features(symbol, diagnostics=etf_diagnostics),
                 broker_features=lambda listings: _etf_broker_features(
+                    listings, etf_today, args.tws, diagnostics=etf_diagnostics, tradeville_cache=tv_cache
+                ),
+                fallback_features=lambda listings: _etf_broker_features(
                     listings, etf_today, args.tws, diagnostics=etf_diagnostics
                 ),
             )
             etf_data = state[etf_rankings.KEY]
+            active = {info.get('symbol') for info in etf_data['listings'].values()}
+            etf_data['tradeville_cache'] = {k: v for k, v in tv_cache.items() if k in active}
             etf_data['diagnostics'] = {
                 s: d for s, d in etf_diagnostics.items() if etf_data['features'].get(s) == {}
             }

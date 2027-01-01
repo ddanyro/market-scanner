@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const PAGE_CLIENT_VERSION = 6;
+  const PAGE_CLIENT_VERSION = 7;
   const BRIDGE_VERSION = 2;
   if (window.__marketScannerTradevilleBridgeVersion === PAGE_CLIENT_VERSION) return;
   window.__marketScannerTradevilleBridgeInstalled = true;
@@ -14,7 +14,7 @@
   const COMMANDS = new Set([
     "login", "persoana", "portof", "ordineActive",
     "get_Sume_inDecontare", "activecurente", "cursbnr", "graf_pers_brut",
-    "ordine", "activit"
+    "ordine", "activit", "graficdata"
   ]);
 
   function parseJsonStorage(key) {
@@ -260,7 +260,43 @@
     };
   }
 
-  async function syncTradeville(historyStart, progress, deadline) {
+  async function etfCharts(connection, symbols) {
+    if (!Array.isArray(symbols) || !symbols.length || symbols.length > 30 ||
+        symbols.some(s => typeof s !== "string" || !/^[A-Z0-9]{1,3}\.[A-Z0-9-]{1,16}$/.test(s))) {
+      throw new Error("invalid_etf_symbols");
+    }
+    const charts = [];
+    for (const symbol of new Set(symbols)) {
+      if (Date.now() + 1500 >= connection.deadline) break;
+      try {
+        const result = await sendAndWait(connection,
+          {cmd:"graficdata", prm:{simbol:symbol, lat:""}},
+          msg => (!msg.prm?.simbol || msg.prm.simbol === symbol) &&
+            (msg.err || msg.noauth || (msg.data && Object.keys(msg.data).length)), 6000);
+        const data = result.data;
+        if (result.err || result.noauth) {
+          charts.push({symbol, error:result.noauth ? "login_required" : "chart_rejected"});
+        } else if (typeof data === "string" && /deschide/i.test(data.slice(0, 400))) {
+          charts.push({symbol, csv:data.slice(0, 1500000)});
+        } else {
+          const rows = typeof data === "object" ? decodeRows(data) : [];
+          const bars = rows.slice(-600).map(row => Object.fromEntries(
+            Object.entries(row || {}).filter(([key,val]) =>
+              /^(data|date|deschide|maxim|minim|last|volum|open|high|low|close|volume)$/i.test(key)
+              && ["number","string"].includes(typeof val))));
+          charts.push({symbol, bars, format:typeof data,
+            fields:Object.keys(rows[0] || {}).filter(k=>/^[a-zA-Z_]{1,24}$/.test(k)).slice(0,25)});
+        }
+      } catch (_) {
+        // A late untagged response must never be attributed to the next symbol.
+        charts.push({symbol, error:"chart_timeout"});
+        break;
+      }
+    }
+    return {schema:"market-scanner.tradeville.etf.v1", charts};
+  }
+
+  async function syncTradeville(historyStart, progress, deadline, etfSymbols) {
     progress("page");
     historyStart = /^\d{4}-\d{2}-\d{2}$/.test(String(historyStart || ""))
       ? String(historyStart)
@@ -290,6 +326,7 @@
       const peopleResponse = usableResponse(await sendAndWait(
         connection, { cmd: "persoana", persoana: initialPerson }
       ), "persoana");
+      if (etfSymbols !== undefined) return await etfCharts(connection, etfSymbols);
       const people = decodeRows(peopleResponse.data).filter(
         item => item && item.persoana && item.nume
       );
@@ -338,7 +375,7 @@
           stage, account, seq: ++seq
         }, window.location.origin);
       };
-      const snapshot = await syncTradeville(request.historyStart, progress, deadline);
+      const snapshot = await syncTradeville(request.historyStart, progress, deadline, request.etfSymbols);
       progress("delivery");
       window.postMessage({
         source: RESULT_SOURCE,

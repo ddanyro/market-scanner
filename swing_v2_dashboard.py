@@ -835,10 +835,11 @@ def _tradeville_sheet(info, row):
     html += (f'<p><b>Preț pe etf-uri.ro · {text(str(info["sheet_price"]).replace(".", ","))}</b>'
              f' · {text(day)}' + (' · din cache' if info.get("cached") else '')
              + (f' · variație zilnică {text(change.replace(".", ","))}' if change else '')
-             + f' · monedă de referință {text(info.get("currency"))}</p>')
+             + f' · monedă de referință {text(info.get("reference_currency") or info.get("currency"))}</p>')
     features = row.get("Swing_V2") or {}
     stats = features.get("etf_history") or {}
-    if (not stats.get("alternative") and row.get("Currency") == info.get("currency")
+    if (not stats.get("alternative") and not info.get("reference_currency")
+            and row.get("Currency") == info.get("currency")
             and row.get("History_Ticker") == info.get("symbol")):
         close = next((bar.get("close") for bar in stats.get("candles", []) if bar.get("date") == day), None)
         if features.get("session") == day:
@@ -901,6 +902,7 @@ def _retail_unrated(item, view, result, group, diagnostic):
         "Istoric insuficient sau invalid": "Analiza cere minimum 65 de ședințe valide cu preț și volum.",
         "Doar arhivă": "Instrumentul apare numai în clasamente neactualizate.",
         "Listare neconfirmată": "Bursa sau moneda instrumentului nu a putut fi verificată.",
+        "Monedă de tranzacționare neconfirmată": "Fișa indică doar moneda de referință a fondului.",
         "Istoric vechi": "Ultima ședință disponibilă este prea veche pentru evaluare.",
     }
     if diagnostic and result == "Istoric insuficient sau invalid":

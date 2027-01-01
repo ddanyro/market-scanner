@@ -15,7 +15,7 @@ Nu conține comenzi de creare, modificare sau anulare a ordinelor.
 
 După instalare sau după modificarea extensiei, apasă **Reload** pe cardul ei.
 Insigna extensiei devine `ON` când bridge-ul este activ în fila Tradeville.
-După trecerea la versiunea 1.3.4, reîncarcă și fila Tradeville pentru a elimina
+După trecerea la versiunea 1.6.0, reîncarcă și fila Tradeville pentru a elimina
 bucla veche a extensiei. Joburile expirate sunt acum eliberate automat; un
 răspuns întârziat al unui job vechi nu poate bloca sau înlocui jobul nou.
 Mesajul „extensia a preluat jobul” confirmă numai legătura locală, nu loginul
@@ -54,3 +54,19 @@ Evaluarea pozițiilor Tradeville folosește prețul din snapshotul contului,
 expirate sau o actualizare ulterioară a cotațiilor de cercetare nu îl
 suprascrie. Istoricul pentru indicatori rămâne separat de prețul de evaluare;
 `Valuation_Source` și `Valuation_As_Of` păstrează sursa și data snapshotului.
+
+
+## Istoric ETF în update_all
+
+Începând cu 1.6.0, o cerere separată de portofoliu folosește comanda
+read-only `graficdata` pentru listările internaționale din etf-uri.ro
+fără istoric MCP valid pe bursa cerută. Lasă deschis portalul autentificat.
+Datele de cont și ordinele nu sunt solicitate de acest job. Dacă extensia
+nu răspunde, scanarea continuă cu celelalte surse. Poți dezactiva citirea
+locală prin `TRADEVILLE_WS_SYNC_ENABLED=false`.
+
+Scannerul păstrează până la 300 de ședințe încheiate, cu volum pozitiv,
+în `swing_v2_etfs.tradeville_cache` din starea privată a dashboardului.
+GitHub Actions citește doar istoricul salvat pentru același simbol, ISIN și
+monedă. Nu necesită sesiune de broker. O serie cu mai puțin de 65 de ședințe
+sau cu ultima observație mai veche de patru zile nu intră în analiză.

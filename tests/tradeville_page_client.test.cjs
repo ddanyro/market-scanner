@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 
-async function collect(failDetails = false) {
+async function collect(failDetails = false, etfSymbols) {
   const sent = [], progress = [];
   let listener, finish;
   const done = new Promise(resolve => { finish = resolve; });
@@ -31,6 +31,7 @@ async function collect(failDetails = false) {
       if (req.cmd === 'ordine') data = [{idord:'C1',simbol:'TVBETETF',obs:this.person === 'A' ? 'P<54' : 'P<55'}];
       if (req.cmd === 'activit') data = [{simbol:'TVBETETF',op:'cump',cant:10,data:'2026-09-01T00:00:00Z'}];
       if (req.cmd === 'graf_pers_brut') data = [{data:'2026-10-08',nav:100}];
+      if (req.cmd === 'graficdata') data = [{data:'2026-12-30',deschide:10,maxim:12,minim:9,last:11,volum:25,extra:'private'}];
       const fail = failDetails && req.cmd === 'ordine';
       queueMicrotask(() => this.handlers.message({data:JSON.stringify({cmd:req.cmd,prm:req.prm,OK:fail?0:1,err:fail?'unavailable':null,data})}));
     }
@@ -40,7 +41,7 @@ async function collect(failDetails = false) {
     WebSocket:Socket, Date, Intl, setTimeout, clearTimeout});
   vm.runInContext(fs.readFileSync('tradeville_bridge/page_ws_client.js','utf8'), context);
   listener({source:window,origin:window.location.origin,data:{
-    source:'market-scanner-tradeville-extension-v2',type:'SYNC',historyStart:'2025-09-16'}});
+    source:'market-scanner-tradeville-extension-v2',type:'SYNC',etfSymbols,historyStart:'2025-09-16'}});
   return {result:await done,sent,progress};
 }
 
@@ -79,4 +80,19 @@ test('progress reports ordered stages for both accounts without financial data',
        'ordine', 'activit', 'graf_pers_brut', 'complete']);
   }
   assert.ok(progress.every(p => !p.snapshot && !p.token && !p.person));
+});
+
+test('ETF jobs never request accounts, positions or orders', async () => {
+  const {result,sent} = await collect(false, ['DE.BTCE', 'DE.W1TB', 'DE.BTCE']);
+  assert.equal(result.ok, true);
+  assert.deepEqual(sent.map(x=>x.cmd), ['login','persoana','graficdata','graficdata']);
+  assert.equal(result.snapshot.charts[1].symbol, 'DE.W1TB');
+  assert.equal(result.snapshot.charts[0].bars[0].volum, 25);
+  assert.equal(result.snapshot.charts[0].bars[0].extra, undefined);
+  assert.equal(result.snapshot.accounts, undefined);
+});
+test('ETF bridge rejects invalid identifiers', async () => {
+  const {result,sent} = await collect(false, ['DE.X&foo']);
+  assert.equal(result.ok, false);
+  assert.ok(!sent.some(x=>x.cmd==='graficdata'));
 });

@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const CONTENT_BRIDGE_VERSION = 4;
+  const CONTENT_BRIDGE_VERSION = 5;
   if (window.__marketScannerTradevilleContentBridgeVersion === CONTENT_BRIDGE_VERSION) {
     // The service worker may inject the bridge into a tab that already received
     // the manifest content script. Never create a second polling loop.
@@ -59,6 +59,7 @@ async function pollBridge() {
     jobId: response.job.id,
     token: response.job.token,
     expiresAt: activeDeadline,
+    etfSymbols: response.job.etfSymbols,
     historyStart: response.job.historyStart
   }, window.location.origin);
 }

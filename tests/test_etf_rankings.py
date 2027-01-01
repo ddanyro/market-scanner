@@ -253,3 +253,40 @@ def test_tradeville_portal_link_bvb_and_missing_price():
     assert 'href="https://portal.tradeville.ro/portal/app/symbol/PTENGETF"' in html
     assert 'Preț pe' not in html
     assert not dashboard._tradeville_sheet(dict(tradeville_code='../bad'), {})
+
+
+def test_alternatives_only_after_exact_history_fails():
+    calls = []
+    def yahoo(symbol):
+        calls.append(symbol)
+        return {} if symbol == 'F2.DE' else {'source':'Yahoo'}
+    def fallback(items):
+        assert set(items) == {'F2.DE'}
+        assert 'F2.DE' in calls
+        return {'F2.DE':{'source':'Alternative'}}
+    state = {}
+    etf.refresh(state, DAY, yahoo, read, broker_features=lambda _: {'F1.DE':{'source':'Tradeville'}},
+                fallback_features=fallback)
+    rows = state[etf.KEY]['features']
+    assert 'F1.DE' not in calls
+    assert [rows[f'F{i}.DE']['source'] for i in range(3)] == ['Yahoo','Tradeville','Alternative']
+
+
+def test_upgrade_same_day_tradeville_currency(monkeypatch):
+    from unittest.mock import Mock
+
+    state = {}
+    etf.refresh(state, DAY, lambda _: {}, read)
+    path = "/etf/Fund-0"
+    state[etf.KEY]["listings"][path]["currency"] = "USD"
+    ticker = Mock()
+    ticker.return_value.get_history_metadata.return_value = {
+        "symbol": "F0.DE", "exchangeName": "GER", "currency": "EUR",
+    }
+    monkeypatch.setattr("yfinance.Ticker", ticker)
+    etf.refresh(state, DAY, lambda _: {}, read)
+    info = state[etf.KEY]["listings"][path]
+    assert info["currency"] == "EUR"
+    assert info["reference_currency"] == "USD"
+    assert not info.get("unconfirmed_currency")
+    ticker.assert_called_once_with("F0.DE")

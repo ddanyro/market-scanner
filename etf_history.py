@@ -1,6 +1,9 @@
 """Listing-specific, read-only history for the retail ETF simulation."""
 import asyncio
 import os
+import re
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -130,7 +133,7 @@ def complete_bars(payload):
     return ibkr_mcp._normalise_price_history({key: payload[key][start:] for key in columns})
 
 
-async def mcp_histories(listings):
+async def mcp_histories(listings, *, allow_alternative=True):
     import ibkr_mcp
     if not ibkr_mcp.runtime_enabled() or os.getenv('IBKR_MCP_MARKET_DATA_ENABLED', '1').lower() in (
         '0', 'false', 'no', 'off'
@@ -142,7 +145,7 @@ async def mcp_histories(listings):
         async def fetch(symbol, info):
             async with semaphore:
                 try:
-                    contract = await resolve(session, info, allow_alternative=True)
+                    contract = await resolve(session, info, allow_alternative=allow_alternative)
                     if not contract:
                         print(f'[ETF] {symbol} · MCP fără listare verificată, încercăm celelalte surse')
                         return
@@ -210,9 +213,97 @@ def tws_histories(listings):
     return histories
 
 
-def collect(listings, cached_mcp, cached_tws, evaluate, *, use_tws):
+def tradeville_bars(chart, today):
+    """Read only complete, traded daily OHLCV observations, never a placeholder."""
+    import tradeville_market_data as tv
+    csv = chart.get("csv")
+    if not csv and chart.get("bars"):
+        frame = pd.DataFrame(chart["bars"])
+        frame.columns = [str(c).lower() for c in frame.columns]
+        csv = frame.rename(columns=dict(date="data", open="deschide", high="maxim",
+                                         low="minim", close="last", volume="volum")).to_csv(index=False)
+    frame = tv.parse_chart_payload({"data": csv}, now=today, min_observations=65, max_age_days=5)
+    frame = frame[(frame.index.dayofweek < 5) & (frame.index.date <= today)
+                  & (frame.Volume > 0) & np.isfinite(frame).all(axis=1)]
+    if len(frame) < 65 or (today - frame.index[-1].date()).days > 4:
+        return []
+    return [dict(date=day.date().isoformat(), **{k.lower(): float(v) for k, v in row.items()})
+            for day, row in frame.tail(300).iterrows()]
+
+
+def _tradeville_session_closed(country, today):
+    zone, close = (("America/New_York", time(16, 15)) if country == "US" else
+                   ("Europe/Berlin", time(17, 45)))
+    now = datetime.now(ZoneInfo(zone))
+    return now.date() > today or (now.date() == today and now.time() >= close)
+
+
+def tradeville_histories(listings, today, cache, *, live):
+    """Use only the original Tradeville listing, including when served from R2."""
+    import tradeville_bridge as bridge
+    import tradeville_market_data as tv
+    venues = {"DE": "DE", "IT": "MI", "FR": "PA", "NL": "AS", "ES": "MC",
+              "GB": "L", "UK": "L", "US": ""}
+    result, pending = {}, {}
+    for symbol, info in listings.items():
+        code = info.get("tradeville_code") or ""
+        country, _, ticker = code.partition(".")
+        if (country not in venues or not re.fullmatch(r"[A-Z0-9-]{1,16}", ticker)
+                or symbol != (ticker + "." + venues[country]).rstrip(".")
+                or not info.get("isin") or info.get("unconfirmed_currency")):
+            continue
+        identity = dict(code=code, isin=info["isin"], currency=info["currency"])
+        old = cache.get(symbol, {})
+        if old.get("identity") == identity and old.get("bars"):
+            try:
+                bars = tradeville_bars({"bars": old["bars"]}, today)
+                if bars:
+                    result[symbol] = {"bars": bars, "cached": True}
+                    if (old.get("checked") == str(today) and
+                            (old.get("after_close") or not _tradeville_session_closed(country, today))):
+                        continue
+            except (tv.TradevilleDataError, TypeError, ValueError, KeyError):
+                pass
+        pending[code] = (symbol, identity)
+    if (not pending or not live or os.getenv("GITHUB_ACTIONS") == "true"
+            or os.getenv("TRADEVILLE_WS_SYNC_ENABLED", "true").lower() != "true"):
+        return result
+    try:
+        payload = bridge._read_attempt(50, bridge.DEFAULT_HOST, bridge.DEFAULT_PORT,
+                                       etf_symbols=list(pending))
+        if not isinstance(payload, dict) or payload.get("schema") != "market-scanner.tradeville.etf.v1":
+            print("[ETF] Reîncarcă extensia Tradeville 1.6.0 și fila portalului.")
+            return result
+        for chart in payload.get("charts", []):
+            match = pending.pop(chart.get("symbol"), None) if isinstance(chart, dict) else None
+            if not match:
+                continue
+            symbol, identity = match
+            try:
+                bars = tradeville_bars(chart, today)
+            except (tv.TradevilleDataError, TypeError, ValueError, KeyError):
+                bars = []
+            if not bars:
+                print(f"[ETF] {symbol} · Tradeville fără istoric valid")
+                continue
+            if symbol in result and result[symbol]["bars"][-1]["date"] > bars[-1]["date"]:
+                continue
+            result[symbol] = {"bars": bars}
+            after_close = _tradeville_session_closed(identity["code"].split(".")[0], today)
+            closed = bars if after_close else [b for b in bars if b["date"] < str(today)]
+            if len(closed) >= 65:
+                cache[symbol] = dict(identity=identity, checked=str(today), after_close=after_close, bars=closed)
+    except (OSError, TimeoutError, bridge.SnapshotError) as exc:
+        print(f"[ETF] Tradeville indisponibil ({type(exc).__name__}). Continuăm cu celelalte surse.")
+    return result
+
+
+def collect(listings, cached_mcp, cached_tws, evaluate, *, use_tws, tradeville=None):
     results = {}
-    for source, loader in [('IBKR MCP', cached_mcp), ('IBKR TWS', cached_tws)]:
+    sources = [('IBKR MCP', cached_mcp), ('IBKR TWS', cached_tws)]
+    if tradeville is not None:
+        sources = sources[:1]
+    for source, loader in sources:
         pending = {}
         for symbol, info in listings.items():
             if symbol in results:
@@ -230,7 +321,7 @@ def collect(listings, cached_mcp, cached_tws, evaluate, *, use_tws):
         if not pending or (source == 'IBKR TWS' and not use_tws):
             continue
         try:
-            histories = (asyncio.run(mcp_histories(pending)) if source == 'IBKR MCP'
+            histories = (asyncio.run(mcp_histories(pending, allow_alternative=tradeville is None)) if source == 'IBKR MCP'
                          else tws_histories(pending))
         except (Exception, asyncio.CancelledError) as error:
             print(f'[ETF] {source} indisponibil ({type(error).__name__})')
@@ -239,4 +330,13 @@ def collect(listings, cached_mcp, cached_tws, evaluate, *, use_tws):
             result = evaluate(symbol, history, source)
             if result:
                 results[symbol] = result
+    if tradeville is not None:
+        pending = {k: v for k, v in listings.items() if k not in results}
+        if pending:
+            for symbol, history in tradeville(pending).items():
+                source = "Tradeville WebSocket" + (" (cache)" if history.get("cached") else "")
+                result = evaluate(symbol, history, source)
+                if result:
+                    results[symbol] = result
+                    print(f"[ETF] {symbol} · {source} · {len(history['bars'])} ședințe")
     return results

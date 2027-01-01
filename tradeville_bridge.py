@@ -885,7 +885,7 @@ def persist_snapshot(
                            for item in validated['accounts']
                            for error in item.get('enrichment_errors', [])]
     if validated.get('enrichment_version') != 1:
-        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.5.1 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
+        enrichment_warnings.append('Reîncarcă extensia Tradeville 1.6.0 și toate filele Tradeville: lipsesc condițiile și tranzacțiile.')
     status = _status_payload(
         True,
         fetched_at=validated["fetched_at"],
@@ -965,6 +965,7 @@ STAGES = {
     "ordine": "detalii ordine condiționate",
     "activit": "istoric tranzacții",
     "graf_pers_brut": "istoric portofoliu",
+    "graficdata": "istoric ETF",
     "complete": "colectare încheiată",
     "delivery": "trimitere rezultat către scanner",
 }
@@ -972,6 +973,7 @@ STAGES = {
 
 class _BridgeState:
     def __init__(self, timeout: float = DEFAULT_TIMEOUT) -> None:
+        self.etf_symbols = None
         self.job_id = secrets.token_urlsafe(12)
         self.token = secrets.token_urlsafe(32)
         self.history_start = _history_start().isoformat()
@@ -1036,6 +1038,7 @@ def _handler_factory(state: _BridgeState):
                 state.stage = "cerere preluată de extensie, fără progres confirmat de pagină"
                 print("Tradeville bridge: extensia a preluat jobul; aștept rezultatul paginii Tradeville.", flush=True)
                 payload = {
+                    **({"etfSymbols": state.etf_symbols} if state.etf_symbols else {}),
                     "id": state.job_id,
                     "token": state.token,
                     "historyStart": state.history_start,
@@ -1120,10 +1123,11 @@ def run_sync(
     return persist_snapshot(snapshot, password=password, expected_accounts=expected_accounts)
 
 
-def _read_attempt(timeout, host, port):
+def _read_attempt(timeout, host, port, *, etf_symbols=None):
     if host not in {"127.0.0.1", "::1", "localhost"}:
         raise SnapshotError("bridge-ul poate asculta numai pe loopback")
     state = _BridgeState(timeout)
+    state.etf_symbols = etf_symbols
     server = ThreadingHTTPServer((host, port), _handler_factory(state))
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
