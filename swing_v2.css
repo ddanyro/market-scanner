@@ -126,3 +126,16 @@
 .v2-etfs .v2-company { overflow-wrap: anywhere; }
 .v2-etfs .v2-chevron { grid-column: -2; }
 .v2-etfs .v2-item:is([data-group=none],[data-group=missing]) .v2-badge { color: var(--v2-muted); background: transparent; padding-left: 0; }
+
+.swing-v2 .v2-archive {
+    margin: 12px 0;
+    border: 1px solid var(--v2-line);
+    border-radius: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    font-size: 14px;
+}
+.v2-archive summary { cursor: pointer; font-weight: 650; }
+.v2-archive ul { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+.v2-archive li { border-top: 1px solid var(--v2-line); padding: 8px 0; }
+.v2-archive small { color: #526077; }

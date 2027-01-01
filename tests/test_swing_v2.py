@@ -409,3 +409,58 @@ def test_empty_bvb_keeps_selector_and_never_inherits_us_regime():
     assert "Date insuficiente" in soup.select_one('.v2-top [data-context="BVB"]').text
     assert "Niciun scenariu" in soup.select_one('[data-scope="BVB"]').text
     assert "Date insuficiente pentru TVBETETF" in soup.select_one('details[data-context="BVB"]').text
+
+
+def test_archived_swing_analysis_is_display_only_and_expires_on_no_setup(prices):
+    from bs4 import BeautifulSoup
+    features = v.features(prices["AMT"], prices["^GSPC"])
+    row = dict(Ticker="AMT", History_Ticker="AMT", Currency="USD", Swing_V2=features)
+    state = dict(watchlist=[row])
+    market = dict(day=DAY, regime="FAVORABLE", reason="Test")
+
+    def refresh():
+        html, _ = dashboard.generate(state, market, {}, NOW, [], {}, {}, None, True)
+        return BeautifulSoup(html, "html.parser")
+
+    assert not refresh().select(".v2-archive")
+    ledger = json.dumps(state["swing_v2_history"])
+    for partial in ({}, dict(features, session="2026-12-17"), dict(session=DAY)):
+        row["Swing_V2"] = partial
+        page = refresh()
+        archive = page.select_one('.v2-archive[data-context="SUA"]')
+        assert "AMT" in archive.text and "18.12.2026" in archive.text
+        assert not page.select(".v2-item") and "BUY" not in archive.text
+        assert json.dumps(state["swing_v2_history"]) == ledger
+    row["Swing_V2"] = dict(features, rules=[])
+    assert not refresh().select(".v2-archive")
+    row["Swing_V2"] = {}
+    assert not refresh().select(".v2-archive")
+
+
+def test_etf_archive_handles_failed_rankings_and_listing_change(prices):
+    from bs4 import BeautifulSoup
+    import etf_rankings as etf
+
+    features = v.features(prices["AMT"], prices["^GSPC"])
+    path = "/etf/Fund-1"
+    period = dict(day=DAY, entries=[dict(path=path, ticker="FUND", name="Fund", change=1.2)])
+    info = dict(symbol="FUND.DE", currency="EUR", isin="TEST")
+    data = dict(periods={"1w": period}, listings={path: info}, features={"FUND.DE":features})
+    state = {etf.KEY: data, "watchlist":[]}
+
+    def refresh():
+        market = dict(day=DAY, regime="FAVORABLE", reason="Test")
+        html, _ = dashboard.generate(state, market, {}, NOW, [], {}, {}, None, True)
+        return BeautifulSoup(html, "html.parser").select_one(".v2-etfs")
+
+    assert not refresh().select(".v2-archive")
+    period["failed"] = True
+    assert "FUND.DE" in refresh().select_one(".v2-archive").text
+    period["failed"] = False
+    data["features"]["FUND.DE"] = {}
+    page = refresh()
+    assert "18.12.2026" in page.select_one('.v2-archive[data-context="Internațional"]').text
+    assert not page.select('[data-group="buy"]')
+    assert not state["swing_v2_history"]
+    info["isin"] = "REPLACEMENT"
+    assert not refresh().select(".v2-archive")

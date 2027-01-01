@@ -292,7 +292,60 @@ def calendar_records(calendar, day):
     return result
 
 
-def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, retail=False):
+def _session(features):
+    try:
+        return date.fromisoformat(features["session"])
+    except (ValueError, TypeError, KeyError):
+        return None
+
+
+class AnalysisHistory:
+    """Display-only results keyed by listing, outside the research ledger."""
+
+    def __init__(self, previous):
+        self.previous = previous
+        self.saved = {}
+        self.notes = {}
+
+    def prior(self, key, identity):
+        old = self.previous.get(key, {})
+        return old if old.get("identity") == identity else {}
+
+    def update(self, key, identity, market, session, plans, reason=""):
+        if reason:
+            old = self.prior(key, identity)
+            if old:
+                self.saved[key] = old
+                if old["plans"]:
+                    self.notes[key] = (market, old, reason)
+            return
+        self.notes.pop(key, None)
+        self.saved[key] = dict(identity=identity, session=session, plans=[
+            {field: p[field] for field in ("symbol", "strategy", "score", "currency", "entry", "stop")}
+            for p in plans
+        ])
+
+    def html(self):
+        groups = {}
+        for key, (market, record, reason) in sorted(self.notes.items()):
+            stamp = date.fromisoformat(record["session"]).strftime("%d.%m.%Y")
+            rows = groups.setdefault(market, [])
+            for p in record["plans"]:
+                strategy = model.LABELS.get(p["strategy"], p["strategy"])
+                rows.append(f'<li><b>{text(p["symbol"])} · {stamp}</b> · {text(strategy)} · '
+                            f'scor {p["score"]}/100 · intrare {fmt(p["entry"])} · '
+                            f'stop {fmt(p["stop"])} {text(p["currency"])}<br>'
+                            f'<small>{text(reason)}</small></li>')
+        return "".join(
+            f'<details class="v2-archive" data-context="{market}"><summary>'
+            f'Ultima analiză validă · {market} · {len(rows)} scenarii istorice</summary>'
+            '<p>Actualizare incompletă. Nivelurile de mai jos sunt istorice și nu reprezintă '
+            'semnale active.</p><ul>' + "".join(rows) + '</ul></details>'
+            for market, rows in groups.items()
+        )
+
+
+def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, retail=False, history=None):
     today = now.date()
     rows = state.get("watchlist") or []
     events = json.loads(EVENT_FILE.read_text()) + list(extra) + calendar_records(calendar, str(today))
@@ -301,20 +354,31 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
     for row in rows:
         symbol = row.get("Ticker", "")
         ro = symbol.endswith(".RO")
-        if row.get("History_Ticker") != symbol:
+        market_name = "BVB" if ro else "SUA"
+        expected = "RON" if ro else "USD"
+        if not retail and row.get("Currency") != expected:
+            if history and not row.get("Currency"):
+                history.update(symbol, expected, market_name, None, [], "Monedă neconfirmată.")
             continue
-        if not retail and row.get("Currency") != ("RON" if ro else "USD"):
-            continue
-        counts = by_market["BVB" if ro else "SUA"]
+        counts = by_market[market_name]
         f = row.get("Swing_V2") or {}
-        if not f:
-            counts["missing"] += 1
-            continue
-        if (
-            row.get("Data_Refresh_Status") == "stale_cache"
-            or not today - timedelta(days=4) <= date.fromisoformat(f["session"]) <= today
-        ):
-            counts["stale"] += 1
+        session = _session(f)
+        old = history.prior(symbol, row["Currency"]) if history else {}
+        reason = ""
+        if row.get("History_Ticker") != symbol:
+            reason = "Listare neconfirmată."
+        elif not session:
+            reason = "Lipsesc datele tehnice sau data ședinței."
+        elif row.get("Data_Refresh_Status") == "stale_cache":
+            reason = "Actualizarea cotației a eșuat."
+        elif not today - timedelta(days=4) <= session <= today:
+            reason = "Ședința nu este actuală."
+        elif old and f["session"] < old["session"]:
+            reason = "Sursa a returnat o ședință anterioară."
+        if reason:
+            counts["stale" if session else "missing"] += 1
+            if history:
+                history.update(symbol, row["Currency"], market_name, None, [], reason)
             continue
         counts["scanned"] += 1
         ctx = bvb if ro else market
@@ -344,7 +408,17 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
         if row.get("Earnings_Status") == "UNKNOWN":
             ev["flags"].append("Data raportării neconfirmată")
         te = model.technical(row.get("Technical_Events"), f["session"])
-        for p in model.evaluate(f, ctx, row.get("Sector"), ev, te, ro):
+        try:
+            scenarios = model.evaluate(f, ctx, row.get("Sector"), ev, te, ro)
+        except (KeyError, ValueError, TypeError, ArithmeticError, IndexError):
+            if not history:
+                raise
+            history.update(symbol, row["Currency"], market_name, None, [], "Date tehnice incomplete.")
+            counts["scanned"] -= 1
+            counts["missing"] += 1
+            continue
+        start = len(all_plans)
+        for p in scenarios:
             p.update(
                 symbol=symbol,
                 currency=row["Currency"],
@@ -358,6 +432,9 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
                 profile=profile,
             )
             all_plans.append(p)
+        if history:
+            reason = "Regimul pieței nu poate fi confirmat." if ctx["regime"] == "UNKNOWN" else ""
+            history.update(symbol, row["Currency"], market_name, f["session"], all_plans[start:], reason)
     stats = {key: sum(counts[key] for counts in by_market.values()) for key in ("scanned", "missing", "stale")}
     stats["by_market"] = by_market
     return sorted(all_plans, key=lambda x: (not x["verdict"].startswith("BUY"), -x["score"])), stats
@@ -914,7 +991,7 @@ def _retail_unrated(item, view, result, group, diagnostic):
     <div class="v2-body">{view['details']}</div></details>"""
 
 
-def retail_panel(state, today, evaluate):
+def retail_panel(state, today, evaluate, history=None):
     data = state.get(etf_rankings.KEY)
     if not data:
         return ""
@@ -922,6 +999,27 @@ def retail_panel(state, today, evaluate):
     counts = dict.fromkeys(groups, 0)
     cards = []
     for item, info, url, row, result in etf_rankings.instruments(state, today, evaluate):
+        if history:
+            key = item["path"]
+            identity = [item["ticker"], info.get("symbol"), info.get("currency"), info.get("isin")]
+            earlier = history.previous.get(key, {}).get("identity")
+            if not info and earlier and earlier[0] == item["ticker"]:
+                identity = earlier
+            old = history.prior(key, identity)
+            features = row.get("Swing_V2") or {}
+            session = features.get("session")
+            if old and session and session < old["session"]:
+                result = "Istoric vechi"
+            plans = [result] if isinstance(result, dict) else []
+            alternative = (features.get("etf_history") or {}).get("alternative")
+            if plans and alternative:
+                label = f'{identity[1]} · listare {alternative["symbol"]} ({alternative["city"]})'
+                plans = [dict(result, symbol=label, currency=alternative["currency"])]
+            reason = "" if plans or result == "Fără configurație" else result
+            if plans and result.get("regime") == "UNKNOWN":
+                reason = "Regimul pieței nu poate fi confirmat."
+            history.update(key, identity, "BVB" if identity[2] == "RON"
+                           else "Internațional", session, plans, reason)
         view = _retail_info(item, info, url, row)
         if isinstance(result, dict):
             group, score = _group(result), result["score"]
@@ -950,11 +1048,11 @@ def retail_panel(state, today, evaluate):
     <p class="v2-help">{' &nbsp; | &nbsp; '.join(dates)}</p>
     <p data-context="Internațional" class="v2-help">Pentru listările internaționale, piața SUA este un reper aproximativ.</p>
     <p data-context="BVB" class="v2-help">Pentru listările BVB folosim contextul pieței românești.</p>
-    {tools}<p class="v2-help">Afișăm primul scenariu pe instrument. Scorul din 100 măsoară calitatea scenariului.
+    {tools}{history.html() if history else ""}<p class="v2-help">Afișăm primul scenariu pe instrument. Scorul din 100 măsoară calitatea scenariului.
     Simularea nu trimite ordine.</p></section>"""
 
 
-def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
+def panel(plans, stats, market, ctx, assess, bvb=None, retail_html="", archive=""):
     bvb = bvb or {}
     coverage = stats.get("by_market", {})
     counts = {key: 0 for key in GROUPS}
@@ -978,7 +1076,7 @@ def panel(plans, stats, market, ctx, assess, bvb=None, retail_html=""):
     return f"""<section class="swing-v2" aria-label="Oportunități Swing V2"><style>{css}</style>
     <div class="v2-top"><div><h3>Oportunități Swing V2</h3><span class="v2-tag">Simulare</span></div>
       <div class="v2-regimes">{_market_label("SUA", market)}{_market_label("BVB", bvb)}</div></div>
-    {headlines}{tools}
+    {headlines}{tools}{archive}
     <div class="v2-info">{_market_details(market, coverage.get("SUA"))}
       {_bvb_details(bvb, coverage.get("BVB"))}{_budget_details(ctx)}</div>
     {'' if coverage else _coverage(stats)}
@@ -1074,7 +1172,10 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
         data = pd.read_csv(os.environ["SWING_V2_INTRADAY"])
         data.index = pd.to_datetime(data["timestamp"], utc=True)
         intraday = dict(tuple(data.groupby("symbol")))
-    plans, stats = collect(state, market, bvb, now, calendar, extra, intraday)
+    previous = state.get("swing_v2_last_valid") or {}
+    stocks = AnalysisHistory(previous.get("stocks", {}))
+    funds = AnalysisHistory(previous.get("funds", {}))
+    plans, stats = collect(state, market, bvb, now, calendar, extra, intraday, history=stocks)
     ctx = risk_context(
         snapshot,
         rates,
@@ -1088,17 +1189,22 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
             {"watchlist": [row], "swing_v2_sources": state.get("swing_v2_sources", {})},
             market, bvb, now, calendar, extra, intraday, retail=True,
         )
-        if stats_etf["stale"]:
-            return "Istoric vechi"
+        if stats_etf["stale"] or stats_etf["missing"]:
+            return "Istoric vechi" if stats_etf["stale"] else "Istoric insuficient sau invalid"
         if not candidates:
             return "Fără configurație"
         return candidates[0]
 
-    retail_html = retail_panel(state, now.date(), evaluate_etf)
-    html = panel(plans, stats, market, ctx, assess, bvb=bvb, retail_html=retail_html)
+    retail_html = retail_panel(state, now.date(), evaluate_etf, funds)
+    html = panel(plans, stats, market, ctx, assess, bvb=bvb, retail_html=retail_html, archive=stocks.html())
     changed = False
     if persist:
         changed = record(state, plans, market, now)
+        saved = dict(stocks=stocks.saved if "watchlist" in state else stocks.previous,
+                     funds=funds.saved if state.get(etf_rankings.KEY) else funds.previous)
+        if saved != previous:
+            state["swing_v2_last_valid"] = saved
+            changed = True
         if market.get("day") and state.get("swing_v2_market") != market:
             state["swing_v2_market"] = market
             changed = True
