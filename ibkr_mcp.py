@@ -1298,7 +1298,7 @@ async def _fetch_market_instrument(
     session: ReadOnlyMCPSession,
     symbol: str,
     cache: dict[str, Any],
-    force_quote: bool = False,
+    force_quote: bool = False, required_session: str = "",
 ) -> tuple[str, dict[str, Any] | None, str | None]:
     normalized = _market_symbol(symbol)
     cache.setdefault("failures", {})
@@ -1336,6 +1336,12 @@ async def _fetch_market_instrument(
     existing_bars = (
         list(existing.get("bars") or []) if isinstance(existing, dict) else []
     )
+    # A confirmed index session can be missing even after a successful
+    # calendar-based check (holiday, delayed publication or partial reply).
+    if required_session and (not existing_bars or _bar_session_date(existing_bars[-1]) < required_session):
+        history_needed = True
+        full_refresh = full_refresh or len(existing_bars) < 65
+        session_key = required_session
     history_arguments = {
         "contract_id": contract["contract_id"],
         "security_type": contract.get("security_type", "STK"),
@@ -1495,7 +1501,7 @@ async def _fetch_market_instrument(
 async def _prefetch_market_data_async(
     symbols: list[str], concurrency: int,
     batch_size: int = MARKET_DATA_BATCH_SIZE,
-    force_quotes: bool = False,
+    force_quotes: bool = False, required_session: str = "",
 ) -> dict[str, Any]:
     cache = _read_market_cache()
     unique_symbols = sorted(set(
@@ -1565,6 +1571,10 @@ async def _prefetch_market_data_async(
             async def fetch(symbol):
                 async with semaphore:
                     try:
+                        if required_session:
+                            return await _fetch_market_instrument(
+                                session, symbol, cache, force_quote=True, required_session=required_session
+                            )
                         if force_quotes:
                             return await _fetch_market_instrument(
                                 session, symbol, cache, force_quote=True
@@ -1613,7 +1623,7 @@ async def _prefetch_market_data_async(
 def prefetch_market_data(
     symbols: list[str], *, concurrency: int = MARKET_DATA_CONCURRENCY,
     batch_size: int = MARKET_DATA_BATCH_SIZE,
-    force_quotes: bool = False,
+    force_quotes: bool = False, required_session: str = "",
 ) -> dict[str, Any]:
     """Prefetch local OHLCV + snapshot, fără autentificare interactivă."""
     if not symbols:
@@ -1622,7 +1632,8 @@ def prefetch_market_data(
                 "errors": {}, "updated_symbols": [], "cached_symbols": []}
     return asyncio.run(
         _prefetch_market_data_async(
-            symbols, concurrency, batch_size, force_quotes=force_quotes
+            symbols, concurrency, batch_size, force_quotes=force_quotes or bool(required_session),
+            required_session=required_session,
         )
     )
 

@@ -292,6 +292,27 @@ def calendar_records(calendar, day):
     return result
 
 
+def market_day(context, ro):
+    value = ((context.get("tvbetetf") or {}).get("observed_at") if ro else context.get("day"))
+    try:
+        return date.fromisoformat(str(value)[:10]).isoformat()
+    except ValueError:
+        return ""
+
+
+def _aligned_row(state, row):
+    patch = (state.get("swing_v2_aligned") or {}).get(row.get("Ticker"))
+    if not patch or patch["currency"] != row.get("Currency"):
+        return row
+    f = patch["features"]
+    if f["session"] <= (row.get("Swing_V2") or {}).get("session", ""):
+        return row
+    # Native prices for V2 only. Keep the scanner and broker records untouched.
+    return dict(row, Swing_V2=f, Price_Native=f["price"], Market_Data_Source=patch["source"],
+                Market_Data_Observed_At=f["session"], Swing_Closed_Through=f["session"],
+                Chart_OHLC=patch["bars"], Chart_EUR_Per_Native=1, Data_Refresh_Status="aligned")
+
+
 def _session(features):
     try:
         return date.fromisoformat(features["session"])
@@ -352,6 +373,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
     all_plans = []
     by_market = {name: dict(scanned=0, missing=0, stale=0) for name in ("SUA", "BVB")}
     for row in rows:
+        row = _aligned_row(state, row)
         symbol = row.get("Ticker", "")
         ro = symbol.endswith(".RO")
         market_name = "BVB" if ro else "SUA"
@@ -382,8 +404,15 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
             continue
         counts["scanned"] += 1
         ctx = bvb if ro else market
-        if not ctx.get("regime") or (not ro and ctx.get("day") != f["session"]):
-            ctx = dict(regime="UNKNOWN", reason="Ședința indicilor diferă de ședința acțiunii.")
+        day = market_day(ctx, ro)
+        mismatch = ""
+        if day and day != f["session"]:
+            benchmark = "TVBETETF" if ro else "piața SUA"
+            mismatch = (f"{symbol} · {session:%d.%m.%Y} · {benchmark} · "
+                        f"{date.fromisoformat(day):%d.%m.%Y} · ședințe diferite")
+            ctx = dict(regime="UNKNOWN", reason=mismatch)
+        elif not ctx.get("regime") or not day:
+            ctx = dict(regime="UNKNOWN", reason="Lipsește data reperului de piață.")
         source = state.get("swing_v2_sources", {}).get(symbol, {})
         recent = list(events) + source.get("events", [])
         if row.get("Next_Earnings_Date"):
@@ -425,6 +454,8 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
                 session=f["session"],
                 company=row.get("Company_Name") or symbol,
                 decision=row.get("Decision"),
+                session_mismatch=mismatch,
+                aligned_source=row.get("Market_Data_Source") if row.get("Data_Refresh_Status") == "aligned" else "",
                 timestamp=row.get("Market_Data_Observed_At") or f["session"],
                 current=model.num(row.get("Price_Native")) or f["price"],
                 features=f,
@@ -433,7 +464,7 @@ def collect(state, market, bvb, now, calendar=(), extra=(), intraday=None, *, re
             )
             all_plans.append(p)
         if history:
-            reason = "Regimul pieței nu poate fi confirmat." if ctx["regime"] == "UNKNOWN" else ""
+            reason = mismatch or ("Regimul pieței nu poate fi confirmat." if ctx["regime"] == "UNKNOWN" else "")
             history.update(symbol, row["Currency"], market_name, f["session"], all_plans[start:], reason)
     stats = {key: sum(counts[key] for counts in by_market.values()) for key in ("scanned", "missing", "stale")}
     stats["by_market"] = by_market
@@ -482,6 +513,7 @@ def record(state, plans, market, now):
         if row.get("Ticker") not in active or row.get("History_Ticker") != row.get("Ticker"):
             continue
         try:
+            row = _aligned_row(state, row)
             bars = _bars(row, date.fromisoformat(row["Swing_Closed_Through"]))
         except (KeyError, TypeError, ValueError):
             continue
@@ -574,7 +606,7 @@ def _explanation(p):
     if p["blocked"]:
         return {
             "RECOVERY": "Forță relativă insuficientă în revenire",
-            "UNKNOWN": "Date de piață insuficiente",
+            "UNKNOWN": p.get("session_mismatch") or "Date de piață insuficiente",
             "DEFENSIVE": "Piață defensivă",
             "PANIC": "Panică în piață",
         }.get(p["regime"], "Filtrul pieței blochează intrarea")
@@ -667,7 +699,7 @@ def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
     caption = "Grafic scenariu" if chart_only else "Grafic și calculator"
     chart = (
         f'<button class="v2-chart" {retail["attr"] if retail else ""} title="{caption}" aria-label="{caption} pentru {symbol}" '
-        f'data-entry-label="Intrare simulată" data-chart-only="{1 if chart_only else ""}" type="button" '
+        f'data-session="{text(p["session"])}" data-entry-label="Intrare simulată" data-chart-only="{1 if chart_only else ""}" type="button" '
         f'data-symbol="{symbol}" data-currency="{currency}" '
         f'data-entry="{p["entry"]:.8f}" data-stop="{p["stop"]:.8f}" data-target="{target["price"] if target else ""}" '
         f'data-exposure="{p["exposure"]}" data-status="{text(status)}" data-strategy="{text(label)}" '
@@ -675,6 +707,8 @@ def card(p, allocations, sizing_note="", *, retail=None, simulated=False):
     )
     market = "BVB" if currency == "RON" else "SUA"
     description = f'<p><b>{symbol} · V2 {text(status)}</b> · Scanner principal {text(p["decision"])}</p>'
+    if p.get("aligned_source"):
+        description += f'<p>Istoric sincronizat prin {text(p["aligned_source"])} · {text(p["session"])}</p>'
     search = f"{symbol} {text(p['company'])} {text(label)}"
     if retail:
         market, search, description = retail["market"], retail["search"] + " " + text(label), retail["details"]
@@ -1089,7 +1123,8 @@ def enrich(state, now, factory, budget=8):
     sources = state.setdefault("swing_v2_sources", {})
     day = str(now.date())
     eligible = [
-        r for r in state.get("watchlist", []) if r.get("Currency") == "USD" and r.get("Swing_V2")
+        _aligned_row(state, r) for r in state.get("watchlist", [])
+        if r.get("Currency") == "USD" and r.get("Swing_V2")
     ]
 
     def priority(row):
@@ -1180,7 +1215,7 @@ def generate(state, market, bvb, now, calendar, snapshot, rates, assess, persist
         snapshot,
         rates,
         private_policy(now.date()),
-        {r["Ticker"]: r for r in state.get("watchlist", [])},
+        {r["Ticker"]: _aligned_row(state, r) for r in state.get("watchlist", [])},
         now.date(),
         account_data=account_data,
     )

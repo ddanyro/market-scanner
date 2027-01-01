@@ -464,3 +464,50 @@ def test_etf_archive_handles_failed_rankings_and_listing_change(prices):
     assert not state["swing_v2_history"]
     info["isin"] = "REPLACEMENT"
     assert not refresh().select(".v2-archive")
+
+
+@pytest.mark.parametrize("ro", [False, True])
+def test_missing_session_retry_only_for_matching_listing(prices, monkeypatch, ro):
+    import market_scanner as scanner
+    import tradeville_market_data as tv
+    import tradeville_bridge as bridge
+
+    symbol = "TEST.RO" if ro else "QLYS"
+    market = dict(day=DAY, regime="DEFENSIVE", reason="test")
+    bvb = dict(tvbetetf=dict(observed_at=DAY), regime="DEFENSIVE", reason="test")
+    old = dict(v.features(prices["AMT"], prices["^GSPC"]), session="2026-12-17")
+    row = dict(Ticker=symbol, History_Ticker=symbol, Currency="RON" if ro else "USD",
+               Contract_ID=123, Market_Data_Source="Yahoo Finance", Swing_V2=old)
+    state = dict(watchlist=[row])
+    plans, _ = dashboard.collect(state, market, bvb, NOW)
+    reason = dashboard._explanation(plans[0])
+    assert "17.12.2026" in reason and "18.12.2026" in reason
+    assert ("TVBETETF" if ro else "piața SUA") in reason
+    calls = []
+    def charts(*args, etf_symbols):
+        calls.append(etf_symbols)
+        return dict(schema="market-scanner.tradeville.etf.v1",
+                    charts=[dict(symbol="TEST", bars=[{}])])
+    monkeypatch.setenv("GITHUB_ACTIONS", "false")
+    monkeypatch.setenv("TRADEVILLE_WS_SYNC_ENABLED", "true")
+    monkeypatch.setattr(bridge, "_read_attempt", charts)
+    monkeypatch.setattr(tv, "fetch_history", lambda *a, **kw: (prices["AMT"], dict(symbol="OTHER.RO")))
+    monkeypatch.setattr(scanner.etf_history, "tradeville_bars", lambda *a: [dict(date=DAY)])
+    monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: prices["AMT"])
+    monkeypatch.setattr(scanner, "_load_mcp_market_instrument",
+                        lambda _: dict(contract=dict(conId=123 if calls else 456)))
+    monkeypatch.setattr(scanner, "_prefetch_ibkr_mcp_market_data",
+                        lambda symbols, **kw: calls.append((symbols, kw["required_session"])))
+    args = state, market, bvb, {"^GSPC": prices["^GSPC"]}, NOW
+    assert not scanner._align_swing_sessions(*args, "portfolio") and not calls
+    assert scanner._align_swing_sessions(*args, "all")
+    assert calls == ([["TEST"]] if ro else [([symbol], DAY)])
+    assert row["Swing_V2"]["session"] == "2026-12-17"
+    updated, _ = dashboard.collect(state, market, bvb, NOW)
+    assert updated and all(p["session"] == DAY and p["blocked"] for p in updated)
+    assert not scanner._align_swing_sessions(*args, "all") and len(calls) == 1
+    assert not scanner._align_swing_sessions(state, {}, {}, {}, NOW, "portfolio")
+    assert state["swing_v2_aligned"][symbol]["features"]["session"] == DAY
+    state.pop("swing_v2_aligned")
+    monkeypatch.setattr(scanner, "_tws_instrument_history_frame", lambda _: prices["AMT"].iloc[:-1])
+    assert not scanner._align_swing_sessions(*args, "all")

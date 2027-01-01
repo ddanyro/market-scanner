@@ -719,7 +719,7 @@ def _load_mcp_market_instrument(symbol, now=None):
 
 
 def _prefetch_ibkr_mcp_market_data(
-    symbols, label='watchlist', *, force_quotes=False,
+    symbols, label='watchlist', *, force_quotes=False, required_session='',
 ):
     """Prefetch MCP when the current environment is explicitly authorised."""
     if os.environ.get('IBKR_MCP_MARKET_DATA_ENABLED', '1').strip().lower() in {
@@ -739,6 +739,7 @@ def _prefetch_ibkr_mcp_market_data(
         started_at = time.perf_counter()
         stats = ibkr_mcp.prefetch_market_data(
             unique_symbols, force_quotes=force_quotes,
+            **({"required_session": required_session} if required_session else {}),
         )
         elapsed = time.perf_counter() - started_at
         print(
@@ -4590,6 +4591,143 @@ def _completed_sessions(frame, bvb=False, *, europe=False):
     return frame.loc[valid & ~dates.duplicated(keep='last')].dropna(subset=['Close']).sort_index()
 
 
+def _bvb_swing_charts(symbols, today):
+    """One read-only Tradeville chart job for lagging local listings."""
+    if (not symbols or os.getenv('GITHUB_ACTIONS') == 'true'
+            or os.getenv('TRADEVILLE_WS_SYNC_ENABLED', 'true').lower() != 'true'):
+        return
+    import tradeville_bridge as bridge
+    codes = {s[:-3]: s for s in symbols if re.fullmatch(r'[A-Z][A-Z0-9]{0,15}\.RO', s)}
+    if not codes:
+        return
+    try:
+        payload = bridge._read_attempt(50, bridge.DEFAULT_HOST, bridge.DEFAULT_PORT,
+                                       etf_symbols=list(codes)[:30])
+        if payload.get('schema') != 'market-scanner.tradeville.etf.v1':
+            return
+        for chart in payload.get('charts', []):
+            symbol = codes.pop(chart.get('symbol'), None) if isinstance(chart, dict) else None
+            if symbol:
+                try:
+                    bars = etf_history.tradeville_bars(chart, today)
+                    if bars:
+                        yield symbol, _tws_instrument_history_frame({'bars': bars})
+                except (ValueError, TypeError, KeyError, RuntimeError):
+                    continue
+    except Exception as exc:
+        print(f"  [Swing V2] Grafice Tradeville indisponibile ({type(exc).__name__}).")
+
+
+def _align_swing_sessions(state, market, bvb, frames, now, mode):
+    """Repair lagging Swing V2 series only. Do not rewrite broker or main scanner quotes."""
+    import tradeville_market_data
+    import ibkr_mcp
+
+    held = {r.get('Symbol') for r in state.get('portfolio', [])}
+    previous = state.get('swing_v2_aligned') or {}
+    saved = {}
+    pending = {}
+    bvb_pending = {}
+    days = {False: swing_v2_dashboard.market_day(market, False),
+            True: swing_v2_dashboard.market_day(bvb, True)}
+    reference = frames.get('^GSPC')
+    if reference is None or reference.empty:
+        reference = _portfolio_spx_history({}, state.get('market_indicators', {}).get('SPX', {}))
+    proxy = state.get('bvb_proxy') or {}
+    local = _portfolio_spx_history(
+        {'dates': proxy.get('Chart_Dates'), 'price': proxy.get('Chart_History')}, {}
+    )
+
+    def recover(row, ro, frame=None):
+        symbol = row['Ticker']
+        try:
+            if frame is not None:
+                source = 'Tradeville WebSocket'
+            elif ro:
+                frame, info = tradeville_market_data.fetch_history(
+                    symbol, now=now.date(), min_observations=65
+                )
+                if info.get('symbol') != symbol:
+                    return False
+                source = info['data_provider']
+            else:
+                info = _load_mcp_market_instrument(symbol)
+                if not info:
+                    return False
+                contract = info.get('contract') or {}
+                cid = _position_contract_id(row.get('Contract_ID'))
+                if ((not cid and (contract.get('currency') or info.get('currency')) != 'USD')
+                        or not _matches_position(info, cid, 'USD')
+                        or not cid and (contract.get('country_code') != 'US'
+                                        or contract.get('local_symbol') != symbol)):
+                    return False
+                frame = _tws_instrument_history_frame(info)
+                source = 'IBKR MCP'
+            if frame.empty:
+                return False
+            complete = _completed_sessions(frame, ro)
+            if complete.empty or str(complete.index[-1].date()) != days[ro]:
+                return False
+            features = swing_v2.features(complete, local if ro else reference)
+            if not features or features.get('session') != days[ro]:
+                return False
+            bars = [dict(date=str(day.date()), open=float(bar.Open), high=float(bar.High),
+                         low=float(bar.Low), close=float(bar.Close))
+                    for day, bar in complete.tail(90).iterrows()]
+            saved[symbol] = dict(features=features, bars=bars, source=source,
+                                 currency=row['Currency'], contract=_position_contract_id(row.get('Contract_ID')))
+            return True
+        except Exception as exc:
+            print(f"  [Swing V2] {symbol} · istoric alternativ indisponibil ({type(exc).__name__})")
+            return False
+
+    for row in state.get('watchlist', []):
+        symbol = row.get('Ticker') or ''
+        ro = symbol.endswith('.RO')
+        day = days[ro]
+        stamp = (row.get('Swing_V2') or {}).get('session')
+        if (not stamp or row.get('History_Ticker') != symbol
+                or row.get('Currency') != ('RON' if ro else 'USD')):
+            continue
+        prior = previous.get(symbol)
+        if (prior and prior['features']['session'] > stamp and prior['currency'] == row['Currency']
+                and prior['contract'] == _position_contract_id(row.get('Contract_ID'))):
+            # Preserve the newer observation across partial runs. collect() still
+            # blocks it when the market moves ahead of the available history.
+            saved[symbol] = prior
+            stamp = prior['features']['session']
+        if (not day or stamp >= day
+                or not str(now.date() - datetime.timedelta(days=4)) <= day <= str(now.date())):
+            continue
+        if mode == 'portfolio' and symbol not in held:
+            continue
+        if mode not in ('all', 'watchlist', 'portfolio', 'ro' if ro else 'international'):
+            continue
+        if not ro and row.get('Market_Data_Source') != 'Yahoo Finance':
+            continue
+        if ro and day == str(now.date()) and now.time() < datetime.time(18, 15):
+            continue
+        if not recover(row, ro):
+            (bvb_pending if ro else pending)[symbol] = row
+
+    for symbol, chart in _bvb_swing_charts(sorted(bvb_pending, key=lambda s: s not in held), now.date()):
+        recover(bvb_pending[symbol], True, chart)
+
+    if pending:
+        # One bounded request batch, with open positions and detected setups first.
+        ordered = sorted(pending, key=lambda k: (k not in held, not pending[k]['Swing_V2'].get('rules')))
+        batch = ordered[:ibkr_mcp.MARKET_DATA_BATCH_SIZE]
+        _prefetch_ibkr_mcp_market_data(batch, label='Swing V2', required_session=days[False])
+        for symbol in batch:
+            recover(pending[symbol], False)
+    if saved or pending or bvb_pending:
+        print(f"  [Swing V2] {len(saved)} istorice aliniate cu piața prin IBKR MCP / Tradeville.")
+    if saved != previous:
+        state['swing_v2_aligned'] = saved
+        return True
+    return False
+
+
 def _sessions_since_entry(completed, entry_date):
     try:
         start = datetime.date.fromisoformat(str(entry_date)[:10])
@@ -7218,6 +7356,14 @@ def _build_watchlist_details(full_state, watchlist_df, dashboard_rates,
                 row.get('Technical_Events')
             ),
         }
+        aligned = (full_state.get('swing_v2_aligned') or {}).get(ticker)
+        if aligned and aligned['currency'] == native_detail['currency']:
+            bars = aligned['bars']
+            watchlist_detail_data[ticker]['swingChart'] = dict(
+                value=bars[-1]['close'], ohlc=bars, series=[b['close'] for b in bars],
+                seriesDates=[b['date'] for b in bars], change=bars[-1]['close'] - bars[-2]['close'],
+                explanation=f"{aligned['source']} · {bars[-1]['date']}", session=bars[-1]['date'],
+            )
     return watchlist_detail_data
 
 
@@ -10445,6 +10591,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             market_v2 = previous_v2 or {'regime': 'UNKNOWN', 'reason': 'Lipsesc indicii.'}
         if market_v2.get('day') and (now_v2.date() - datetime.date.fromisoformat(market_v2['day'])).days > 4:
             market_v2 = {'regime': 'UNKNOWN', 'reason': 'Datele indicilor au expirat.'}
+        aligned_v2 = _align_swing_sessions(full_state, market_v2, bvb_market_signal,
+                                           research_frames, today_v2, run_mode)
         enriched_v2 = 0
         if run_mode in ('all','international','watchlist') and not os.environ.get('PYTEST_CURRENT_TEST'):
             enriched_v2 = swing_v2_dashboard.enrich(full_state, today_v2, yf.Ticker)
@@ -10455,7 +10603,7 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             account_data=tws_account_data,
             persist=run_mode in {'all','international','watchlist','portfolio','ro'},
         )
-        if changed_v2 or enriched_v2:
+        if changed_v2 or enriched_v2 or aligned_v2:
             market_utils.save_state(full_state)
     except Exception as exc:
         # Research failures must never prevent the production dashboard from running.
@@ -12511,7 +12659,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
                     const source = plan.strategy + ' · ' + plan.status + ' · doar simulare';
                     if (popup.closed) return;
                     openMarketDetailWindow({
-                        ...detail, status: source,
+                        ...detail, ...(detail.swingChart?.session === plan.session ? detail.swingChart : {}),
+                        status: source,
                         levels: [
                             {label: plan.entryLabel || 'Intrare STOP', value: entry, color: '#2563eb'},
                             {label: 'Stop loss', value: stop, color: '#dc2626'},

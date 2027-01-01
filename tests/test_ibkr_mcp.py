@@ -332,6 +332,18 @@ class TestIBKRMCPMarketData(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(instrument["history_refresh_mode"], "incremental")
         self.assertEqual(instrument["history_checked_session"], expected)
 
+        # A completed check may have returned only yesterday's bars.
+        cache["instruments"]["HCA"]["history_checked_session"] = expected
+        cache["instruments"]["HCA"]["bars"] = [instrument["bars"][0]]
+        history_arguments.clear()
+        with mock.patch.object(ibkr_mcp, "_history_refresh_plan", return_value=(False, False, expected)):
+            _, repaired, status = await ibkr_mcp._fetch_market_instrument(
+                FakeSession(), "HCA", cache, force_quote=True, required_session=expected
+            )
+        self.assertEqual(status, "updated")
+        self.assertEqual(history_arguments[0]["period"], "ONE_YEAR")
+        self.assertEqual(repaired["bars"][-1]["date"], expected)
+
     async def test_old_bvb_negative_cache_is_re_resolved_with_canonical_country(self):
         class FakeSession:
             async def call(self, name, arguments=None):
