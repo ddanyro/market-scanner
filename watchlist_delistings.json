@@ -1,46 +1,5 @@
 {
-  "pending": {
-    "ACHV": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "ACHV -> QUIT \u00b7 Stock Analysis 2026-11-10 + Nasdaq Trader"
-    },
-    "ALE": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "Stock Analysis 2025-12-12 + Nasdaq Trader"
-    },
-    "DOMO": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "DOMO -> HUCK \u00b7 Stock Analysis 2026-09-24 + Nasdaq Trader"
-    },
-    "EQR": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "EQR -> VMRK \u00b7 Stock Analysis 2026-08-18 + Nasdaq Trader"
-    },
-    "HBI": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "Stock Analysis 2025-11-28 + Nasdaq Trader"
-    },
-    "NBY": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "NBY -> SDEV \u00b7 Stock Analysis 2026-04-06 + Nasdaq Trader"
-    },
-    "SGBX": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "SGBX -> OLOX \u00b7 Stock Analysis 2026-01-22 + Nasdaq Trader"
-    },
-    "VRME": {
-      "count": 2,
-      "date": "2027-01-02",
-      "sources": "VRME -> OPNW \u00b7 Stock Analysis 2026-10-01 + Nasdaq Trader"
-    }
-  },
+  "pending": {},
   "removed": {
     "AES": {
       "count": 3,
@@ -51,6 +10,11 @@
       "count": 3,
       "date": "2026-12-18",
       "sources": "Stock Analysis 2026-04-07 + Nasdaq Trader"
+    },
+    "ALE": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "Stock Analysis 2025-12-12 + Nasdaq Trader"
     },
     "AMZE": {
       "count": 3,
@@ -121,6 +85,11 @@
       "count": 3,
       "date": "2026-12-18",
       "sources": "Stock Analysis 2026-06-03 + Nasdaq Trader"
+    },
+    "HBI": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "Stock Analysis 2025-11-28 + Nasdaq Trader"
     },
     "HOLX": {
       "count": 3,
@@ -204,6 +173,12 @@
     }
   },
   "renamed": {
+    "ACHV": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "ACHV -> QUIT \u00b7 Stock Analysis 2026-11-10 + Nasdaq Trader",
+      "symbol": "QUIT"
+    },
     "AIHS": {
       "method": "verified migration",
       "sources": "Stock Analysis + Nasdaq Trader",
@@ -224,6 +199,12 @@
       "sources": "Stock Analysis + Nasdaq Trader",
       "symbol": "HELP"
     },
+    "DOMO": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "DOMO -> HUCK \u00b7 Stock Analysis 2026-09-24 + Nasdaq Trader",
+      "symbol": "HUCK"
+    },
     "EKSO": {
       "method": "verified migration",
       "sources": "Stock Analysis + Nasdaq Trader",
@@ -233,6 +214,12 @@
       "method": "verified migration",
       "sources": "Stock Analysis + Nasdaq Trader",
       "symbol": "PDC"
+    },
+    "EQR": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "EQR -> VMRK \u00b7 Stock Analysis 2026-08-18 + Nasdaq Trader",
+      "symbol": "VMRK"
     },
     "FDP": {
       "method": "verified migration",
@@ -264,10 +251,22 @@
       "sources": "Stock Analysis + Nasdaq Trader",
       "symbol": "MPT"
     },
+    "NBY": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "NBY -> SDEV \u00b7 Stock Analysis 2026-04-06 + Nasdaq Trader",
+      "symbol": "SDEV"
+    },
     "PSTG": {
       "method": "verified migration",
       "sources": "Stock Analysis + Nasdaq Trader",
       "symbol": "P"
+    },
+    "SGBX": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "SGBX -> OLOX \u00b7 Stock Analysis 2026-01-22 + Nasdaq Trader",
+      "symbol": "OLOX"
     },
     "THAR": {
       "method": "verified migration",
@@ -283,6 +282,12 @@
       "method": "verified migration",
       "sources": "Stock Analysis + Nasdaq Trader",
       "symbol": "QXL"
+    },
+    "VRME": {
+      "count": 3,
+      "date": "2027-01-02",
+      "sources": "VRME -> OPNW \u00b7 Stock Analysis 2026-10-01 + Nasdaq Trader",
+      "symbol": "OPNW"
     },
     "VSCO": {
       "method": "verified migration",
