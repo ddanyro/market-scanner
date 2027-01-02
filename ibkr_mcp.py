@@ -46,7 +46,7 @@ MARKET_CACHE_FILE = Path(
     )
 )
 MARKET_CACHE_VERSION = 2
-CONTRACT_RESOLVER_VERSION = 2
+CONTRACT_RESOLVER_VERSION = 3
 MARKET_DATA_TTL_HOURS = float(
     os.environ.get("IBKR_MCP_MARKET_TTL_HOURS", "1")
 )
@@ -760,7 +760,8 @@ def _read_market_cache(path: Path = MARKET_CACHE_FILE) -> dict[str, Any]:
             continue
         metadata = payload["contracts"].get(symbol) or {}
         contract = (payload["instruments"].get(symbol) or {}).get("contract") or {}
-        if any(_romanian_contract(item) for item in (metadata, contract)):
+        if any(_romanian_contract(item) or listing_conflict(symbol, item)
+               for item in (metadata, contract)):
             for section in ("contracts", "instruments", "failures", "company_context", "options_context"):
                 payload[section].pop(symbol, None)
     for symbol, instrument in payload["instruments"].items():
@@ -798,7 +799,7 @@ def _contract_query(symbol: str) -> str:
     for suffix in (".RO", ".PA", ".DE", ".AS", ".L", ".MI", ".MC", ".US"):
         if normalized.endswith(suffix):
             return normalized[:-len(suffix)]
-    return normalized.replace("-", " ")
+    return re.sub(r"[.-]([AB])$", r" \1", normalized).replace("-", " ")
 
 
 def _expected_country(symbol: str) -> str:
@@ -834,6 +835,36 @@ def _romanian_contract(item):
             or str(item.get("currency", "")).upper() == "RON")
 
 
+def listing_conflict(symbol, item):
+    """Reject contradictory listing metadata, including previously cached contracts."""
+    if not item or _market_symbol(symbol) == "TVBETETF":
+        return False
+    expected = _expected_country(symbol)
+    country = str(item.get("country_code") or "").upper()
+    exchange = str(item.get("exchange") or "").upper()
+    currency = str(item.get("currency") or "").upper()
+    if expected == "US":
+        if country and country != "US":
+            return True
+        if exchange and exchange not in {
+            "NASDAQ", "NYSE", "AMEX", "ARCA", "SMART", "BATS", "IEX",
+            "NYSEARCA", "NYSEAMERICAN", "ISLAND", "TXSE", "NMS", "NASDAQ.NMS",
+        }:
+            return True
+        if currency and currency != "USD":
+            return True
+        local = item.get("local_symbol") or item.get("symbol")
+        if local:
+            actual = re.sub(r"[.-]([AB])$", r" \1", str(local).strip().upper())
+            if actual != _contract_query(symbol):
+                return True
+    elif expected == "RO" and currency and currency != "RON":
+        return True
+    elif expected in {"FR", "DE", "NL", "IT", "ES"} and currency and currency != "EUR":
+        return True
+    return False
+
+
 def _select_contract(symbol: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     normalized_symbol = _market_symbol(symbol)
     query = _contract_query(symbol).replace(" ", "").replace("-", "")
@@ -854,6 +885,12 @@ def _select_contract(symbol: str, payload: dict[str, Any]) -> dict[str, Any] | N
             continue
         if country != "RO" and normalized_symbol != "TVBETETF" and _romanian_contract(item):
             continue
+        if listing_conflict(symbol, item):
+            continue
+        if country == "US" and normalized_symbol != "TVBETETF" and not (
+            item.get("exchange") or item.get("country_code")
+        ):
+            continue
         if explicit_listing and not _listing_identity_matches(
             normalized_symbol,
             item.get("country_code"),
@@ -861,7 +898,7 @@ def _select_contract(symbol: str, payload: dict[str, Any]) -> dict[str, Any] | N
         ):
             continue
         result_symbol = str(item.get("symbol", "")).upper()
-        compact = result_symbol.replace(" ", "").replace("-", "")
+        compact = re.sub(r"[.-]([AB])$", r"\1", result_symbol).replace(" ", "").replace("-", "")
         score = 0
         if compact == query:
             score += 100
@@ -1088,7 +1125,7 @@ async def _resolve_market_contract(
             1 if cached.get("status") == "not_found"
             else CONTRACT_CACHE_TTL_DAYS
         )
-        if not stale_negative and _fresh_iso(
+        if not stale_negative and not listing_conflict(normalized, cached) and _fresh_iso(
             cached.get("resolved_at"), ttl_days * 86400
         ):
             return cached if cached.get("contract_id") else None

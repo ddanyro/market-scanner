@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 
 DIRECTORY = 'https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt'
 DELISTED = 'https://stockanalysis.com/actions/delisted/'
+CHANGES = 'https://stockanalysis.com/actions/changes/'
 BVB = 'https://www.bvb.ro/FinancialInstruments/Details/FinancialInstrumentsDetails.aspx'
 YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/'
 LEDGER = 'watchlist_delistings.json'
@@ -33,7 +34,8 @@ def pending_symbols(filepath='watchlist.csv'):
 
 
 def blocked(filepath='watchlist.csv'):
-    return set(_read(Path(filepath).with_name(LEDGER))['removed'])
+    ledger = _read(Path(filepath).with_name(LEDGER))
+    return set(ledger['removed']) | set(ledger.get('renamed', {}))
 
 
 def _replace(path, content):
@@ -44,7 +46,7 @@ def _replace(path, content):
 
 
 def _us_status(symbols, client, today):
-    """Only a dated withdrawal AND a healthy exchange directory can confirm."""
+    """Cross-check dated withdrawals and ticker changes against the exchange directory."""
     result = {}
     try:
         response = client.get(DIRECTORY, timeout=12)
@@ -53,26 +55,46 @@ def _us_status(symbols, client, today):
         stamp = re.match(r'File Creation Time:\s*(\d{8})', lines[-1])
         if not stamp or not 0 <= (today - datetime.strptime(stamp[1], '%m%d%Y').date()).days <= 5:
             return result
-        listed = {row['Symbol'] for row in csv.DictReader(lines[:-1], delimiter='|')
-                  if row.get('Test Issue') == 'N'}
+        names = {row['Symbol']: row.get('Security Name', '')
+                 for row in csv.DictReader(lines[:-1], delimiter='|') if row.get('Test Issue') == 'N'}
+        listed = set(names)
         if len(listed) < 3000 or not {'AAPL', 'MSFT', 'IBM'} <= listed:
             return result
         result.update({s: 'active' for s in symbols & listed})
         missing = symbols - listed
         if not missing:
             return result
-        response = client.get(DELISTED, timeout=12)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.content, 'html.parser')
-        if not soup.title or 'delisted' not in soup.title.get_text().lower():
-            return result
-        for tr in soup.select('table tr'):
-            cells = [td.get_text(strip=True) for td in tr.select('td')]
-            if len(cells) != 3 or cells[1] not in missing:
-                continue
-            day = datetime.strptime(cells[0], '%b %d, %Y').date()
-            if day <= today:
-                result[cells[1]] = f'Stock Analysis {day} + Nasdaq Trader'
+        # A ticker change is distinct from a withdrawal. Require a currently
+        # listed successor, and never infer a replacement from a similar name.
+        for year in range(today.year, today.year - 3, -1):
+            for source in (DELISTED, CHANGES):
+                if not missing:
+                    return result
+                url = source if year == today.year else f'{source}{year}/'
+                response = client.get(url, timeout=12)
+                response.raise_for_status()
+                soup = BeautifulSoup(response.content, 'html.parser')
+                title = soup.title.get_text().lower() if soup.title else ''
+                if ('delisted' if source == DELISTED else 'change') not in title:
+                    return result
+                for tr in soup.select('table tr'):
+                    cells = [td.get_text(strip=True) for td in tr.select('td')]
+                    if len(cells) != (3 if source == DELISTED else 4) or cells[1] not in missing:
+                        continue
+                    day = datetime.strptime(cells[0], '%b %d, %Y').date()
+                    if day > today:
+                        continue
+                    old = cells[1]
+                    missing.remove(old)
+                    evidence = f'Stock Analysis {day} + Nasdaq Trader'
+                    if source == DELISTED:
+                        result[old] = evidence
+                    elif cells[2] in listed and re.fullmatch('[A-Z]{1,5}', cells[2]):
+                        # Avoid a recycled destination code belonging to another issuer.
+                        issuer = re.sub('[^a-z0-9]', '', cells[3].lower())
+                        security = re.sub('[^a-z0-9]', '', names[cells[2]].lower())
+                        if issuer and security and issuer[:6] == security[:6]:
+                            result[old] = (cells[2], evidence)
     except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
         print('  [Delistări] Verificare SUA incompletă.')
     return result
@@ -138,10 +160,23 @@ def _protected(folder, portfolio):
     return {s.removesuffix('.RO').removesuffix('.US') for s in symbols}
 
 
-def _remove(path, removed):
+def _remove(path, removed, changes=None):
+    changes = changes or {}
+    # Preserve extra CSV fields, existing destinations and the optional TXT subset.
+    def transform(items, key, replace):
+        occupied = {key(item) for item in items} - removed
+        for item in items:
+            symbol = key(item)
+            if symbol not in removed:
+                yield item
+            elif symbol in changes and changes[symbol] not in occupied:
+                occupied.add(changes[symbol])
+                yield replace(item, changes[symbol])
+
     with path.open(encoding='utf-8-sig', newline='') as stream:
         reader = csv.DictReader(stream)
-        rows = [row for row in reader if row['symbol'].strip().upper() not in removed]
+        rows = list(transform(list(reader), lambda row: row['symbol'].strip().upper(),
+                              lambda row, new: dict(row, symbol=new)))
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=reader.fieldnames, lineterminator='\n')
     writer.writeheader()
@@ -152,7 +187,8 @@ def _remove(path, removed):
     txt = path.with_suffix('.txt')
     if txt.exists():
         lines = txt.read_text().splitlines(keepends=True)
-        _replace(txt, ''.join(line for line in lines if line.strip().upper() not in removed))
+        _replace(txt, ''.join(transform(lines, lambda line: line.strip().upper(),
+                                        lambda line, new: new + '\n')))
 
 
 def review(scanned, rows, portfolio, *, filepath='watchlist.csv', client=requests, today=None):
@@ -187,18 +223,31 @@ def review(scanned, rows, portfolio, *, filepath='watchlist.csv', client=request
     for symbol in sorted(ro):
         status[symbol] = _bvb_status(symbol, client)
     removed = set()
+    changes = {}
     for symbol, evidence in sorted(status.items()):
         if evidence == 'active':
             if pending.pop(symbol, None):
                 print(f'  [Delistări] {symbol}: contor resetat la 0.')
             ledger['removed'].pop(symbol, None)
         elif evidence:
+            new = None
+            if isinstance(evidence, tuple):
+                new, evidence = evidence
+                if new in ledger['removed'] or new in ledger.get('renamed', {}):
+                    pending.pop(symbol, None)
+                    continue
+                evidence = f'{symbol} -> {new} · {evidence}'
             previous = pending.get(symbol, {})
             count = previous.get('count', 0) + 1 if previous.get('sources') == evidence else 1
             record = {'count': count, 'date': today.isoformat(), 'sources': evidence}
-            print(f'  [Delistări] {symbol}: {count}/{THRESHOLD} · {evidence}')
+            label = 'Redenumiri' if new else 'Delistări'
+            print(f'  [{label}] {symbol}: {count}/{THRESHOLD} · {evidence}')
             if count >= THRESHOLD:
-                ledger['removed'][symbol] = record
+                if new:
+                    ledger.setdefault('renamed', {})[symbol] = dict(record, symbol=new)
+                    changes[symbol] = new
+                else:
+                    ledger['removed'][symbol] = record
                 pending.pop(symbol, None)
                 removed.add(symbol)
             else:
@@ -206,6 +255,7 @@ def review(scanned, rows, portfolio, *, filepath='watchlist.csv', client=request
     if before != json.dumps(ledger, sort_keys=True):
         _replace(journal, json.dumps(ledger, indent=2, sort_keys=True) + '\n')
     if removed:
-        _remove(path, removed)
-        print('  [Delistări] Scoase din watchlist: ' + ', '.join(sorted(removed)))
+        _remove(path, removed, changes)
+        if removed - changes.keys():
+            print('  [Delistări] Scoase din watchlist: ' + ', '.join(sorted(removed - changes.keys())))
     return removed

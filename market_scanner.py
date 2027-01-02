@@ -543,6 +543,10 @@ def _known_fund_profile(symbol):
     return KNOWN_FUND_PROFILES.get(_canonical_fund_symbol(symbol))
 
 
+def _yahoo_listing(symbol):
+    return re.sub(r'^([A-Z]{1,5})\.([AB])$', r'\1-\2', symbol.removesuffix('.US'))
+
+
 def _get_yahoo_info(symbol, tws_instrument=None):
     """Evită endpointul de fundamentale pentru ETF-urile cunoscute."""
     fund_profile = _known_fund_profile(symbol)
@@ -706,6 +710,10 @@ def _load_tws_instrument_metadata(
     payload = _load_instrument_payload(path)
     instruments = payload.get('instruments', {})
     entry = _instrument_for_listing(instruments, symbol)
+    if entry and path == IBKR_MCP_MARKET_CACHE_FILE:
+        from ibkr_mcp import listing_conflict
+        if listing_conflict(symbol, entry.get('contract')):
+            return None
     return entry if isinstance(entry, dict) else None
 
 
@@ -4934,7 +4942,7 @@ def process_portfolio_ticker(row, vix_value, rates, spx_df=None, market_in_downt
     try:
         ticker = row.get('symbol', 'UNKNOWN').upper()
         is_bvb_position = ticker.endswith('.RO')
-        download_ticker = ticker[:-3] if ticker.endswith('.US') else ticker
+        download_ticker = _yahoo_listing(ticker)
         if download_ticker in ['LQQ.FR', 'FR.LQQ']:
             download_ticker = 'LQQ.PA'
         actual_download_ticker = download_ticker
@@ -5737,7 +5745,7 @@ def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
     def get_company_name(symbol, finviz_data=None):
         try:
             # 1. Try yfinance
-            lookup_symbol = symbol[:-3] if symbol.endswith('.US') else symbol
+            lookup_symbol = _yahoo_listing(symbol)
             if lookup_symbol in ['LQQ.FR', 'FR.LQQ']:
                 lookup_symbol = 'LQQ.PA'
             info = _get_yahoo_info(
@@ -5752,14 +5760,7 @@ def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
         if finviz_data and 'Company' in finviz_data:
              return finviz_data['Company']
              
-        # 3. Try manual suffixes (last resort)
-        for s in ['.DE', '.PA', '.L', '.AS', '.MI', '.MC']:
-            try:
-                t_alt = yf.Ticker(f"{symbol}{s}")
-                info = t_alt.info
-                name = info.get('longName') or info.get('shortName')
-                if name: return name
-            except: continue
+        # A foreign namesake cannot establish this listing’s company name.
         return ""
 
     try:
@@ -5772,7 +5773,7 @@ def process_watchlist_ticker(ticker, vix_value, rates, *, issuer_cache=None):
         rate = rates.get(currency, rates['USD'])
         if currency == 'EUR': rate = 1.0
         
-        download_ticker = ticker[:-3] if ticker.endswith('.US') else ticker
+        download_ticker = _yahoo_listing(ticker)
         if download_ticker in ['LQQ.FR', 'FR.LQQ']:
             download_ticker = 'LQQ.PA'
         (
@@ -14114,6 +14115,24 @@ def _run_scanner():
     
     # 1. Încărcăm starea anterioară
     state = market_utils.load_state()
+    # An older snapshot may still contain retired codes or foreign namesakes.
+    from ibkr_mcp import listing_conflict
+    retired = watchlist_delistings.blocked()
+    for section in ('watchlist', 'external_buy_research'):
+        if section not in state:
+            continue
+        clean = []
+        for row in state[section]:
+            symbol = str(row.get('Ticker') or '').upper()
+            if symbol in retired:
+                continue
+            if row.get('Market_Data_Source') == 'IBKR MCP' and listing_conflict(symbol, {
+                'country_code': row.get('Country'), 'exchange': row.get('Exchange'),
+                'currency': row.get('Currency'),
+            }):
+                continue
+            clean.append(row)
+        state[section] = clean
     global _ROMANIAN_HISTORY, _ISSUER_INFO
     _ISSUER_INFO = state.setdefault('international_issuer_cache', {})
     _ROMANIAN_HISTORY = bvb_cache.RomanianHistory(

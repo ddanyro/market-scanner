@@ -132,3 +132,51 @@ def test_pending_symbol_rechecked_despite_cache_and_positive_quote_resets(files,
     scanner.update_watchlist_data(state, {}, 15, sync_remote=False)
     process.assert_called_once()
     assert not ledger(files)['pending']
+
+
+def test_rename_requires_active_successor_and_three_consistent_votes(files):
+    empty = Mock(content=b'<title>Delisted stocks</title>')
+    change = Mock(content=b'<title>Stock ticker changes</title><table><tr>'
+                  b'<td>Dec 01, 2026</td><td>OLD</td><td>NEW</td><td>Example</td></tr></table>')
+    successor = directory('NEW')
+    successor.text = successor.text.replace('Test Issue\n', 'Test Issue|Security Name\n').replace(
+        'NEW|N\n', 'NEW|N|Example Inc\n')
+    assert not review(directory(), empty, change)
+    assert not (files / checks.LEDGER).exists()
+    for _ in range(2):
+        assert not review(successor, empty, change)
+    assert review(successor, empty, change) == {'OLD'}
+    assert ledger(files)['renamed']['OLD']['symbol'] == 'NEW'
+    assert 'OLD' in checks.blocked() and 'NEW' not in checks.blocked()
+    assert (files / 'watchlist.csv').read_text() == 'symbol,extra\nNEW,1\nSIF2.RO,2\nAAPL,3\n'
+    assert (files / 'watchlist.txt').read_text() == 'NEW\nAAPL\n'
+    assert {'symbol': 'NEW'} in json.loads((files / 'watchlist.json').read_text())
+
+
+def test_previous_year_delisting_counts_once(files):
+    empty = Mock(content=b'<title>Delisted stocks</title>')
+    changes = Mock(content=b'<title>Stock ticker changes</title>')
+    archive = Mock(content=removed().content.replace(b'2026', b'2025'))
+    client = Mock()
+    client.get.side_effect = [directory(), empty, changes, archive]
+    checks.review(['OLD'], [], [], today=TODAY, client=client)
+    assert client.get.call_args.args[0] == checks.DELISTED + '2025/'
+    assert ledger(files)['pending']['OLD']['count'] == 1
+
+
+def test_conflicting_listing_and_class_aliases(tmp_path):
+    import ibkr_mcp as mcp
+    item = dict(symbol='MOG A', country_code='US', currency='USD', exchange='NYSE',
+                underlying_contract_id=123, sections=[dict(security_type='STK')])
+    assert scanner._yahoo_listing('MOG.A') == 'MOG-A'
+    assert mcp._contract_query('MOG.A') == 'MOG A'
+    assert mcp._select_contract('MOG.A', {'results': [item]}) == item
+    for bad in [dict(country_code='AU'), dict(currency='EUR'), dict(exchange='DOLLR4LOT'),
+                dict(symbol='MOGA'), dict(symbol='MOG B')]:
+        assert mcp._select_contract('MOG.A', {'results': [dict(item, **bad)]}) is None
+    path = tmp_path / 'cache.json'
+    path.write_text(json.dumps(dict(version=mcp.MARKET_CACHE_VERSION,
+                                    contracts={'MPW': dict(country_code='AU', exchange='ASX')},
+                                    instruments={'MPW': dict(bars=[1])}, failures={'MPW': {}})))
+    cache = mcp._read_market_cache(path)
+    assert all('MPW' not in cache[key] for key in ('contracts', 'instruments', 'failures'))
