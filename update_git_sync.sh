@@ -206,7 +206,11 @@ runtime_r2_pull() {
 
 runtime_r2_push() {
     if shadow_r2_is_configured; then
-        "$(sync_python_bin)" runtime_r2_store.py push --publish-loader
+        if [ "${SYNC_FULL_SCAN:-0}" = 1 ]; then
+            "$(sync_python_bin)" runtime_r2_store.py push --publish-loader --reconcile
+        else
+            "$(sync_python_bin)" runtime_r2_store.py push --publish-loader
+        fi
     else
         echo "Avertisment: R2 runtime nu este configurat; păstrez fișierele locale." >&2
     fi
@@ -236,6 +240,10 @@ git_sync_start() {
     git_sync_assert_ready "$caller_name"
     sync_log_step "Sincronizare inițială cu GitHub"
     git pull --rebase --autostash "$SYNC_REMOTE_NAME" "$SYNC_BRANCH_NAME"
+    if [ -n "$(git ls-files -u)" ]; then
+        echo "Conflicte Git după restaurarea modificărilor locale. Oprim înainte de descărcarea R2." >&2
+        return 1
+    fi
 }
 
 sync_can_publish_tws_account() {

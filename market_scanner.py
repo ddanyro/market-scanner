@@ -7798,7 +7798,7 @@ def generate_html_dashboard(
         market_indicators['BVB'] = bvb_indicator
     dashboard_rates = full_state.get('rates', {})
     ai_schedule = _closed_market_ai_schedule(full_state)
-    ai_calls_allowed = bool(ai_schedule['allowed'])
+    ai_calls_allowed = bool(ai_schedule['allowed']) and os.environ.get('SCANNER_RECONCILE') != '1'
     if ai_calls_allowed:
         # Rezervăm ședința înaintea apelurilor: o rerulare sau un al doilea
         # proces nu poate plăti încă o dată aceeași analiză.
@@ -10968,6 +10968,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             or (cached_portfolio_ai or {}).get('generated_at')
         )
         buy_now_push_state, buy_now_push_diagnostic = (
+            (previous_push_state, {'status': 'skipped', 'errors': {}})
+            if os.environ.get('SCANNER_RECONCILE') == '1' else
             buy_now_push.send_new_buy_now_notifications(
                 previous_push_state,
                 portfolio_ai_result,
@@ -11610,6 +11612,8 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'){event.prevent
             (full_state or {}).get('market_buy_push_state') or {}
         )
         market_push_state, market_push_diagnostic = (
+            (previous_market_push_state, {'status': 'skipped', 'errors': {}})
+            if os.environ.get('SCANNER_RECONCILE') == '1' else
             buy_now_push.send_new_market_buy_notifications(
                 previous_market_push_state,
                 [international_market_signal, bvb_market_signal],

@@ -145,7 +145,7 @@ def _check_baseline(baseline, etag, *, remote=False):
         branch = os.environ.get("SYNC_BRANCH_NAME", "main")
         ref = _git("ls-remote", "--exit-code", os.environ.get("SYNC_REMOTE_NAME", "origin"),
                    f"refs/heads/{branch}")
-        if ref.split()[0] != baseline["revision"]["head"]:
+        if ref.split()[0] != baseline.get("remote_head", baseline["revision"]["head"]):
             raise PublicationConflict(f"Versiunea publicată pe GitHub ({branch}) diferă de cea folosită.")
 
 
@@ -467,14 +467,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("push", "pull", "verify", "loader"))
     parser.add_argument("--publish-loader", action="store_true")
+    parser.add_argument("--reconcile", action="store_true", help="Reia publicarea scanării complete locale")
     args = parser.parse_args()
     if args.command == "push":
         try:
-            _publish(_guard_path(), args.publish_loader)
+            if args.reconcile and os.environ.get("GITHUB_ACTIONS") != "true":
+                import runtime_reconcile
+                try:
+                    runtime_reconcile.publish(_guard_path(), args.publish_loader)
+                except runtime_reconcile.store.PublicationConflict as exc:
+                    raise PublicationConflict(str(exc)) from exc
+            else:
+                _publish(_guard_path(), args.publish_loader)
         except PublicationConflict as exc:
             raise SystemExit(
                 f"[R2] Publicare oprită. {exc} Rezultatele sunt locale. "
-                "Repornește actualizarea din versiunea curentă."
+                "Verifică versiunile înainte de o nouă descărcare R2."
             ) from None
     elif args.command == "pull":
         pull_runtime(guard=_guard_path())

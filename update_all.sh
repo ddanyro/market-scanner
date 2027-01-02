@@ -20,4 +20,4 @@ sync_log_step "Actualizare completă"
 
 # Cercetarea rulează separat: bash run_shadow_research.sh
 
-git_sync_finish "Update complete snapshot"
+SYNC_FULL_SCAN=1 git_sync_finish "Update complete snapshot"
