@@ -307,3 +307,49 @@ def test_official_history_soft_target_keeps_partial_and_protects_other_rows(monk
                                       target_observations=260, lookback_days=450, cache_path=path)
     assert 120 <= len(frame) <= 130
     assert 'SNP' in set(pd.read_csv(path).Symbol)
+
+
+def test_buy_union_all_markets_and_cached_discovery(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('GITHUB_ACTIONS', 'true')
+    (tmp_path / 'watchlist.csv').write_text('symbol\nAAPL\nXYZ\nMOG.A\nTLV.RO\nF.DE\nAAPL\n')
+    monkeypatch.setattr(scanner, 'load_complete_us_equity_universe', lambda: ['AAPL', 'IBM'])
+    monkeypatch.setattr(scanner, 'fetch_complete_bvb_equity_universe', lambda state: [dict(symbol='SNP.RO')])
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', Mock())
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    calls = []
+
+    def scan(state, symbol, *args):
+        calls.append(symbol)
+        return dict(Ticker=symbol)
+
+    monkeypatch.setattr(scanner, '_scan_ticker', scan)
+    state = dict(
+        portfolio=[dict(Symbol='XYZ', Currency='USD'), dict(Symbol='ABC', Currency='RON'),
+                   dict(Symbol='WCBR', IBKR_Listing='WCBR.MI', Currency='EUR', Account='private')],
+        ibkr_topic_discovery=dict(candidates=[dict(symbol=s) for s in ('AAPL', 'NEW', '300750')]),
+    )
+    scanner.ensure_buy_research_candidates(state, {}, 15, True)
+    assert sorted(calls) == sorted(['AAPL', 'IBM', 'XYZ', 'NEW', 'MOG.A', 'ABC.RO', 'TLV.RO',
+                                    'SNP.RO', 'LQQ.PA', 'F.DE', 'WCBR.MI'])
+    assert 'private' not in str(state['external_buy_research'])
+    assert 'Total BUY · 11/11' in capsys.readouterr().out
+    html = scanner.analysis.render_buy_recommendations_html(
+        {}, [], us_universe_stats=state['us_universe_stats'], bvb_universe_stats=state['bvb_universe_stats'])
+    assert '5/5' in html and html.count('3/3') == 2
+    assert 'univers extern' not in html
+
+
+def test_buy_no_second_attempt_even_for_failed_watchlist(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'watchlist.csv').write_text('symbol\nLQQ.PA\nBAD.DE\nUS\n')
+    monkeypatch.setattr(scanner, '_prefetch_ibkr_mcp_market_data', lambda *a, **kw: pytest.fail('duplicate'))
+    monkeypatch.setattr(scanner, '_scan_ticker', lambda *a: pytest.fail('duplicate'))
+    monkeypatch.setattr(scanner, '_enrich_ibkr_candidate_context', lambda rows: rows)
+    state = dict(watchlist=[dict(Ticker='LQQ.PA', Price=20),
+                            dict(Ticker='BAD.DE', Data_Refresh_Status='stale_cache')],
+                 external_buy_research=[dict(Ticker='US')])
+    scanner.ensure_buy_research_candidates(state, {}, 15, True, {'Europa / Nasdaq-100'},
+                                           watchlist_attempts={'LQQ.PA', 'BAD.DE'})
+    assert [r['Ticker'] for r in state['external_buy_research']] == ['US', 'LQQ.PA']
+    assert 'Total BUY · 1/2' in capsys.readouterr().out

@@ -4979,8 +4979,18 @@ def render_buy_recommendations_html(
             notices_html + validation_html
             + "<div style='display:grid;gap:10px;'>" + ''.join(cards) + "</div>"
         )
+    def unified_coverage(label, stats):
+        return (
+            "<p style='margin:0 0 15px;color:var(--text-secondary);font-size:13px;'>"
+            f"{label} · analize disponibile pentru <b>{int(stats['deep_scanned'])}/"
+            f"{int(stats['discovered'])}</b> simboluri distincte · "
+            f"{int(stats['watchlist_symbols'])} favorite în listă.</p>"
+        )
+
     bvb_coverage_html = ''
-    if bvb_universe_stats:
+    if bvb_universe_stats and bvb_universe_stats.get('unified'):
+        bvb_coverage_html = unified_coverage('BVB/AeRO', bvb_universe_stats)
+    elif bvb_universe_stats:
         bvb_coverage_html = (
             "<p style='margin:0 0 15px;color:var(--text-secondary);font-size:13px;'>"
             f"Watchlist BVB/AeRO: "
@@ -4993,7 +5003,11 @@ def render_buy_recommendations_html(
             "</p>"
         )
     us_coverage_html = ''
-    if us_universe_stats:
+    if us_universe_stats and us_universe_stats.get('unified'):
+        us_coverage_html = unified_coverage('SUA', us_universe_stats)
+        if us_universe_stats.get('europe'):
+            us_coverage_html += unified_coverage('Europa / Nasdaq-100', us_universe_stats['europe'])
+    elif us_universe_stats:
         watchlist_us = int(us_universe_stats.get('watchlist_symbols') or 0)
         watchlist_europe = int(
             us_universe_stats.get('watchlist_europe_symbols') or 0

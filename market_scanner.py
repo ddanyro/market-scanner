@@ -1975,6 +1975,8 @@ def fetch_complete_bvb_equity_universe(state, request_session=None):
 
 
 def _buy_candidate_market(symbol):
+    if re.fullmatch(r'[A-Z]{1,5}\.[AB]', str(symbol).upper()):
+        return 'SUA'
     return instrument_metadata.canonical_metadata({
         'Ticker': symbol,
     }).get('market')
@@ -3472,14 +3474,34 @@ def _us_topic_symbol(item):
     return bool(re.fullmatch(r'[A-Z]{1,5}(?:[.-][AB])?', str(item.get('symbol') or '').upper()))
 
 
+def _held_research_symbols(rows):
+    """Only carry listing identifiers into research, never broker/account fields."""
+    symbols = set()
+    for row in rows:
+        currency = str(row.get('Currency') or '').strip().upper()
+        for key in ('IBKR_Listing', 'History_Ticker', 'Symbol', 'Ticker'):
+            symbol = str(row.get(key) or '').strip().upper()
+            if not symbol or symbol in {'NAN', 'NONE'}:
+                continue
+            if currency == 'RON' and '.' not in symbol:
+                symbol += '.RO'
+            market = _buy_candidate_market(symbol)
+            if not market or (market == 'SUA' and currency not in ('', 'USD')):
+                continue
+            symbols.add(symbol)
+            break
+    return symbols
+
 def ensure_buy_research_candidates(
     state,
     rates,
     vix_val,
     refresh_missing=False,
     target_markets=None,
+    watchlist_attempts=None,
 ):
-    """Cercetează separat universuri externe, fără a le confunda cu watchlistul."""
+    """Reunește sursele pe piață, fără a modifica lista de favorite."""
+    watchlist_attempts = set(watchlist_attempts or ())
     target_markets = (
         {str(market) for market in target_markets}
         if target_markets
@@ -3490,7 +3512,7 @@ def ensure_buy_research_candidates(
     )
     include_us = target_markets is None or 'SUA' in target_markets
     bvb_universe = (
-        fetch_complete_bvb_equity_universe(state)
+        (fetch_complete_bvb_equity_universe(state) or list(state.get('bvb_equity_universe', [])))
         if refresh_missing and include_bvb
         else list(state.get('bvb_equity_universe', []))
     )
@@ -3510,53 +3532,45 @@ def ensure_buy_research_candidates(
         try:
             import ibkr_mcp
             topic_discovery = ibkr_mcp.discover_topic_candidates()
-            state['ibkr_topic_discovery'] = topic_discovery
-            topic_priority_symbols = {
-                str(item.get('symbol') or '').upper()
-                for item in topic_discovery.get('candidates', [])
-                if _us_topic_symbol(item)
-            }
-            us_universe = list(dict.fromkeys(
-                list(topic_priority_symbols) + us_universe
-            ))
+            if isinstance(topic_discovery, dict) and isinstance(topic_discovery.get('candidates'), list):
+                state['ibkr_topic_discovery'] = topic_discovery
         except Exception as exc:
             print(f"  -> Candidate discovery IBKR MCP indisponibil: {exc}")
-    elif isinstance(state.get('ibkr_topic_discovery'), dict):
+    discovery = state.get('ibkr_topic_discovery')
+    if include_us and isinstance(discovery, dict):
         topic_priority_symbols = {
-            str(item.get('symbol') or '').upper()
-            for item in state['ibkr_topic_discovery'].get('candidates', [])
-            if _us_topic_symbol(item)
+            item['symbol'].upper() for item in discovery.get('candidates') or []
+            if isinstance(item, dict) and _us_topic_symbol(item)
         }
     if us_universe:
-        research_universes['SUA'] = us_universe
+        research_universes['SUA'] = list(us_universe)
+    if topic_priority_symbols:
+        research_universes['SUA'].extend(sorted(topic_priority_symbols))
     if bvb_universe:
         research_universes['România / BVB'] = [
             item['symbol'] for item in bvb_universe
         ]
     removed_listings = watchlist_delistings.blocked()
     state_watchlist = list(state.get('watchlist', []))
-    watchlist_symbols = set()
+    watchlist_symbols = {str(row.get('Ticker') or '').strip().upper() for row in state_watchlist}
     if os.path.exists('watchlist.csv'):
         watchlist_file = pd.read_csv('watchlist.csv')
         if 'symbol' in watchlist_file.columns:
             watchlist_symbols = {
-                str(symbol).upper()
+                str(symbol).strip().upper()
                 for symbol in watchlist_file['symbol'].dropna().tolist()
             }
-    watchlist_market_counts = {
-        'SUA': sum(
-            _buy_candidate_market(symbol) == 'SUA'
-            for symbol in watchlist_symbols
-        ),
-        'România / BVB': sum(
-            _buy_candidate_market(symbol) == 'România / BVB'
-            for symbol in watchlist_symbols
-        ),
-        'Europa / Nasdaq-100': sum(
-            _buy_candidate_market(symbol) == 'Europa / Nasdaq-100'
-            for symbol in watchlist_symbols
-        ),
-    }
+    watchlist_symbols.discard('')
+    watchlist_market_counts = dict.fromkeys(research_universes, 0)
+    for symbol in sorted(watchlist_symbols | _held_research_symbols(state.get('portfolio') or [])):
+        market = _buy_candidate_market(symbol)
+        if market in research_universes:
+            research_universes[market].append(symbol)
+            if symbol in watchlist_symbols:
+                watchlist_market_counts[market] += 1
+        elif refresh_missing and symbol in watchlist_symbols and not market:
+            print(f"  -> Watchlist · piață neidentificată: {symbol}")
+    all_symbols = {s.strip().upper() for values in research_universes.values() for s in values}
     existing_results = [
         item for item in state_watchlist
         if str(item.get('Ticker', '')).upper() in watchlist_symbols
@@ -3568,11 +3582,7 @@ def ensure_buy_research_candidates(
             str(item.get('Ticker', '')).upper() not in watchlist_symbols
             and (
                 str(item.get('Ticker', '')).upper().endswith('.RO')
-                or str(item.get('Ticker', '')).upper() in {
-                symbol.upper()
-                for symbols in research_universes.values()
-                for symbol in symbols
-                }
+                or str(item.get('Ticker', '')).upper() in all_symbols
             )
             and str(item.get('Ticker', '')).upper() != 'TVBETETF.RO'
         )
@@ -3588,24 +3598,11 @@ def ensure_buy_research_candidates(
         for item in migrated_external:
             external_by_symbol[str(item.get('Ticker', '')).upper()] = item
         state['external_buy_research'] = list(external_by_symbol.values())
-    eligible_markets = {
-        _buy_candidate_market(item.get('Ticker'))
-        for item in existing_results if _is_strict_buy_candidate(item)
-    }
     markets_to_research = [
         market for market in research_universes
-        if (
-            (target_markets is None or market in target_markets)
-            and (
-                market not in eligible_markets
-                or market in {'SUA', 'Europa / Nasdaq-100', 'România / BVB'}
-            )
-        )
+        if target_markets is None or market in target_markets
     ]
-    if not markets_to_research:
-        return state
-
-    if not refresh_missing:
+    if not refresh_missing or not markets_to_research:
         return state
 
     by_symbol = {
@@ -3619,24 +3616,41 @@ def ensure_buy_research_candidates(
     bvb_metadata = {
         item['symbol']: item for item in bvb_universe
     }
-    for symbol in removed_listings:
-        by_symbol.pop(symbol, None)
+    # A fallback list cannot establish that a listing has left the universe.
+    authoritative = set(markets_to_research)
+    if not us_universe or us_universe == BUY_RESEARCH_UNIVERSES.get('SUA'):
+        authoritative.discard('SUA')
+    if not bvb_universe:
+        authoritative.discard('România / BVB')
+    for symbol in list(by_symbol):
+        if symbol in removed_listings or (
+            _buy_candidate_market(symbol) in authoritative and symbol not in all_symbols
+        ):
+            by_symbol.pop(symbol)
     attempted_by_market = {}
     completed_by_market = {}
+    coverage = {}
+    reused_rows = set()
+    seen = set()
     for market in markets_to_research:
         print(f"  -> Cercetare BUY pentru {market}...")
         universe = dict.fromkeys(s.strip().upper() for s in research_universes[market] if s.strip())
-        symbols = [s for s in universe if s not in removed_listings]
+        symbols = [s for s in universe if s not in removed_listings and s not in seen]
+        seen.update(symbols)
         eligible_symbols = set(symbols)
         eligible = len(eligible_symbols)
         reused = set()
         for symbol in symbols:
             row = watchlist_by_symbol.get(symbol)
-            if not row or not row.get('Chart_Dates') or symbol in ALWAYS_RESEARCH_SYMBOLS:
+            if not row or row.get('Data_Refresh_Status') == 'stale_cache':
+                continue
+            if symbol not in watchlist_attempts and (
+                not row.get('Chart_Dates') or symbol in ALWAYS_RESEARCH_SYMBOLS
+                or not _reuse_scan(symbol, row, EXTERNAL_RESEARCH_TTL_HOURS)
+            ):
                 continue
             old = by_symbol.get(symbol) or {}
-            if (not _reuse_scan(symbol, row, EXTERNAL_RESEARCH_TTL_HOURS)
-                    or history_guard.quote_day(row) < history_guard.quote_day(old)
+            if (history_guard.quote_day(row) < history_guard.quote_day(old)
                     or (old.get('_cached_at') or 0) > (row.get('_cached_at') or 0)):
                 continue
             by_symbol[symbol] = dict(row, Candidate_Source='external_research')
@@ -3692,16 +3706,23 @@ def ensure_buy_research_candidates(
                 priority_symbols=priority_symbols,
             )
         batch_size = BVB_DEEP_SCAN_BATCH if market == 'România / BVB' else US_DEEP_SCAN_BATCH
+        # Never retry a watchlist failure in the same run or count it as a fresh analysis.
+        failed = (set(symbols) & watchlist_attempts) - reused
+        symbols = [s for s in symbols if s not in watchlist_attempts]
         attempted_by_market[market] = len(symbols)
         completed_by_market[market] = 0
         # Priority candidates can require a refresh even after copying a watchlist row.
-        cached = eligible_symbols.difference(symbols)
+        cached = eligible_symbols.difference(symbols, failed)
+        reused_rows.update(cached & reused)
+        failure_note = f" + {len(failed)} nereușite în watchlist" if failed else ""
         from_watchlist = len(cached & reused)
         from_research = len(cached - reused)
         print(f"  -> {market} · simboluri distincte: {len(universe)} | "
               f"excluse: {len(universe) - eligible} | eligibile: {eligible}.")
+        print(f"     Favorite incluse: {len(eligible_symbols & watchlist_symbols)}/"
+              f"{watchlist_market_counts[market]} · alte simboluri: {len(eligible_symbols - watchlist_symbols)}.")
         print(f"     {from_watchlist} din watchlist + {from_research} din cache-ul cercetării "
-              f"+ {len(symbols)} de actualizat = {eligible} eligibile.")
+              f"+ {len(symbols)} de actualizat{failure_note} = {eligible} eligibile.")
         for offset in range(0, len(symbols), batch_size):
             batch = symbols[offset:offset + batch_size]
             progress = f"{offset + 1}–{offset + len(batch)}/{len(symbols)}"
@@ -3724,19 +3745,23 @@ def ensure_buy_research_candidates(
         updated = completed_by_market[market]
         covered = from_watchlist + from_research + updated
         print(f"  -> {market} · analize reutilizate sau actualizate: {covered}/{eligible} "
-              f"(actualizări reușite: {updated}, nereușite: {len(symbols) - updated}).")
-    state['external_buy_research'] = _enrich_ibkr_candidate_context(
-        list(by_symbol.values())
-    )
-    if include_bvb:
+              f"(actualizări reușite: {updated}, nereușite: {len(symbols) - updated + len(failed)}).")
+        coverage[market] = dict(discovered=eligible, deep_scanned=covered, unified=True,
+                                watchlist_symbols=watchlist_market_counts[market])
+    total = len(seen)
+    analyzed = sum(c['deep_scanned'] for c in coverage.values())
+    print(f"  -> Total BUY · {analyzed}/{total} simboluri distincte analizate, "
+          f"{total - analyzed} fără analiză actualizată.")
+    # Keep other markets intact. Reused watchlist rows already have IBKR context.
+    pending = [row for symbol, row in by_symbol.items()
+               if symbol in seen and symbol not in reused_rows]
+    for row in _enrich_ibkr_candidate_context(pending):
+        by_symbol[row['Ticker'].upper()] = row
+    state['external_buy_research'] = list(by_symbol.values())
+    if 'România / BVB' in coverage:
         state['bvb_universe_stats'] = {
-            'discovered': len(bvb_universe),
-            'deep_scanned': sum(
-                str(item.get('Ticker', '')).upper().endswith('.RO')
-                for item in by_symbol.values()
-            ),
+            **coverage['România / BVB'],
             'batch_size': BVB_DEEP_SCAN_BATCH,
-            'watchlist_symbols': watchlist_market_counts['România / BVB'],
             'last_batch_attempted': attempted_by_market.get(
                 'România / BVB', 0
             ),
@@ -3746,19 +3771,12 @@ def ensure_buy_research_candidates(
             'source': ROMANIAN_UNIVERSE_SOURCE_URL,
             'updated_at': datetime.datetime.now().isoformat(timespec='seconds'),
         }
-    if include_us:
-        us_symbols = set(us_universe)
+    if 'SUA' in coverage:
         state['us_universe_stats'] = {
-            'discovered': len(us_universe),
-            'deep_scanned': sum(
-                str(item.get('Ticker', '')).upper() in us_symbols
-                for item in by_symbol.values()
-            ),
+            **coverage['SUA'],
             'batch_size': US_DEEP_SCAN_BATCH,
-            'watchlist_symbols': watchlist_market_counts['SUA'],
-            'watchlist_europe_symbols': watchlist_market_counts[
-                'Europa / Nasdaq-100'
-            ],
+            'europe': coverage.get('Europa / Nasdaq-100', {}),
+            'watchlist_europe_symbols': watchlist_market_counts.get('Europa / Nasdaq-100', 0),
             'last_batch_attempted': attempted_by_market.get('SUA', 0),
             'last_batch_completed': completed_by_market.get('SUA', 0),
             'source': SP500_UNIVERSE_FILE,
@@ -13810,6 +13828,7 @@ def update_watchlist_data(
     target_market=None,
     target_markets=None,
     sync_remote=True,
+    attempted=None,
     cache_ttl_hours=5,
 ):
     """Actualizează datele din watchlist și le salvează în state."""
@@ -13826,7 +13845,10 @@ def update_watchlist_data(
     if sync_remote:
         sync_watchlist_from_remote()
     
-    watchlist_tickers = load_watchlist()
+    watchlist_tickers = list(dict.fromkeys(
+        ticker.strip().upper() for ticker in load_watchlist()
+        if isinstance(ticker, str) and ticker.strip()
+    ))
     retained_results = []
     if selected_markets:
         retained_results = [
@@ -13949,6 +13971,8 @@ def update_watchlist_data(
         print(f"  → {cached_count} cached, {updated_count} updated")
     
     coverage.report(title)
+    if attempted is not None:
+        attempted.update(scanned)
     removed = watchlist_delistings.review(scanned, watchlist_results, state.get('portfolio', []))
     if removed:
         watchlist_results = [r for r in watchlist_results if r['Ticker'] not in removed]
@@ -14138,8 +14162,7 @@ def _run_scanner():
         state['eco_next_phase'] = next_phase
     
     # 3. Actualizări Secționale
-    # Dacă o piață nu are candidați eligibili, extindem universul de cercetare.
-    # În modul complet noile simboluri vor fi procesate de update_watchlist_data.
+    # Separăm favoritele de vechile analize externe înainte de actualizare.
     target_markets = None
     if args.mode == 'ro':
         target_markets = {'România / BVB'}
@@ -14164,8 +14187,9 @@ def _run_scanner():
     elif args.mode == 'portfolio':
         state = update_portfolio_positions_only(state, rates, vix_val)
         
+    watchlist_attempts = set()
     if args.mode in ['all', 'watchlist']:
-        state = update_watchlist_data(state, rates, vix_val)
+        state = update_watchlist_data(state, rates, vix_val, attempted=watchlist_attempts)
     if args.mode == 'all':
         try:
             print("[ETF] Top 10 retail pe 1 săptămână, 1 lună și 1 an")
@@ -14199,6 +14223,7 @@ def _run_scanner():
             state,
             rates,
             vix_val,
+            attempted=watchlist_attempts,
             target_market='România / BVB',
             sync_remote=False,
             cache_ttl_hours=1,
@@ -14208,31 +14233,14 @@ def _run_scanner():
             state,
             rates,
             vix_val,
+            attempted=watchlist_attempts,
             target_markets={'SUA', 'Europa / Nasdaq-100'},
         )
-    if args.mode in ['all', 'watchlist']:
-        # Cercetarea suplimentară rămâne separată de watchlist și folosește
-        # propriul criteriu de triere.
+    if args.mode in {'all', 'watchlist', 'ro', 'international'}:
         state = ensure_buy_research_candidates(
-            state, rates, vix_val, refresh_missing=True
+            state, rates, vix_val, refresh_missing=True,
+            target_markets=target_markets, watchlist_attempts=watchlist_attempts,
         )
-    elif args.mode == 'ro':
-        state = ensure_buy_research_candidates(
-            state,
-            rates,
-            vix_val,
-            refresh_missing=True,
-            target_markets={'România / BVB'},
-        )
-    elif args.mode == 'international':
-        state = ensure_buy_research_candidates(
-            state,
-            rates,
-            vix_val,
-            refresh_missing=True,
-            target_markets={'SUA', 'Europa / Nasdaq-100'},
-        )
-
     if args.mode in {'all', 'watchlist', 'ro'}:
         bvb_valuation.refresh(state, datetime.datetime.now(ZoneInfo('Europe/Bucharest')).date())
 
